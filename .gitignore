@@ -1,0 +1,8 @@
+firmware/secrets.yaml
+firmware/.esphome/
+.esphome/
+__pycache__/
+*.pyc
+captures/*.sr
+captures/*.csv
+!captures/.gitkeep

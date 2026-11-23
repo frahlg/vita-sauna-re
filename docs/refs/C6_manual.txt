@@ -1,0 +1,377 @@
+                        Infrared Sauna
+                                      Operating instruction
+
+
+
+
+                                            Infrared makes life more healthy
+
+
+Due to our continued product improvement, product illustrated on this instruction manual may vary slightly from the actual product.
+Important safety guides
+
+
+
+
+      Please strictly follow safety precautions when using!
+
+      1. Children must be using the equipment under the care
+         of an adult. For safety, do not play with it；
+      2. Do not insert objects such as fingers or sticks into the
+         heating tube plate to prevent danger；
+      3. Never pour water to the equipment or the heating pipe (board)；
+      4. Do not use or store flammable gas or liquid such as hair spray,
+         oil paint, gasoline, etc near the equipment to avoid fire；
+      5. Do not place items inside or on top of the sauna；
+      6. Do not touch the power control panel and any electrical
+         components with wet hands to prevent electric shock；
+      7. It is forbidden to use the equipment during thunderstorms
+         to prevent electric shock；
+      8. Do not tilt the equipment, do not use sharp objects to strike；
+      9. Shut down the equipment for half an hour after 4 hours
+         continuous working；
+     10. Do not operate the equipment in a long-term high temperature
+         environment；
+     11. Use with caution after drinking alcohol；
+     12. Those who have hemophilia or are prone to bleeding should
+         avoid using it；
+     13. Please consult your doctor before using if you are in period of
+         disease and taking medicine；
+     14. Do not use after intense exercise, wait until the body
+         temperature returns to normal before using；
+     15. If you feel any discomfort, please stop using immediately；
+     16. Mind your head when get in and out of the equipment；
+     17. Do not sleep inside the equipment when it is working；
+     18. Do not use any bath products in the sauna；
+     19. To avoid burns, do not touch the heating element；
+     20. Please keep the seat timber dry to avoid damage!
+     21. Please keep the floor heater dry to avoid excessive sweat dripping off！
+     22. WARNING:Covering the heater or infrared emitter causes fire risk!
+     23. If you have any questions, please call the supplier.
+Structure of infrared sauna
+
+
+
+
+          1
+                                                                             10
+          2                                                                  11
+                                                                             12
+          3
+          4                                                                  13
+                                                                             14
+          5
+
+
+
+                                                                             15
+
+
+
+   6
+
+                                                                             16
+                                                                             17
+   7
+                                                                             18
+   8
+
+
+
+   9
+
+
+
+
+       1 Duster cover     6 Front board   11 Temperature sensor   16 Bench
+       2 Speaker          7 Handle        12 Top board            17 Bench front board
+       3 Control box      8 Door glass    13 Back board           18 Bottom board
+       4 Left board       9 Hinge         14 Heater frame
+       5 Control panel   10 Ventilation   15 Right board
+Installation process
+
+
+
+
+     Bottom board                      Back board                        Left board
+
+
+
+
+      Right board                  Bench front board                       Bench
+
+
+
+
+        Front board               Top board                       Duster cover and Handle
+
+
+
+
+ * The structure may vary from different models.Due to our continued product improvement,
+ product illustrated on this instruction manual may vary slightly from the actual product.
+Installation precautions
+
+
+
+                                                         Large plate assembly
+
+                  Outer buckle installation method
+
+
+
+
+                  Hanging buckle installation method
+
+
+
+
+                  Screw connection installation method
+Installation precautions
+
+
+
+                                  Electrical connection
+
+
+
+
+     1                        2
+
+
+
+
+     Conection cable       Connection plug
+       Control panel operation
+
+
+
+        1
+                                                                                                        7
+
+        2                                                                                               8
+
+        3
+                                                                                                        9
+                                                       TEMP             TIME
+
+
+
+
+        4
+                                    MUSIC             TRACK            VOLUME
+
+        5                                                                                              10
+        6
+
+
+
+                                                 7 Temp control
+1 Display screen                                    Touch the ‘+’and ‘-‘ button to increase or decrease the
+  For temperate,time,FM.                            temperature. If the ‘heat’ light is on, the temperature
+                                                    setting will increase one degree every time the ‘+’ button
+2 Power button                                       is pushed. If pressed for three seconds, the setting will
+  Touch this key to turn on
+                                                    increase quickly. Decrease the temperature in the same
+  or turn off it.
+                                                     manner by pressing the ‘-‘ button. After the sauna
+3 Light button                                      reaches the desired temperature, the ‘heat’ light turns off.
+  Touch the key to turn on/off the light            The Fahrenheit and Centigrade display can be switched:
+  inside of cabin .                                 press the temperature button "+" and "-" at the meantime.
+
+4 Music button                                   8 Time control
+  Touch this key to adjust bluetooth,               Touch the ‘+’and ‘-‘ buttons to set the timer from 5 to 90
+  MP3 and FM.FM from 85.7-108.0M.                   minutes. If pressed for three seconds, the timer will increase
+                                                    quickly. To extend the sauna session, reset the timer again.
+5 USB function
+  Touch this key to start USB function.          9 Pause/Play
+                                                    When music playing in this mode,this key is for pause or play.
+6 Song selection function                           In FM mode, long press for 5 seconds to enter FM station
+  Press key upon the TRACK for                      search automatic.
+  last song and key for next one.
+                                               10 Volume control
+                                                    Press ‘+’and ‘-‘ to increase or decrease volume.
+
+ Color light function
+ 5 seconds press on “LIGHT” button,shows“ 2N” on display.
+ Short press “LIGHT ”button to change color of LED light.
+ Press to convert one color at a time and it can be cycled
+ and memorized (L0 shade, L1 all bright, L2-17 corresponding to different colors).
+ Quick press on TEMP+, can control LED 1 ON/OFF ( if available).
+ Quick press on TEMP-, can control LED 2 ON/OFF ( if available).
+ Quick press on TIME+, can control RGB Light ON/OFF ( if available).
+
+ Some products may be slightly different from the actual products.
+               Control box
+
+
+
+
+                                               9
+                                               8
+                                           6    7
+                                       5
+                                   4                   10                         2
+                               3
+                                                            1
+
+
+
+
+         This control box is the control center of sauna room,it is installed
+         on the top board,input/output connections as below.
+
+
+
+
+1 Main power of sauna room.                          6 24V output
+2 Heaters power output cable（HT1--HT8)               7 If necessary can connect another power box
+3 Reading lamp power output cable                    8 Temperature sensor connection port
+
+4 Color lamp power output cable(optional)            9 Control panel connecting
+
+5 12V output                                        10 Fuse reset(20A)
+      Maintance
+
+
+
+
+                  1. Please be sure to follow the instruction manual before
+                     operations；
+Before using      2. Prepare a towel on the seat bench to prevent sweat
+                     from dripping onto it.To avoid affecting the quality and
+                     beauty of wood.
+
+
+                  1. Please unplug the power plug in time；
+After using       2. Open the door to let the heat and humid water vapor
+                     dissipate and keep the sauna cabin dry.
+
+
+                  1. The outer cabin can be wiped with a wrung wet towel;
+                     The inner cabin can be wiped by small vacuum cleaner.
+                  2. Do not use organic solvents to decontaminate, such as
+Stain on wood        gasoline, alcohol, etc. wipe the sauna surface;
+                  3. Do not use sharp objects in sauna cabin to prevent
+                     scratching woods.
+
+
+                  1. Wipe the glass with soft paper;
+                  2. Stubborn stains can be wiped with a damp cloth, then
+Stain on glass       dry with a dry cloth;
+                  3. Do not scratch the surface with a sharp object to prevent
+                     scratching the glass.
+
+
+                  1. Avoid water, snow and intense impact during the
+                     transportation;
+Transportation    2. Do not store it in a humid environment;
+                  3. The northern climate is relatively dry, often wipe the
+ and storage         product with a wrung wet towel;
+                  4. The climate in the south is relatively humid and can be
+                     ventilated and dried frequently.
+      Trouble shooting
+
+
+
+
+Number     Problems                    Possible reasons                    Countermeasure
+
+                                       The connector is not               Check the connector or
+                                       connected properly                 replace a new one
+
+           Indicator light for
+                                                                       Chick the circuity ( especially
+  1        powersupply not            No power supply input            weather there is power supply
+           working
+                                                                       input)
+
+                                      Indicator light is broken         Replace the circuity panel
+
+                                   The heating indicator light is      Replace the relevant control
+                                   broken                              panel
+          Indicator light for
+                                 The circuit board or components
+          function is not
+  2       working
+                                 are broken                              Replace the circuit board
+
+                                                                       Check if the connect is loosen
+                                 The temperature sensor is broken      and replace it
+
+                                                                         Replace with a new one
+                                       The heater is broken              Of the same specifications
+
+                                 The wire junction or the heater’s
+                                                                        Check and make them tight
+                                 wire is loosen
+         Infrared Heater not
+  3      heating up                                                      Check if junction of the
+                                 The temperature sensor is broken        temperature sensor is loosen
+                                                                         and replace it
+
+                                  The circuit board of the relay is      Replace the circuit board
+                                  not work
+
+                                                                      1) There is eyewinker around,
+                                                                         remove it
+                                                                      2）Some heater’s temperature
+  4      Odor from the sauna           The circuit‘s problems             over high,cut off the power
+                                                                          supply,replace it.
+                                                                      3) Parts on the circuity is broken
+      Trouble shooting
+
+
+
+
+Number      Problems                  Possible reasons                  Countermeasure
+
+                                      Light bulb is burned out         Replace the light bulb
+
+            Light bulb is not        Light bulb wiring is loosen       Replace the lamp holder
+  5         working
+                                     Problems with electrical            Repair or replace it
+                                     control panel
+
+                                      Power cord is unplug          Plug back power cord to outlet
+
+                                      Outlet has no power           Check outlet or circuit breaker
+  6      Sauna is not power up
+                                 Power supply or circuit panel is   Replace the power supply or
+                                 broken                             related circuitry board
+                                   Power connector is loose or
+                                   damage                           Check connector or replace it
+         Music Player doesn’t
+  7      work
+                                 DC power supply is no power to     Check DC power supply wiring
+                                 the music player                   or replace the power supply
+
+                                    Music player is defective         Replace the music player
+
+                                                                      Replace with a new one of
+                                      The speaker is broken
+                                                                      the same specifications
+
+  8      Speaker does not work     The speaker wire is loosen        Reconnect the speaker wire
+
+                                   The power indicator light for
+                                                                    Turn on the switch to start work
+                                   music player is off
+
+           The temperature         NTC open circuit, wire is not
+  9        display show "Er1"      well connected                     Check and well connect
+
+           The temperature              NTC open circuit                 Change Thermostat
+ 10        display show "Er2"
+
+           The temperature                                          Can’t be functional under too
+ 11        display show "Er3"
+                                           Under -15°
+                                                                    low ambient temperature
+
+           The temperature
+ 12        display show "Er4"
+                                     Thermostat breakdown                Change Thermostat
+Infrared Sauna
+  Operating instruction
+
