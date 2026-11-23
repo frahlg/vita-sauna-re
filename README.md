@@ -36,12 +36,12 @@ från Home Assistant / ESP32 / Sourceful Zap, **parallellt med originalpanelen**
 | 1 | Mäta: identifiera varje ledare på panelkontakten | `docs/01-matning.md` |
 | 2 | Passiv avlyssning med logikanalysator | `docs/02-logikanalysator.md` |
 | 3 | Avkoda: ramar, baud, checksumma | `tools/decode.py`, `PROTOCOL.md` |
-| 3b | ESP32-sniffer (RX-only) | `docs/03-esp32-sniffer.md`, `firmware/` |
+| 3b | ESP32-sniffer (RX-only) | `docs/03-esp32-sniffer.md`, `docs/05-hardvara.md`, `firmware/` |
 | 4 | Injicera kommandon parallellt med originalpanelen | `docs/04-injektion.md` |
 | 5 | Egen panel / Home Assistant-integration | (senare) |
 
 ## Innehåll
 - `docs/` – steg-för-steg-instruktioner (svenska). `docs/refs/` – manual och sammanfattningar av gamla ChatGPT-trådar.
-- `firmware/sniffer.yaml`, `firmware/baud-scan.md` – ESPHome-sniffer utan TX.
+- `firmware/sniffer.yaml`, `firmware/sniffer-waveshare-s3.yaml`, `firmware/baud-scan.md` – ESPHome-sniffer utan TX.
 - `tools/decode.py`, `tools/test_decode.py` – avkodningsverktyg + test (`python3 tools/test_decode.py`).
 - `PROTOCOL.md` – mall att fylla i. `captures/` – lägg dina inspelningar här (`.sr`/`.csv` ignoreras av git, ändra `.gitignore` om du vill checka in).

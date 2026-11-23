@@ -1,0 +1,83 @@
+# Variant för Waveshare ESP32-S3-RS485-CAN (docs/05-hardvara.md). Passiv sniffer, inga TX-pinnar.
+# Pinnar och baud är gissningar tills fas 1 är klar. Ändra under substitutions.
+substitutions:
+  name: vita-sauna-sniffer-ws
+  rx_panel_to_box: GPIO1      # SH1.0-kontakten på Waveshare ESP32-S3-RS485-CAN (via 10k/20k-delare)
+  rx_box_to_panel: GPIO2      # SH1.0-kontakten (via delare). Vilken linje som är vilken riktning: OKÄNT, byt vid behov
+  baud_panel: "9600"          # GISSNING (JCKZ-03 använder 9600). Verifiera.
+  baud_box: "9600"            # GISSNING
+  frame_gap: 20ms             # tyst tid som avslutar en ram
+
+esphome:
+  name: ${name}
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+  baud_rate: 0      # USB-loggning av; UART0 används inte, loggen går över wifi/USB-CDC
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${name}"
+    password: !secret ap_password
+
+web_server:
+  port: 80
+
+# Endast rx_pin => ESP32 sänder aldrig.
+uart:
+  - id: uart_panel
+    rx_pin: ${rx_panel_to_box}
+    baud_rate: ${baud_panel}
+    data_bits: 8
+    parity: NONE
+    stop_bits: 1
+    rx_buffer_size: 1024
+    debug:
+      direction: RX
+      dummy_receiver: true
+      after:
+        timeout: ${frame_gap}
+      sequence:
+        - lambda: |-
+            UARTDebug::log_hex(UARTDirection::UART_DIRECTION_RX, bytes, ' ');
+            id(last_panel)->publish_state(format_hex_pretty(bytes));
+
+  - id: uart_box
+    rx_pin: ${rx_box_to_panel}
+    baud_rate: ${baud_box}
+    data_bits: 8
+    parity: NONE
+    stop_bits: 1
+    rx_buffer_size: 1024
+    debug:
+      direction: RX
+      dummy_receiver: true
+      after:
+        timeout: ${frame_gap}
+      sequence:
+        - lambda: |-
+            UARTDebug::log_hex(UARTDirection::UART_DIRECTION_RX, bytes, ' ');
+            id(last_box)->publish_state(format_hex_pretty(bytes));
+
+text_sensor:
+  - platform: template
+    id: last_panel
+    name: "Senaste ram panel->box"
+  - platform: template
+    id: last_box
+    name: "Senaste ram box->panel"
