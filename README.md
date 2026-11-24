@@ -43,5 +43,5 @@ från Home Assistant / ESP32 / Sourceful Zap, **parallellt med originalpanelen**
 ## Innehåll
 - `docs/` – steg-för-steg-instruktioner (svenska). `docs/refs/` – manual och sammanfattningar av gamla ChatGPT-trådar.
 - `firmware/sniffer.yaml`, `firmware/sniffer-waveshare-s3.yaml`, `firmware/baud-scan.md` – ESPHome-sniffer utan TX.
-- `tools/decode.py`, `tools/test_decode.py` – avkodningsverktyg + test (`python3 tools/test_decode.py`).
+- `tools/decode.py` (inkl. `vita`-avkodning av fälten), `tools/test_decode.py` – avkodningsverktyg + test (`python3 tools/test_decode.py`). `tools/saunalog.py` – läs-only-loggern som kördes på RPi4.
 - `PROTOCOL.md` – mall att fylla i. `captures/` – lägg dina inspelningar här (`.sr`/`.csv` ignoreras av git, ändra `.gitignore` om du vill checka in).

@@ -11,6 +11,7 @@ Commands:
   frames FILE              print frames
   diff A B                 compare unique frames of A and B, highlight changing bytes
   check FILE [-n N]        test checksum hypotheses on the frames of FILE
+  vita FILE [--line w|g]   decode Vita 1 frames (see PROTOCOL.md); line auto-detected from file name
 """
 import argparse
 import re
@@ -23,6 +24,7 @@ HEX_TOKEN = re.compile(r"(?<![0-9A-Za-z])(?:0x)?([0-9A-Fa-f]{2})(?![0-9A-Za-z])"
 def parse_line(line):
     """Return list of bytes in a line, ignoring ESPHome log prefix timestamps."""
     line = re.sub(r"^\[[0-9:.]*\]\[[A-Z]\]\[[^\]]*\]:?\s*", "", line.strip())
+    line = re.sub(r"^\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?\s+", "", line)  # saunalog.py "HH:MM:SS" prefix
     line = re.sub(r"^\[[^\]]*\]\s*", "", line)
     line = re.sub(r"^(<<<|>>>)\s*", "", line)
     return [int(m.group(1), 16) for m in HEX_TOKEN.finditer(line)]
@@ -82,6 +84,71 @@ def check_checksums(frames):
     return results
 
 
+# --- Vita 1 protocol (PROTOCOL.md, 2026-11-24). Fields marked guess=True are not confirmed. ---
+def vita_checksum_ok(fr):
+    return len(fr) == 6 and (sum(fr[:5]) & 0xFF) == fr[5]
+
+
+def decode_white(fr):
+    """White line, panel -> box (command). Direction itself is a strong guess."""
+    if not vita_checksum_ok(fr):
+        raise ValueError("bad frame/checksum: " + fmt(fr))
+    ctrl = fr[2]
+    return {
+        "setpoint_c": fr[0],               # confirmed, 25..65
+        "timer_min": fr[1],                # confirmed 11..40
+        "sauna_on": bool(ctrl & 0x80),     # confirmed
+        "light_bits": ctrl & 0x07,         # confirmed 7=on 0=off; on/off vs level 0-7 unknown
+        "ctrl_unknown_bits": ctrl & 0x78,  # never seen set
+        "b4_unknown": fr[3],               # constant 0x08
+        "b5_unknown": fr[4],               # constant 0x00
+    }
+
+
+def decode_green(fr):
+    """Green line, box -> panel (status)."""
+    if not vita_checksum_ok(fr):
+        raise ValueError("bad frame/checksum: " + fmt(fr))
+    st = fr[0]
+    return {
+        "sauna_on": bool(st & 0x80),          # mirrors white byte 3
+        "heating": bool(st & 0x20),           # confirmed in test: heater element on
+        "light_bits": st & 0x07,
+        "actual_c_guess": fr[2],              # GUESS: actual temperature degC
+        "b2_unknown": fr[1],
+        "b4_unknown": fr[3],
+        "b5_unknown": fr[4],                  # 0x55 -> 0x54 seen, unknown
+    }
+
+
+def detect_line(path):
+    name = path.rsplit("/", 1)[-1].lower()
+    if "-w" in name or "white" in name or "vit" in name:
+        return "w"
+    if "-g" in name or "green" in name or "gron" in name:
+        return "g"
+    return None
+
+
+def cmd_vita(a):
+    line = a.line or detect_line(a.file)
+    if line not in ("w", "g"):
+        sys.exit("cannot detect line from file name; use --line w|g")
+    dec = decode_white if line == "w" else decode_green
+    with open(a.file, errors="replace") as f:
+        for raw in f:
+            fr = bytes(parse_line(raw))
+            if not fr:
+                continue
+            ts = raw.split()[0] if re.match(r"^\d{1,2}:\d{2}", raw) else ""
+            try:
+                d = dec(fr)
+            except ValueError as e:
+                print(ts, "!", e)
+                continue
+            print(ts, fmt(fr), " ".join(f"{k}={v}" for k, v in d.items()))
+
+
 def cmd_frames(a):
     for fr in load_frames(a.file):
         print(fmt(fr))
@@ -128,6 +195,7 @@ def main(argv=None):
     s = sub.add_parser("frames"); s.add_argument("file"); s.set_defaults(fn=cmd_frames)
     s = sub.add_parser("diff"); s.add_argument("a"); s.add_argument("b"); s.set_defaults(fn=cmd_diff)
     s = sub.add_parser("check"); s.add_argument("file"); s.add_argument("-n", type=int, default=5); s.set_defaults(fn=cmd_check)
+    s = sub.add_parser("vita"); s.add_argument("file"); s.add_argument("--line", choices=["w", "g"]); s.set_defaults(fn=cmd_vita)
     a = p.parse_args(argv)
     a.fn(a)
 
