@@ -7,14 +7,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import jlc_parts
-from design import L, PARTS
+from design import L, PARTS, CONNECTOR
 
 ROOT = Path(__file__).resolve().parents[1]
 # candidates compared in DESIGN.md but not used
 CANDIDATES = {
     "ESP_S3MINI": "C2913206", "ESP_S3WROOM": "C2913204", "ESP_C3MINI_H4": "C2934569",
     "ESP_C3MINI_H4X": "C41349510", "ESP_C3MINI1U": "C2911374",
-    "TB4_254": "C918122", "TB4_254_SPRING": "C475116", "TB4_KF128": "C474922",
+    # steg 11: connector variants (design.CONNECTORS) and the pigtail parts in CONNECTORS.md
+    "VH_S4P": "C160356", "VH_B4P": "C160317", "VH_B4PS": "C157996", "VH_VHR4N": "C157898",
+    "VH_SVH21T": "C160349", "VH_SVH41T": "C160350", "KK396_RA": "C587094", "KK396_V": "C240824",
+    "MINIFIT_RA": "C293510", "MINIFIT_V": "C293502", "MICROFIT_RA": "C122413", "XH_S4B": "C157925",
+    "SM_SMR04VN": "C566661", "SM_SMP04VNC": "C566659", "SM_SYM001T": "C246760", "SM_SYF001T": "C394371",
     "USBC_6P": "C456012", "BTN_CTRL": "C318884", "RELAY_HFD4": "C23510",
     "PTC_1206_24V": "C49318361", "SMF15A": "C123802",
 }
@@ -36,6 +40,8 @@ def main():
     out = {"fetched": time.strftime("%Y-%m-%d %H:%M"), "used": {}, "candidates": {}}
     errs = []
     for key, (code, mpn) in L.items():
+        if key == "CONN" and not CONNECTOR["jlc"]:
+            continue   # hand-soldered variant: checked as a candidate, stock 0 allowed
         i = info(code)
         i["qty_per_board"] = qty.get(code, 0)
         out["used"][key] = i

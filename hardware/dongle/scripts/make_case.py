@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FDM two-part enclosure for vita-sauna-dongle (48 x 34 mm board).
+"""FDM two-part enclosure for vita-sauna-dongle (board size read from the PCB, 50 x 34 mm in steg 11).
 CadQuery, run with: /home/box/cqvenv/bin/python scripts/make_case.py
 
 Design (all dimensions mm):
@@ -9,21 +9,31 @@ Design (all dimensions mm):
   * lid: 2 mm roof + 0.8 mm skirt. Two screw tubes go down to the board at H1/H2: one M2x8 screw per
     tube goes lid -> board -> standoff -> M2 nut in a hex pocket in the floor underside. Two screws
     clamp lid, board and bottom together.
-  * openings: open-top wire slots at J1 (west) and J2 (east), USB-C window at J3 (east),
-    LED light tube (D8, fits 1.75 mm clear filament as light pipe), BOOT/RST poke tubes (SW1/SW2).
-  * a small cable-tie block with a tunnel under each wire slot (outside the wall).
+  * connectors (steg 11): J1 (west) and J2 (east) are right-angle pin headers whose mating side
+    overhangs the board edge (JST layout). The west/east walls sit at the board edge and have a
+    window the pigtail housing (VHR-4N) slides through; it latches onto the header from outside,
+    no tools. Window = housing cross-section + margin, open to the roof (the lid skirt is cut too,
+    the roof closes it). Outside each window a U-shaped hood (floor + two low side walls, open top
+    so the housing latch can be pressed) shields the header pins that stick out past the wall.
+  * USB-C window at J3 (east), LED light tube (D8, fits 1.75 mm clear filament as light pipe),
+    BOOT/RST poke tubes (SW1/SW2).
   * antenna: the C3 module antenna (board north edge, x 15.4..32.6) has only plastic around it
     (2 mm wall, 2 mm roof); the nearest screw head (H2) is ~11 mm outside the antenna keepout.
 Print without supports: bottom open side up; lid roof on the bed (the exported lid STL is already flipped).
 
-Geometry is read from the PCB (pcbnew) and the board STEP; nothing guessed except the plug overmold
-size of a typical USB-C cable (ANTAGET 12.4 x 6.5 mm).
+Geometry is read from the PCB (pcbnew), the board STEP and design.CONNECTORS (housing size from the
+JST eVH datasheet). ANTAGET: the plug overmold of a typical USB-C cable (12.4 x 6.5 mm) and the
+VHR-4N housing's height position relative to the pin axis (window made 1.5 mm deeper below the
+board top and 0.5 mm higher than a 10.5 mm housing centred on the pins would need).
 """
 from __future__ import annotations
-import json, subprocess, sys
+import json, os, subprocess, sys
 from pathlib import Path
 
 import cadquery as cq
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from design import CONN, CONNECTOR   # noqa: E402  (plain python, no pcbnew)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "case"
@@ -55,7 +65,7 @@ PCBD = json.loads(subprocess.run(["/usr/bin/python3", "-c", PCB_QUERY, str(PCB)]
                                  check=True, capture_output=True, text=True).stdout)
 FP = PCBD["fp"]
 EX0, EY0, EX1, EY1 = [round(v, 2) for v in PCBD["edge"]]       # includes half edge line width
-BL, BW = round(EX1 - EX0 - 0.1, 2), round(EY1 - EY0 - 0.1, 2)  # 48.0 x 34.0
+BL, BW = round(EX1 - EX0 - 0.1, 2), round(EY1 - EY0 - 0.1, 2)  # 50.0 x 34.0 (steg 11)
 BT = PCBD["thickness"]
 
 
@@ -67,11 +77,15 @@ def step_extents():
 
 
 BOARD, ABB = step_extents()
-# physical extents in KiCad coordinates (x, y down), measured from the STEP:
-PHYS_X0, PHYS_X1 = ABB.xmin, ABB.xmax          # J1 body -0.05, J3 receptacle 48.23 (sticks out 0.23)
-PHYS_Y0, PHYS_Y1 = -ABB.ymax, -ABB.ymin        # 0 .. 34.30 (J2 body sticks out 0.30 at the south edge)
-PINS_BELOW = -ABB.zmin                         # 1.905 (J1/J2 THT pins below the board)
-TALLEST = ABB.zmax                             # 10.095 above board bottom (J1/J2 screw tops)
+# physical extents in KiCad coordinates (x, y down), measured from the STEP. The J1/J2 headers
+# overhang the west/east edges on purpose (they go through the wall windows), so x uses every
+# solid that stays within 1 mm of the board outline (J3 USB-C sticks out 0.23 east).
+_inb = [s.BoundingBox() for s in BOARD.solids().vals()]
+_inb = [b for b in _inb if b.xmin > EX0 - 1 and b.xmax < EX1 + 1]
+PHYS_X0, PHYS_X1 = min(b.xmin for b in _inb), max(b.xmax for b in _inb)
+PHYS_Y0, PHYS_Y1 = -ABB.ymax, -ABB.ymin
+PINS_BELOW = -ABB.zmin                         # 2.0 (J1/J2 THT pins below the board)
+TALLEST = ABB.zmax                             # 10.1 above board bottom (J1/J2 header top)
 
 # ---------------------------------------------------------------- case parameters
 WALL, FIT = 2.0, 0.2
@@ -87,7 +101,14 @@ INNER_L, INNER_W = round(IX1 - IX0, 2), round(IY1 - IY0, 2)
 OUTER_L, OUTER_W = INNER_L + 2 * WALL, INNER_W + 2 * WALL
 OZ = FLOOR + STANDOFF_H                        # board bottom height in case
 BTOP = OZ + BT
-OH = round(OZ + TALLEST + CLEAR_TOP, 2)        # bottom part height = roof underside
+# housing window (steg 11): VHR-4N 15.78 x 10.5 (JST eVH p.2), pin axis C["pin_z"] above the board
+# top (header STEP). Window: housing + 0.4 each side, from 1.5 below the board top to the roof.
+HSG = CONNECTOR["housing"]
+PIN_Z = CONNECTOR["pin_z"]
+WIN_W = HSG["w"] + 0.8
+WIN_Z0_REL = -1.5                              # below the board top (housing hangs past the edge)
+WIN_TOP_REL = PIN_Z + HSG["h"] / 2 + 0.5       # above the board top
+OH = round(max(OZ + TALLEST + CLEAR_TOP, OZ + BT + WIN_TOP_REL), 2)   # bottom part height = roof underside
 TOTAL_H = OH + WALL
 
 
@@ -116,12 +137,16 @@ def pad_span(ref, axis):
 
 # ---------------------------------------------------------------- features (KiCad coordinates)
 H1, H2 = FP["H1"]["pos"], FP["H2"]["pos"]
-J1Y = pad_span("J1", 1)          # 21.7 .. 32.2
+J1Y = pad_span("J1", 1)          # pin 1..4 centres (KiCad y)
 J2Y = pad_span("J2", 1)
-PITCH = 3.5
-WIRE_Z0 = OZ + 2.6               # slot bottom: wire entry is 3.1..4.8 above board bottom (side render)
-SLOT_J1 = (J1Y[0] - PITCH / 2 - 0.2, J1Y[1] + PITCH / 2 - 0.1)    # y range
-SLOT_J2 = (J2Y[0] - PITCH / 2 - 0.2, J2Y[1] + PITCH / 2 - 0.1)
+WIN_Z0 = BTOP + WIN_Z0_REL
+SLOT_J1 = ((J1Y[0] + J1Y[1]) / 2 - WIN_W / 2, (J1Y[0] + J1Y[1]) / 2 + WIN_W / 2)    # y range
+SLOT_J2 = ((J2Y[0] + J2Y[1]) / 2 - WIN_W / 2, (J2Y[0] + J2Y[1]) / 2 + WIN_W / 2)
+# header pins/body reach C["body_out"] from the pin row, i.e. body_out - setback past the board edge
+PIN_OUT = CONNECTOR["body_out"] - CONNECTOR["setback"]          # 7.4 past the board edge
+HOOD_T, HOOD_FLOOR = 1.6, 1.6
+HOOD_LEN = round(PIN_OUT - FIT - WALL + 0.8, 2)                  # from the outer wall face, covers the pin tips
+HOOD_TOP = BTOP + PIN_Z                                          # side walls up to the pin axis
 J3 = FP["J3"]["pos"]                                             # (44.35, 10.70), receptacle on top
 USB_ZC = OZ + (0.74 + 4.85) / 2                                  # receptacle z 0.74..4.85 (STEP)
 USB_W, USB_H, USB_R = 12.8, 7.0, 1.5                             # ANTAGET plug overmold 12.4 x 6.5 + margin
@@ -129,10 +154,9 @@ LED = FP["D8"]["pos"]                                            # (24.0, 19.8),
 LED_TOP = OZ + 2.7
 SW = {"RST (SW2)": FP["SW2"]["pos"], "BOOT (SW1)": FP["SW1"]["pos"]}
 SW_TOP = OZ + 3.54
-SUPPORT_PINS = [(2.5, 2.5), (2.5, 15.0), (12.0, 27.0), (24.0, 10.0), (46.2, 18.4)]   # bottom side is bare
+SUPPORT_PINS = [(2.5, 2.5), (2.5, 15.0), (13.0, 27.0), (25.0, 10.0), (BL - 1.8, 17.9)]   # bottom side is bare
 STANDOFF_D, HOLE_D, NUT_AF, NUT_H = 5.0, 2.3, 4.0, 1.6
 TUBE_OD, TUBE_BORE, BASE_OD, BASE_H, BASE_HOLE = 5.6, 4.2, 4.6, 1.5, 2.4
-TIE_OUT, TIE_W, TIE_H = 5.0, 3.0, 1.6     # cable-tie block depth, tunnel size (2.5 mm ties)
 
 
 def bottom():
@@ -143,19 +167,19 @@ def bottom():
         box(RAB_T, RAB_T, OH - RAB_H - 1, OUTER_L - RAB_T, OUTER_W - RAB_T, OH + 2))
     body = body.cut(ring)
     top = OH + 1
-    # wire slots (open top; the lid skirt closes the top 3 mm)
-    body = body.cut(box(-1, Y(SLOT_J1[1]), WIRE_Z0, WALL + 0.5, Y(SLOT_J1[0]), top))
-    body = body.cut(box(OUTER_L - WALL - 0.5, Y(SLOT_J2[1]), WIRE_Z0, OUTER_L + 1, Y(SLOT_J2[0]), top))
+    # connector windows (open top; the lid skirt is cut the same way, the roof closes them)
+    body = body.cut(box(-1, Y(SLOT_J1[1]), WIN_Z0, WALL + 0.5, Y(SLOT_J1[0]), top))
+    body = body.cut(box(OUTER_L - WALL - 0.5, Y(SLOT_J2[1]), WIN_Z0, OUTER_L + 1, Y(SLOT_J2[0]), top))
     # USB-C window, rounded rectangle in the east wall
     usb = (cq.Workplane("YZ").workplane(offset=OUTER_L - WALL - 0.5).center(Y(J3[1]), USB_ZC)
            .rect(USB_W, USB_H).extrude(WALL + 1).edges("|X").fillet(USB_R))
     body = body.cut(usb)
-    # cable-tie blocks under the wire slots, tunnel along Y
+    # pin hoods outside the windows: floor under the housing + two low side walls, open top/end
     for (y0, y1), x_wall, sgn in ((SLOT_J1, 0.0, -1), (SLOT_J2, OUTER_L, 1)):
-        blk = box(x_wall, Y(y1), 0, x_wall + sgn * TIE_OUT, Y(y0), WIRE_Z0)
-        xc = x_wall + sgn * (TIE_OUT / 2 + 0.2)
-        tun = box(xc - TIE_W / 2, Y(y1) - 1, WIRE_Z0 - 1.6 - TIE_H, xc + TIE_W / 2, Y(y0) + 1, WIRE_Z0 - 1.6)
-        body = body.union(blk).cut(tun)
+        xo = x_wall + sgn * HOOD_LEN
+        hood = box(x_wall, Y(y1) - HOOD_T, WIN_Z0 - HOOD_FLOOR, xo, Y(y0) + HOOD_T, HOOD_TOP)
+        hood = hood.cut(box(x_wall - sgn * 0.5, Y(y1), WIN_Z0, xo + sgn * 1, Y(y0), HOOD_TOP + 1))
+        body = body.union(hood)
     # standoffs with M2 nut pocket from below
     for hx, hy in (H1, H2):
         cx, cy = X(hx), Y(hy)
@@ -174,6 +198,9 @@ def lid_in_place():
     skirt = box(0, 0, OH - RAB_H + SKIRT_GAP, OUTER_L, OUTER_W, OH + 0.01).cut(
         box(SKIRT_T, SKIRT_T, OH - RAB_H, OUTER_L - SKIRT_T, OUTER_W - SKIRT_T, OH + 1))
     lid = roof.union(skirt)
+    # connector windows through the skirt (same y range as in the bottom part)
+    for (y0, y1), xa, xb in ((SLOT_J1, -1, WALL + 0.5), (SLOT_J2, OUTER_L - WALL - 0.5, OUTER_L + 1)):
+        lid = lid.cut(box(xa, Y(y1), OH - RAB_H - 1, xb, Y(y0), OH))
     interior = box(WALL + 0.01, WALL + 0.01, OZ, WALL + INNER_L - 0.01, WALL + INNER_W - 0.01, OH + 0.01)
     # screw tubes at H1/H2: base presses on the board top, head sits on the base
     for hx, hy in (H1, H2):
@@ -238,6 +265,21 @@ def main():
                 hits.setdefault(nm, []).append(dict(solid=i, vol_mm3=v, bbox=[round(sb.xmin, 2), round(sb.ymin, 2),
                                                                                 round(sb.zmin, 2), round(sb.xmax, 2),
                                                                                 round(sb.ymax, 2), round(sb.zmax, 2)]))
+    # mated pigtail housings (ANTAGET: VHR-4N box 15.78 x 10.5 x 13.3, centred on the pin axis, front
+    # face = JST's minimum board-edge distance from the pin row, i.e. the housing starts at the edge)
+    hsg_hits = {}
+    for ref, (y0, y1), sgn in (("J1", SLOT_J1, -1), ("J2", SLOT_J2, 1)):
+        yc = (y0 + y1) / 2
+        x_front = (EX0 + 0.05) if sgn < 0 else (EX1 - 0.05)
+        xa, xb = X(x_front), X(x_front + sgn * HSG["depth"])
+        zc = BTOP + PIN_Z
+        hb = box(xa, Y(yc + HSG["w"] / 2), zc - HSG["h"] / 2, xb, Y(yc - HSG["w"] / 2), zc + HSG["h"] / 2)
+        for nm, part in (("bottom", b), ("lid", l)):
+            v = interference(part, hb)
+            if v > 0.001:
+                hsg_hits.setdefault(ref, {})[nm] = v
+        tmp_h = Path("/tmp/dongle-case"); tmp_h.mkdir(exist_ok=True)
+        cq.exporters.export(hb, str(tmp_h / ("housing-%s.stl" % ref)), tolerance=0.05)
     bbb = b.val().BoundingBox()
     dims = dict(
         source="scripts/make_case.py (CadQuery), board data from vita-sauna-dongle.kicad_pcb + 3d/vita-sauna-dongle.step",
@@ -246,24 +288,29 @@ def main():
                                             pins_below=round(PINS_BELOW, 2), tallest_above_board_bottom=round(TALLEST, 2)),
         inner_mm=[INNER_L, INNER_W, round(OH - FLOOR, 2)],
         outer_box_mm=[OUTER_L, OUTER_W, TOTAL_H],
-        outer_with_tie_blocks_mm=[round(bbb.xlen, 2), round(bbb.ylen, 2), TOTAL_H],
+        outer_with_hoods_mm=[round(bbb.xlen, 2), round(bbb.ylen, 2), TOTAL_H],
         bottom_height_mm=OH, lid_mm=[OUTER_L, OUTER_W, WALL + RAB_H - SKIRT_GAP],
         wall=WALL, floor=FLOOR, fit=FIT, rabbet=[RAB_H, RAB_T], lid_skirt=SKIRT_T,
         board_bottom_z=OZ, board_top_z=BTOP, board_origin_in_case_mm=[X(0), Y(0), OZ],
         screws="2 x M2x8 (DIN 912/ISO 7380) + 2 x M2 nut, lid tube -> board H1/H2 -> standoff -> nut pocket under the floor",
         openings=dict(
-            west_J1_slot=dict(kicad_y=[round(v, 2) for v in SLOT_J1], z_from=WIRE_Z0, z_to_under_lid=OH - RAB_H + SKIRT_GAP),
-            east_J2_slot=dict(kicad_y=[round(v, 2) for v in SLOT_J2], z_from=WIRE_Z0, z_to_under_lid=OH - RAB_H + SKIRT_GAP),
+            connector=dict(conn=CONN, name=CONNECTOR["name"], housing=HSG, pin_axis_above_board_top=PIN_Z,
+                           pins_past_board_edge=round(PIN_OUT, 2)),
+            west_J1_window=dict(kicad_y=[round(v, 2) for v in SLOT_J1], w=round(WIN_W, 2), z_from=round(WIN_Z0, 2), z_to_roof=OH),
+            east_J2_window=dict(kicad_y=[round(v, 2) for v in SLOT_J2], w=round(WIN_W, 2), z_from=round(WIN_Z0, 2), z_to_roof=OH),
+            pin_hoods=dict(length_from_wall=HOOD_LEN, side_wall=HOOD_T, floor=HOOD_FLOOR, floor_top_z=round(WIN_Z0, 2),
+                           side_top_z=round(HOOD_TOP, 2), note="open top (latch) and open end"),
             east_usb_c=dict(center_kicad_y=J3[1], center_z=round(USB_ZC, 2), w=USB_W, h=USB_H, r=USB_R),
             led_light_tube=dict(kicad=LED, hole_d=2.2, tube_od=4.0, tube_bottom_z=round(LED_TOP + 1.7, 2)),
             poke_holes={k: dict(kicad=v, hole_d=1.6, tube_od=3.6, tube_bottom_z=round(SW_TOP + 0.8, 2)) for k, v in SW.items()},
-            cable_tie_tunnels=dict(w=TIE_W, h=TIE_H, block_out=TIE_OUT, note="2.5 mm cable ties")),
+            ),
         antenna="module antenna at board north edge (keepout x 15.4..32.6, y -0.5..5.65): only 2 mm PETG/PLA wall + 2 mm roof; nearest screw/nut H2 at x 45.4",
         collisions_with_board_step=hits,
+        collisions_mated_housing_dummy=hsg_hits,
     )
     (OUT / "dimensions.json").write_text(json.dumps(dims, indent=1, ensure_ascii=False))
-    print("outer", dims["outer_box_mm"], "with tie blocks", dims["outer_with_tie_blocks_mm"])
-    print("collisions", json.dumps(hits))
+    print("outer", dims["outer_box_mm"], "with hoods", dims["outer_with_hoods_mm"])
+    print("collisions", json.dumps(hits), "housing dummies", json.dumps(hsg_hits))
 
 
 if __name__ == "__main__":

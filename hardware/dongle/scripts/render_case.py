@@ -111,6 +111,14 @@ render([(bottom, DARK, I), (lp, LIGHT, I)], "case-parts.png", -75, 58, 185, [OL 
 render([(bottom, DARK, I)] + B, "case-with-board.png", -62, 42, 140, C)
 render([(bottom, DARK, I), (lid, LIGHT, I)] + B, "case-with-board-lid.png", -25, 25, 150, C)
 
+# steg 11: pigtail housings (VHR-4N dummy boxes from make_case.py) plugged in from outside
+HSGC = [0.93, 0.92, 0.86, 1.0]
+HS = [(trimesh.load("/tmp/dongle-case/housing-%s.stl" % r), HSGC, I) for r in ("J1", "J2")
+      if os.path.exists("/tmp/dongle-case/housing-%s.stl" % r)]
+if HS:
+    render([(bottom, DARK, I), (lid, LIGHT, I)] + B + HS, "case-mated.png", -50, 28, 175, C)
+render([(bottom, DARK, I)] + B, "case-connector.png", 200, 22, 95, [0, OW / 2, BZ + 4])
+
 # --- review views (not delivered)
 X = [EXTRA]
 render([(bottom, DARK, I), (lid, LIGHT, I)] + B, "closed-east.png", 0, 12, 120, C, dirs=X)
