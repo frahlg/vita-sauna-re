@@ -11,7 +11,7 @@ Rå granskning: `claude-review-raw.md`. Claude fick bara README, SIM.md, förvä
 | 5 | Ingen hårdvaruwatchdog | Riktigt, redan känt | Dokumenterat |
 | 6 | RELAY_FB läser kontakt B | Riktigt | Dokumenterat |
 | 7 | PTC-derating vid värme | Riktigt | Dokumenterat |
-| 8 | AMS1117 med keramik | Riktigt oro. Gäller datablad för C6186 som ej lästs | Dokumenterat, byte till AP2112K-3.3 föreslås. Inte gjort (kräver omlayout). Claudes påstående att AP2112K "inte kan" är fel: 600 mA räcker för ESP32-S3 i normal drift, men marginalen är lägre än AMS1117:s 1 A. |
+| 8 | AMS1117 med keramik | Riktigt oro. **Åtgärdat 2026-11-25:** U4 bytt till AP2114H-3.3TRG1 (C150716), 1 A, SOT-223, pin-kompatibel, databladet anger stabilitet med 4,7 µF keramik. AP2112K valdes inte (600 mA och SOT-23-5 termik räcker inte mot 500 mA-toppar / 0,85 W). |
 | 9 | Hot-plug ringning med keramisk C1 | Rimligt, ej simulerat | Ej åtgärdat |
 | 10 | Antennzon okontrollerad | Kontrollerat: modulens footprint har keepout (alla spår/koppar) till y 6,0 och DRC är ren | Ingen ändring |
 | 11 | J8 PH2.0 vs Grove HY2.0 | Troligt men oprövat | Dokumenterat |
