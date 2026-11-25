@@ -1,0 +1,347 @@
+# Vita 1 sauna dongle – ESPHome DRAFT for hardware/dongle (ESP32-C3-MINI-1-N4).
+# NOT TESTED ON HARDWARE. Board not built. Read hardware/dongle/DESIGN.md first.
+#
+# The dongle sits in the 4-wire panel cable splice (J1 PANEL <-> J2 AGGREGAT).
+# 12 V, GND and green always pass straight through. White goes through NC bypass relay K1.
+# Functions (only these): white line parsed + re-sent (UART1 TX+RX), green line listened to
+# (UART0 RX only), relay enable, relay feedback, status LED, log on USB_SERIAL_JTAG.
+#
+# Safety model (same as sauna-controller.yaml, slightly stricter – faults latch):
+#  - Never boot in ESP mode: relay switch ALWAYS_OFF + on_boot turns it off, "Styrning via ESP"
+#    ALWAYS_OFF. In reset the pin floats and R13 pulls the AO3400A gate low (hardware).
+#  - K1 only pulls when ALL of: "Styrning via ESP" on AND a fresh valid panel frame (< 2 s).
+#    RELAY_FB must confirm contact B within 100 ms and stay confirmed, else relay off.
+#  - Any fault (stale frames, missing/lost RELAY_FB, session watchdog) -> relay off AND
+#    "Styrning via ESP" off (latched; must be re-enabled from HA). Differs from the controller,
+#    which re-pulls automatically when frames return.
+#  - Whenever the relay is off, all HA overrides are cleared -> panel is authoritative again.
+#  - Setpoint clamped 25..65 C (panel range, PROTOCOL.md). Timer clamped 5..60 min
+#    (manual says 5–90, upper limit NOT verified on the bus).
+#  - Session watchdog: sauna on longer than timer + 5 min -> drop the relay.
+#  - Task watchdog 5 s with panic -> reset -> pins Hi-Z -> R13 releases K1, R7 keeps TX high.
+#    A firmware hang with GPIO3 stuck high is only covered by this watchdog (no hardware WDT).
+#  - RELAY_FB reads contact B only; a welded contact A is not visible (DESIGN.md).
+#
+# ANTAGET / OBEKRÄFTAT (see PROTOCOL.md):
+#  - Direction white = panel -> box, green = box -> panel: strong guess, not proven.
+#  - Green byte 3 = actual temperature: GUESS (seen 0x1D -> 0x1C while cooling).
+#  - Green byte 1 bit 0x20 = heater on, 0x80 = sauna on: seen in one test session.
+#  - White byte 3 bits 0..2 = lamp: on/off OR level 0..7, unknown. Override writes 0x07/0x00.
+#  - What the box does if the white line goes silent is unknown (do not test by sending).
+#  - Two hardware UARTs on the C3 with logger on USB_SERIAL_JTAG: validates; see compile notes.
+
+substitutions:
+  name: vita-sauna-dongle
+  # Pins from hardware/dongle/scripts/design.py GPIO table (single source of truth).
+  # If design.py changes, update these. Module pad numbers in brackets.
+  tx_agg: GPIO4        # [18] TX_3V3: UART TX -> 74AHCT1G125 -> 100R -> K1 NO_A -> aggregat vit (R7 pull-up)
+  rx_white: GPIO5      # [19] RX_W_3V3: UART RX <- panel vit (10k/18k)
+  rx_green: GPIO6      # [20] RX_G_3V3: UART RX <- grön (aggregat -> panel), listen only
+  relay_en: GPIO3      # [6]  RELAY_EN: high = ESP mode, low/floating = panel direct (R13 pull-down)
+  relay_fb: GPIO10     # [16] RELAY_FB: low = contact NO_B closed = TX buffer enabled
+  status_led_pin: GPIO1  # [13] STATUS_LED: active high, 1k + red LED
+  # Not used by firmware: GPIO9 BOOT (strap), GPIO8/GPIO2 (strap pull-ups), GPIO18/19 USB,
+  # GPIO0/7/20/21 free.
+
+esphome:
+  name: ${name}
+  on_boot:
+    priority: 800
+    then:
+      - switch.turn_off: relay_out          # never boot in ESP mode
+
+esp32:
+  board: esp32-c3-devkitm-1                 # devkit carries the same ESP32-C3-MINI-1 module
+  variant: esp32c3
+  flash_size: 4MB                           # -N4
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_ESP_TASK_WDT_TIMEOUT_S: "5"
+      CONFIG_ESP_TASK_WDT_PANIC: "y"        # hang -> reset -> pins Hi-Z -> relay releases
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG            # frees both hardware UARTs for the sauna lines
+  level: DEBUG
+
+api:
+  encryption:
+    key: !secret api_key
+  reboot_timeout: 0s       # losing HA must not reboot-loop; the panel still works via K1
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${name}"
+    password: !secret ap_password
+
+captive_portal:
+
+status_led:
+  pin: ${status_led_pin}
+
+globals:
+  - id: panel_frame          # last valid panel frame (white line)
+    type: std::array<uint8_t, 6>
+    initial_value: '{0x41, 0x0F, 0x00, 0x08, 0x00, 0x58}'
+  - id: panel_ms             # millis() of last valid panel frame; 0 = none yet
+    type: uint32_t
+    initial_value: '0'
+  - id: box_frame            # last valid box frame (green line)
+    type: std::array<uint8_t, 6>
+    initial_value: '{0x00, 0x00, 0x1D, 0x00, 0x55, 0x72}'
+  - id: box_ms
+    type: uint32_t
+    initial_value: '0'
+  - id: wbuf
+    type: std::vector<uint8_t>
+  - id: gbuf
+    type: std::vector<uint8_t>
+  - id: ovr_setpoint
+    type: int
+    initial_value: '-1'        # -1 = pass the panel's value
+  - id: ovr_timer
+    type: int
+    initial_value: '-1'
+  - id: ovr_on
+    type: int
+    initial_value: '-1'        # -1 pass, 0 off, 1 on
+  - id: ovr_light
+    type: int
+    initial_value: '-1'
+  - id: relay_since
+    type: uint32_t
+    initial_value: '0'
+  - id: on_since
+    type: uint32_t
+    initial_value: '0'
+
+uart:
+  # White line: panel -> RX, TX -> buffer -> K1 NO_A -> aggregat. 9600 8N1, 5 V idle high (PROTOCOL.md).
+  - id: uart_w
+    tx_pin: ${tx_agg}
+    rx_pin: ${rx_white}
+    baud_rate: 9600
+    data_bits: 8
+    parity: NONE
+    stop_bits: 1
+    rx_buffer_size: 256
+  # Green line: listen only, no TX pin (green passes straight through J1.4-J2.4).
+  - id: uart_g
+    rx_pin: ${rx_green}
+    baud_rate: 9600
+    data_bits: 8
+    parity: NONE
+    stop_bits: 1
+    rx_buffer_size: 256
+
+script:
+  # Single place that drops the relay: relay off, ESP mode off, overrides cleared.
+  - id: release_relay
+    mode: queued
+    parameters:
+      reason: std::string
+    then:
+      - lambda: |-
+          if (id(relay_out).state || id(esp_mode).state)
+            ESP_LOGW("safety", "release relay: %s", reason.c_str());
+          id(relay_out).turn_off();
+          if (id(esp_mode).state) id(esp_mode).turn_off();
+          id(ovr_setpoint) = id(ovr_timer) = id(ovr_on) = id(ovr_light) = -1;
+
+binary_sensor:
+  - platform: gpio
+    id: relay_closed
+    name: "Relä K1 sluten (ESP-läge)"
+    pin:
+      number: ${relay_fb}
+      inverted: true             # low = contact B closed
+      mode:
+        input: true
+        pullup: false            # external divider R8/R9/R10 defines the level
+  - platform: template
+    id: heating
+    name: "Bastu värmer"
+    # grön byte 1 bit 0x20 = värmer (sett i ett test, PROTOCOL.md)
+    lambda: 'return (id(box_frame)[0] & 0x20) != 0;'
+  - platform: template
+    id: panel_alive
+    name: "Panelram färsk"
+    lambda: 'return id(panel_ms) != 0 && millis() - id(panel_ms) < 2000;'
+  - platform: template
+    id: box_alive
+    name: "Aggregatram färsk"
+    lambda: 'return id(box_ms) != 0 && millis() - id(box_ms) < 2000;'
+
+sensor:
+  - platform: template
+    id: sauna_temp
+    name: "Bastu ärvärde"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: 5s
+    # OBEKRÄFTAT: grön byte 3 = ärvärde är en GISSNING (PROTOCOL.md). NAN if no fresh green frame.
+    lambda: |-
+      if (id(box_ms) == 0 || millis() - id(box_ms) > 5000) return NAN;
+      return (float) id(box_frame)[2];
+  - platform: template
+    id: panel_setpoint
+    name: "Panel börvärde"
+    unit_of_measurement: "°C"
+    accuracy_decimals: 0
+    update_interval: 5s
+    lambda: 'return (float) id(panel_frame)[0];'   # vit byte 1, bekräftat
+  - platform: template
+    id: panel_timer
+    name: "Panel timer"
+    unit_of_measurement: min
+    accuracy_decimals: 0
+    update_interval: 5s
+    lambda: 'return (float) id(panel_frame)[1];'   # vit byte 2, bekräftat 11–40 min
+
+switch:
+  - platform: gpio
+    id: relay_out
+    pin: ${relay_en}
+    internal: true
+    restore_mode: ALWAYS_OFF
+  - platform: template
+    id: esp_mode
+    name: "Styrning via ESP"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_off_action:
+      - switch.turn_off: relay_out
+      - lambda: 'id(ovr_setpoint) = id(ovr_timer) = id(ovr_on) = id(ovr_light) = -1;'
+  # Overrides below only have effect while the relay is held (they are cleared whenever it is off).
+  - platform: template
+    id: sauna_on
+    name: "Bastu på"
+    lambda: 'return (id(box_frame)[0] & 0x80) != 0;'
+    turn_on_action:
+      - lambda: 'if (id(relay_out).state) id(ovr_on) = 1;'
+    turn_off_action:
+      - lambda: 'if (id(relay_out).state) id(ovr_on) = 0;'
+  - platform: template
+    id: sauna_light
+    name: "Bastu lampa"
+    # OBEKRÄFTAT: byte 3 bit 0-2 = lampa (på/av eller nivå – okänt, PROTOCOL.md)
+    lambda: 'return (id(box_frame)[0] & 0x07) != 0;'
+    turn_on_action:
+      - lambda: 'if (id(relay_out).state) id(ovr_light) = 1;'
+    turn_off_action:
+      - lambda: 'if (id(relay_out).state) id(ovr_light) = 0;'
+
+number:
+  - platform: template
+    id: setpoint
+    name: "Bastu börvärde"
+    unit_of_measurement: "°C"
+    min_value: 25
+    max_value: 65
+    step: 1
+    optimistic: true
+    initial_value: 60
+    set_action:
+      - lambda: 'if (id(relay_out).state) id(ovr_setpoint) = std::min(65, std::max(25, (int) roundf(x)));'
+  - platform: template
+    id: timer_min
+    name: "Bastu timer"
+    unit_of_measurement: min
+    min_value: 5
+    max_value: 60
+    step: 1
+    optimistic: true
+    initial_value: 15
+    set_action:
+      - lambda: 'if (id(relay_out).state) id(ovr_timer) = std::min(60, std::max(5, (int) roundf(x)));'
+
+interval:
+  # 1) parse both lines into checksum-valid 6-byte frames (no start byte; boundary = checksum)
+  - interval: 10ms
+    then:
+      - lambda: |-
+          auto parse = [](esphome::uart::UARTComponent *u, std::vector<uint8_t> &buf,
+                          std::array<uint8_t, 6> &out) -> bool {
+            bool got = false;
+            uint8_t c;
+            while (u->available() && u->read_byte(&c)) {
+              buf.push_back(c);
+              if (buf.size() > 64) buf.erase(buf.begin(), buf.end() - 6);
+              if (buf.size() >= 6) {
+                size_t n = buf.size();
+                uint8_t s = buf[n-6] + buf[n-5] + buf[n-4] + buf[n-3] + buf[n-2];
+                if (s == buf[n-1]) {
+                  for (int i = 0; i < 6; i++) out[i] = buf[n-6+i];
+                  buf.clear();
+                  got = true;
+                }
+              }
+            }
+            return got;
+          };
+          if (parse(id(uart_w), id(wbuf), id(panel_frame))) id(panel_ms) = millis();
+          if (parse(id(uart_g), id(gbuf), id(box_frame))) id(box_ms) = millis();
+
+  # 2) relay supervisor (fail-safe)
+  - interval: 20ms
+    then:
+      - lambda: |-
+          uint32_t now = millis();
+          bool fresh = id(panel_ms) != 0 && now - id(panel_ms) < 2000;
+
+          // session watchdog: sauna on longer than timer + 5 min -> give control back to the panel
+          bool on = (id(box_frame)[0] & 0x80) != 0;
+          if (!on) id(on_since) = now;
+          int tmin = id(ovr_timer) > 0 ? id(ovr_timer) : (int) id(panel_frame)[1];
+          tmin = std::min(60, std::max(5, tmin));
+          bool session_expired = on && now - id(on_since) > (uint32_t)(tmin + 5) * 60000UL;
+
+          if (!id(esp_mode).state) {
+            if (id(relay_out).state) id(release_relay).execute("ESP mode off");
+            else id(ovr_setpoint) = id(ovr_timer) = id(ovr_on) = id(ovr_light) = -1;
+            return;
+          }
+          if (!fresh) { id(release_relay).execute("no fresh panel frame (< 2 s)"); return; }
+          if (session_expired) { id(release_relay).execute("session watchdog"); return; }
+
+          if (!id(relay_out).state) { id(relay_out).turn_on(); id(relay_since) = now; return; }
+          if (now - id(relay_since) > 100 && !id(relay_closed).state) {
+            id(release_relay).execute("RELAY_FB did not confirm K1 within 100 ms");
+          }
+
+  # 3) in ESP mode: forward the panel frame with HA overrides, ~every 50 ms.
+  #    ANTAGET: 50 ms repeat rate is acceptable to the box (panel's own rate not measured).
+  - interval: 50ms
+    then:
+      - lambda: |-
+          if (!id(relay_out).state || !id(relay_closed).state) return;   // TX only via confirmed contact
+          if (id(panel_ms) == 0 || millis() - id(panel_ms) >= 2000) return;  // only with fresh frames
+          std::array<uint8_t, 6> f = id(panel_frame);
+          if (id(ovr_setpoint) >= 0) f[0] = (uint8_t) id(ovr_setpoint);
+          f[0] = (uint8_t) std::min<int>(65, std::max<int>(25, f[0]));   // always 25..65 C
+          if (id(ovr_timer) >= 0) f[1] = (uint8_t) id(ovr_timer);
+          f[1] = (uint8_t) std::min<int>(60, std::max<int>(5, f[1]));     // always 5..60 min
+          if (id(ovr_on) == 1) f[2] |= 0x80;
+          if (id(ovr_on) == 0) f[2] &= ~0x80;
+          if (id(ovr_light) == 1) f[2] |= 0x07;
+          if (id(ovr_light) == 0) f[2] &= ~0x07;
+          f[5] = (uint8_t)(f[0] + f[1] + f[2] + f[3] + f[4]);
+          id(uart_w).write_array(f.data(), 6);
+
+text_sensor:
+  - platform: template
+    name: "Senaste panelram"
+    update_interval: 2s
+    lambda: 'return format_hex_pretty(id(panel_frame).data(), 6);'
+  - platform: template
+    name: "Senaste aggregatram"
+    update_interval: 2s
+    lambda: 'return format_hex_pretty(id(box_frame).data(), 6);'
