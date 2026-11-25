@@ -1,0 +1,204 @@
+# Hand-written expected connection table for vita-sauna-dongle. Written from the datasheet
+# pinouts (ESP32-C3-MINI-1 datasheet pin table, Omron G6K top view, AP63205, AP2114H SOT-223,
+# 74AHCT1G125 SOT-23-5, USBLC6-2SC6, HRO TYPE-C-31-M-12) and the block diagram in BRIEF.md,
+# NOT generated from scripts/design.py. check_netlist.py compares it with the netlist that
+# kicad-cli exports from the schematic (and, from step 2, with the PCB pads).
+# ref,pin,net,why  (net "NC" = pin must be unconnected)
+ref,pin,net,why
+J1,1,12V_IN,PANEL gul +12V
+J1,2,GND,PANEL brun GND
+J1,3,VIT_PANEL,PANEL vit (panel->box) - only to relay NC_A + RX divider + ESD + DNP pull-up
+J1,4,GRON,PANEL gron (box->panel)
+J2,1,12V_IN,AGGREGAT gul +12V - straight through from J1.1
+J2,2,GND,AGGREGAT brun GND - straight through
+J2,3,VIT_AGG,AGGREGAT vit - relay COM_A
+J2,4,GRON,AGGREGAT gron - straight through from J1.4
+F1,1,12V_IN,PTC 1.1A in
+F1,2,12V_FUSED,PTC out
+D1,2,12V_FUSED,SS34 anode (SMA pad 2 = A)
+D1,1,VIN,SS34 cathode -> VIN (reverse polarity protection)
+D2,1,VIN,SMAJ15A cathode
+D2,2,GND,SMAJ15A anode
+C1,1,VIN,10uF 50V ceramic
+C1,2,GND,
+C2,1,VIN,100nF HF bypass
+C2,2,GND,
+C12,1,VIN,47uF 35V electrolytic + (hot-plug damping)
+C12,2,GND,electrolytic -
+U1,1,+5V,AP63205 FB (fixed 5V senses output)
+U1,2,VIN,AP63205 EN tied to VIN
+U1,3,VIN,AP63205 VIN
+U1,4,GND,AP63205 GND
+U1,5,SW,AP63205 SW
+U1,6,BST,AP63205 BST
+C3,1,BST,bootstrap 100nF
+C3,2,SW,
+L1,1,SW,4.7uH
+L1,2,+5V,
+C4,1,+5V,buck out 22uF
+C4,2,GND,
+C5,1,+5V,buck out 22uF
+C5,2,GND,
+U4,1,GND,AP2114H-3.3 SOT-223 pin1 GND
+U4,2,+3V3,AP2114H VOUT (pin 2 + tab)
+U4,3,+5V,AP2114H VIN
+C6,1,+5V,LDO in 10uF
+C6,2,GND,
+C7,1,+3V3,LDO out 22uF
+C7,2,GND,
+J3,A1,GND,USB-C GND
+J3,A12,GND,
+J3,B1,GND,
+J3,B12,GND,
+J3,S1,GND,USB-C shell
+J3,A4,VBUS,
+J3,A9,VBUS,
+J3,B4,VBUS,
+J3,B9,VBUS,
+J3,A5,CC1,
+J3,B5,CC2,
+J3,A6,USB_DP,
+J3,B6,USB_DP,
+J3,A7,USB_DN,
+J3,B7,USB_DN,
+J3,A8,NC,SBU1 unused
+J3,B8,NC,SBU2 unused
+R14,1,CC1,5.1k Rd (sink)
+R14,2,GND,
+R15,1,CC2,5.1k Rd (sink)
+R15,2,GND,
+U5,1,USB_DP,USBLC6 IO1
+U5,6,USB_DP,USBLC6 IO1 (flow-through)
+U5,3,USB_DN,USBLC6 IO2
+U5,4,USB_DN,USBLC6 IO2
+U5,2,GND,
+U5,5,VBUS,
+D6,2,VBUS,B5819W anode
+D6,1,+5V,B5819W cathode (USB powers +5V for programming)
+U3,1,GND,C3-MINI-1 GND
+U3,2,GND,
+U3,3,+3V3,3V3
+U3,4,NC,
+U3,5,STRAP_IO2,GPIO2 strapping (pull-up R19)
+U3,6,RELAY_EN,GPIO3 relay drive (no pull at reset)
+U3,7,NC,
+U3,8,EN,CHIP_EN
+U3,9,NC,
+U3,10,NC,
+U3,11,GND,
+U3,12,NC,GPIO0 free
+U3,13,STATUS_LED,GPIO1
+U3,14,GND,
+U3,15,NC,
+U3,16,RELAY_FB,GPIO10 contact B feedback
+U3,17,NC,
+U3,18,TX_3V3,GPIO4 UART TX to aggregate
+U3,19,RX_W_3V3,GPIO5 UART RX from panel white
+U3,20,RX_G_3V3,GPIO6 UART RX from green
+U3,21,NC,GPIO7 free
+U3,22,STRAP_IO8,GPIO8 strapping (pull-up R18)
+U3,23,BOOT,GPIO9 strapping / BOOT button
+U3,24,NC,
+U3,25,NC,
+U3,26,USB_DN,GPIO18 USB D-
+U3,27,USB_DP,GPIO19 USB D+
+U3,28,NC,
+U3,29,NC,
+U3,30,NC,RXD0 GPIO20 unused
+U3,31,NC,TXD0 GPIO21 unused
+U3,32,NC,
+U3,33,NC,
+U3,34,NC,
+U3,35,NC,
+U3,36,GND,
+U3,37,GND,
+U3,38,GND,
+U3,39,GND,
+U3,40,GND,
+U3,41,GND,
+U3,42,GND,
+U3,43,GND,
+U3,44,GND,
+U3,45,GND,
+U3,46,GND,
+U3,47,GND,
+U3,48,GND,
+U3,49,GND,exposed pad
+U3,50,GND,
+U3,51,GND,
+U3,52,GND,
+U3,53,GND,
+C8,1,+3V3,module bulk 10uF
+C8,2,GND,
+C9,1,+3V3,module 100nF
+C9,2,GND,
+R16,1,+3V3,EN pull-up 10k
+R16,2,EN,
+C10,1,EN,EN delay 1uF
+C10,2,GND,
+SW1,1,BOOT,BOOT button to GND
+SW1,2,GND,
+SW2,1,EN,RESET button to GND
+SW2,2,GND,
+R17,1,+3V3,GPIO9 pull-up
+R17,2,BOOT,
+R18,1,+3V3,GPIO8 pull-up (download boot needs 1)
+R18,2,STRAP_IO8,
+R19,1,+3V3,GPIO2 pull-up
+R19,2,STRAP_IO2,
+R20,1,STATUS_LED,LED series 1k
+R20,2,LED_A,
+D8,2,LED_A,LED anode
+D8,1,GND,LED cathode
+R3,1,VIT_PANEL,RX white divider top 10k
+R3,2,RX_W_3V3,
+R4,1,RX_W_3V3,RX white divider bottom 18k
+R4,2,GND,
+D3,1,VIT_PANEL,ESD
+D3,2,GND,
+R2,1,VIT_PANEL,DNP 10k pull-up option (open-collector panel)
+R2,2,+5V,
+R5,1,GRON,RX green divider top 10k
+R5,2,RX_G_3V3,
+R6,1,RX_G_3V3,RX green divider bottom 18k
+R6,2,GND,
+D4,1,GRON,ESD
+D4,2,GND,
+D5,1,VIT_AGG,ESD aggregate side
+D5,2,GND,
+U2,1,TX_OE_N,74AHCT1G125 OE# (active low)
+U2,2,TX_3V3,A input from GPIO4
+U2,3,GND,
+U2,4,TX_5V,Y output
+U2,5,+5V,VCC
+C11,1,+5V,buffer decoupling
+C11,2,GND,
+R1,1,TX_5V,100R series
+R1,2,TX_DRV,to relay NO_A
+R7,1,TX_3V3,TX input idles high
+R7,2,+3V3,
+R8,1,TX_OE_N,OE# pull-up 4.7k: buffer off unless contact B closed
+R8,2,+5V,
+R9,1,TX_OE_N,feedback divider top
+R9,2,RELAY_FB,
+R10,1,RELAY_FB,feedback divider bottom
+R10,2,GND,
+R11,1,VIT_AGG,aggregate white idle pull-up 47k
+R11,2,+5V,
+K1,1,+5V,coil +
+K1,8,RELAY_COIL,coil - (low side Q1)
+K1,3,VIT_AGG,COM_A
+K1,4,VIT_PANEL,NC_A: rest = panel direct to aggregate
+K1,2,TX_DRV,NO_A: TX only when energised
+K1,6,GND,COM_B
+K1,5,NC,NC_B unused
+K1,7,TX_OE_N,NO_B pulls OE# low only when energised
+Q1,1,RELAY_G,AO3400A gate
+Q1,2,GND,source
+Q1,3,RELAY_COIL,drain
+R12,1,RELAY_EN,gate series 1k
+R12,2,RELAY_G,
+R13,1,RELAY_G,gate pull-down 100k (relay off in reset)
+R13,2,GND,
+D7,1,+5V,1N4148W cathode (freewheel)
+D7,2,RELAY_COIL,1N4148W anode

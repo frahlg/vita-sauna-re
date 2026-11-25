@@ -1,0 +1,124 @@
+# DESIGN – vita-sauna-dongle, steg 1 (komponentval, schema, nätlista)
+
+Status 2026-11-25: schema klart, ERC 0 fel / 0 varningar, nätlistkontroll (bara schemat) PASS.
+Ingen PCB ännu. Ingenting beställt. Inget är provat på hårdvara.
+Priser och lager är hämtade live från JLC 2026-11-25 (`scripts/verify_parts.py` → `sim/jlc_live.json`). De ändras.
+
+## Blockschema
+
+```
+J1 PANEL ──1 gul 12V───────────────────────────────────────── J2 AGGREGAT
+         ──2 brun GND──────────────────────────────────────────
+         ──4 grön────────────┬──────────────────────────────── (rakt igenom)
+                             └ R5/R6 10k/18k → GPIO6 (lyssna)
+         ──3 vit──┬─ K1 NC_A ─────────┐
+                  │                  COM_A ── J2.3 vit (R11 47k upp, D5 ESD)
+         R3/R4 → GPIO5   GPIO4 → 74AHCT1G125 → R1 → K1 NO_A ┘
+         (R2 10k upp, DNP)        OE# ← K1 NO_B/COM_B=GND, R8 upp
+
+12V_IN → F1 PTC 1,1 A → D1 SS34 → VIN (D2 SMAJ15A, C1 10 µF, C12 47 µF elyt)
+      → U1 AP63205 5 V → U4 AP2114H-3.3 → ESP32-C3-MINI-1
+USB-C J3 → D6 B5819W → +5V (bara programmering)
+```
+
+## Komponentval
+
+### (a) ESP-modul: **ESP32-C3-MINI-1-N4 (C2838502)**
+
+| Modul | Mått (mm) | Yta | LCSC | Klass | Lager | $/st @1 | UART | USB |
+|---|---|---|---|---|---|---|---|---|
+| **ESP32-C3-MINI-1-N4** | 13,2 × 16,6 | 219 mm² | C2838502 | Extended | 23 415 | 3,13 | 2 | USB Serial/JTAG |
+| ESP32-S3-MINI-1-N8 | 15,4 × 20,5 | 316 mm² | C2913206 | Extended | 17 573 | 4,72 | 3 | USB OTG + Serial/JTAG |
+| ESP32-S3-WROOM-1-N8R2 | 18 × 25,5 | 459 mm² | C2913204 | Extended | 9 109 | 4,67 | 3 | USB OTG + Serial/JTAG |
+
+Källor: mått för C3 och WROOM är JLC:s kapselangivelse. Mått för S3-MINI-1 är courtyard i LCSC:s fotavtryck (easyeda2kicad). C3 har två UART enligt ESP32-C3-datablad v2.5 ("Two UARTs"). Att S3 har tre UART kommer från Espressifs S3-datablad och är inte omläst i den här sessionen.
+
+Motiv:
+- Minst och billigast. Modulen är ungefär hälften så stor som WROOM. Inga moduler är Basic, så feeder-avgiften är densamma för alla tre.
+- Två UART räcker. Loggern går via USB Serial/JTAG (`logger: hardware_uart: USB_SERIAL_JTAG`), så båda UART blir lediga: en med TX+RX för vit, en med bara RX för grön. C3 kan lägga UART på valfria pinnar via GPIO-matrisen.
+- ESPHome: en minimal C3-konfiguration (esp-idf, två `uart` på GPIO4/5 och GPIO6, logger på USB_SERIAL_JTAG) **validerar** med `esphome config` 2026.11.1. **Kompilering är inte körd** (ingen toolchain här). Att ESPHome accepterar två UART när loggern ligger på USB_SERIAL_JTAG är därför ANTAGET tills kompileringen körs.
+- Beprövad: ESP32-C3-MINI-1 sitter på Espressifs ESP32-C3-DevKitM-1 och används i många ESPHome-enheter. Pinnarna i `design.py` är kontrollerade mot LCSC:s symbol/fotavtryck (53 pads) och stämmer med datablad v2.5.
+- Temperatur: modulen klarar −40 till +85 °C. Reläet (−40 till +70 °C) sätter ändå den lägre gränsen. Varianterna -H4 (C2934569) och -H4X (C41349510) klarar 105 °C men ger ingenting så länge reläet begränsar.
+- Nackdel: inget PSRAM, en kärna och 4 MB flash. Det räcker för två UART-lyssnare och ett relä (ANTAGET, inte mätt).
+
+### (b) Skruvplint J1/J2: **DB125-3.5-4P-GN-S (C2757925)**, Extended, 49 311 i lager, 0,40 $/st
+- 3,5 mm pitch, 16–28 AWG, 10 A (JLC-attribut). Samma del, fotavtryck och 3D-modell som controllerns J9.
+- **Går kabelns ledare att klämma?** 0,35–0,5 mm² är ungefär AWG 22–20 (AWG 22 ≈ 0,33 mm², AWG 20 ≈ 0,52 mm², standardtabell). Det ligger inom 16–28 AWG. Använd ändhylsor 0,5 mm² eller tvinna ledaren väl. Förtenna inte ledaren, eftersom tenn flyter under skruven (allmän praxis, inte från databladet).
+- Alternativ 2,54 mm: DB125-2.54-4P-GN-S (C918122, 18–26 AWG, 0,46 $), KF128-2.54-4P (C474922), fjäderplint KF141V-2.54-4P (C475116, 20–26 AWG, 2 A). De sparar cirka 3,8 mm per plint (4 × 0,96 mm, uträknat från pitch, ytterbredd ej verifierad). Valdes inte: M1,6-skruvar är pilliga, 0,5 mm² ligger i överkant, och 3,5 mm-plinten är redan beprövad i projektet.
+- Strömmen genom plintarna: 12 V, GND och grön går rakt igenom. Aggregatets/panelens ström via 12 V är okänd. Plinten tål 10 A och kopparbanorna dimensioneras i steg 2. ANTAGET: panelen drar långt under 1 A.
+
+### (c) USB-C: **TYPE-C-31-M-12 (C165948)**, 16 pin, Extended, 438 077 i lager, 0,19 $
+- **6-pinnars USB-C går inte.** 6P-uttagen (t.ex. C456012) har bara VBUS, GND och CC1/CC2, inga D+/D−. Native USB kräver D+/D−. Därför 16-pinnars.
+- Samma del som i controllern. Bredden (cirka 9 mm) är den samma för alla USB-C-uttag, så ett annat 16-pinnars uttag ger inget mindre kort.
+
+### (d) Relä: **G6K-2F-Y-5V (C2982926)**, kvar. Extended, 14 577 i lager, 1,12 $
+- 10 × 6,5 mm SMD, DPDT. Det minsta DPDT-reläet hos JLC som jag hittade. HFD4/5 (C23510) har samma yta men är hålmonterat. Ett enpoligt relä tappar kontakt B, och därmed OE#-grinden och RELAY_FB. Ingen byte.
+- Begränsning: −40 till +70 °C (JLC-attribut). Avgör var dongeln får sitta.
+
+### (e) Övriga delar
+Samma LCSC-nummer som controllern där funktionen är densamma: alla 0603-motstånd, kondensatorer, SS34, SMAJ15A, PESD5V0S1BA, 1N4148W, B5819W, AO3400A, SN74AHCT1G125, AP63205WU-7, SWPA4030S4R7MT, AP2114H-3.3TRG1, USBLC6-2SC6, KT-0603R, 1812L110/33MR.
+
+Ändringar mot controllern:
+| Ändring | Varför |
+|---|---|
+| Knappar TS-1187A (5,1 × 5,1) → **TS-1088-AR02016 (C720477)**, 3,9 × 3 mm, **Basic**, 2 pads | Mindre. Basic = ingen feeder-avgift. |
+| **C12 47 µF 35 V elyt (C2836440)**, 6,3 × 5,4 mm | Hot-plug: lång kabel (L) mot keramiska C1 kan ringa. En elyt har ESR som dämpar. ESR står inte i JLC:s data (ANTAGET 0,5–2 Ω). Simuleras med 24 V-transient i steg 2. |
+| **R2 10k VIT_PANEL → +5V, DNP** | Option om panelens vita utgång är open-collector (granskningen). |
+| **R18/R19 10k** på GPIO8/GPIO2 | C3-strapping: GPIO8 måste vara 1 vid nedladdning och har ingen pull vid reset. GPIO2 rekommenderas 1 (datablad tabell 3-3). |
+| Bort: ljud, RGB, IR, Grove, J3 12 V aux, F2 | Inte i BRIEF. |
+| F1 kvar 1812L110/33MR | 1206-PTC:er hos JLC (t.ex. 1206L050/24V) är klassade för högst 24 V, under kravet 30 V. Ingen vinst. |
+| D2 SMAJ15A kvar (inte SMF15A) | SMF15A (SOD-123FL, 200 W) är mindre, men 24 V-simuleringen gjordes med SMAJ15A (400 W). Byt inte utan ny simulering. |
+
+Extended-delar: 13 unika (feeder-avgift per unik del, beloppet tas live i steg 2). Delsumma komponenter vid 1 kort: **7,51 USD** (53 monterade delar, utan feeder-avgifter, PCB, frakt och moms).
+
+## GPIO-karta (ESP32-C3-MINI-1-N4)
+Resetläge från ESP32-C3-datablad v2.5, tabell 2-1 (IE = ingång, WPU = svag pull-up).
+
+| GPIO | Modulpad | Nät | Funktion | Vid reset |
+|---|---:|---|---|---|
+| GPIO4 | 18 | TX_3V3 | UART TX → 74AHCT1G125 → R1 → K1 NO_A → aggregat vit | flytande, R7 håller hög |
+| GPIO5 | 19 | RX_W_3V3 | UART RX ← panel vit (10k/18k) | flytande |
+| GPIO6 | 20 | RX_G_3V3 | UART RX ← grön, bara lyssna | IE, WPU (ofarligt) |
+| GPIO3 | 6 | RELAY_EN | K1 (hög = ESP-läge, låg/flytande = panel direkt) | IE, ingen pull → R13 håller Q1 av |
+| GPIO10 | 16 | RELAY_FB | Kontakt B (låg = NO_B sluten = TX aktiv) | IE |
+| GPIO1 | 13 | STATUS_LED | Status-LED, aktiv hög | flytande, LED släckt |
+| GPIO18/19 | 26/27 | USB_DN/DP | Native USB (programmering, logg) | USB |
+| GPIO9 | 23 | BOOT | SW1, strapping (0 = nedladdning), R17 10k | IE, WPU |
+| GPIO8 | 22 | STRAP_IO8 | R18 10k upp (måste vara 1 vid nedladdning) | IE |
+| GPIO2 | 5 | STRAP_IO2 | R19 10k upp | IE |
+| EN | 8 | EN | SW2 RESET, R16 10k / C10 1 µF | – |
+| GPIO0, 7, 20, 21 | 12, 21, 30, 31 | – | Lediga | – |
+
+Valen:
+- RELAY_EN på GPIO3: ingen intern pull vid reset och ingen glitch (tabell 2-2). GPIO6 (MTCK) har WPU efter reset, så den används inte till reläet.
+- Strapping-pinnarna och UART0-pinnarna (GPIO20/21, ROM-logg vid boot) används inte till bastu-signalerna.
+- GPIO18 har en hög glitch på 50 µs vid uppstart. Den är bara USB D−.
+
+## Säkerhet (samma princip som controllern)
+- K1 strömlöst = vit linje panel → aggregat via NC_A. TX når aggregatet bara via NO_A (break-before-make).
+- OE# hålls hög av R8 och dras låg bara av kontakt B, alltså bara när K1 har dragit.
+- R7 håller TX-ingången hög. R11 håller VIT_AGG hög under omslaget. R13 håller Q1 av i reset.
+- 12 V, GND och grön går alltid rakt igenom J1 ↔ J2, även utan ström.
+- **Inte täckt:** firmware som hänger med GPIO3 hög. Det bygger på ESP:ns watchdog. Ingen hårdvaruwatchdog.
+- **RELAY_FB läser bara kontakt B.** En fastsvetsad kontakt A syns inte.
+
+## Kontroller
+```
+python3 scripts/gen_sch.py
+kicad-cli sch erc --severity-all vita-sauna-dongle.kicad_sch     # 0 fel, 0 varningar
+python3 scripts/check_netlist.py --schematic-only                # PASS, 197 pinnar, 33 nät, 12 invarianter
+python3 scripts/verify_parts.py                                  # PASS, alla LCSC-nummer har lager och rätt MPN
+```
+`sim/expected_connections.csv` är skriven för hand från datablad och blockschema. Ett negativtest (två rader ändrade) gav FAIL med rätt orsak.
+
+Invarianter i `check_netlist.py`: panel och TX delar aldrig nod; COM_A = aggregat; NC_A = panel; OE# pull-up; OE# dras bara låg via NO_B; relägate pull-down; frihjulsdiod över spolen; grön rakt igenom; 12 V/GND rakt igenom; R2 är DNP; bara R2 är DNP; TX-ingång vilar hög.
+
+## Öppna frågor och ANTAGET
+- Kontakttyp och pitch på kabelskarven: okänt, se CONNECTORS.md.
+- Panelens vita utgång: push-pull antas. Om den är open-collector, montera R2.
+- C12:s ESR och kabelns induktans: ANTAGET, simuleras i steg 2.
+- ESPHome med två UART på C3: konfigurationen validerar, men kompilering och test på hårdvara återstår.
+- ESP32-C3-MINI-1-N4:s livscykelstatus hos Espressif är inte kontrollerad. -H4X (C41349510) har samma kapselangivelse, men om den passar fotavtrycket och stöds av ESP-IDF är inte kontrollerat.
+- Strömlöst kort matas baklänges: panelens vita 5 V via R3 in i GPIO5:s skyddsdiod, och VIT_AGG via R11 in i +5V. Strömmen är liten (< 0,5 mA, uträknat från 10k/47k), men inte simulerad.
+- Var dongeln sitter (temperatur): reläet klarar högst 70 °C.
+- Aggregatets ingångssteg och panelens drivförmåga: ej mätt (samma som controllern).

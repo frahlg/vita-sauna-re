@@ -1,0 +1,23 @@
+{
+ "expected_pins": 197,
+ "schematic_pins": 197,
+ "pcb_pins": 0,
+ "nets": 33,
+ "invariants": {
+  "panel and TX never share a node": true,
+  "aggregate white is relay COM A": true,
+  "NC contact goes to panel white": true,
+  "buffer OE# pulled up to 5V": true,
+  "OE# only pulled low by contact B NO": true,
+  "relay gate pulled down": true,
+  "flyback across coil": true,
+  "green line straight through": true,
+  "12V and GND straight through": true,
+  "VIT_PANEL pull-up option is DNP": true,
+  "only R2 is DNP": true,
+  "TX input idles high": true
+ },
+ "errors": [],
+ "passed": true,
+ "mode": "schematic-only"
+}

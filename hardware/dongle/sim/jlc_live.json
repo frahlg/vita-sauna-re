@@ -1,0 +1,464 @@
+{
+ "fetched": "2026-11-25 11:45",
+ "used": {
+  "R10K": {
+   "code": "C25804",
+   "mpn": "0603WAF1002T5E",
+   "cls": "base",
+   "stock": 40524897,
+   "price1": 0.0017,
+   "package": "0603",
+   "describe": "-55℃~+155℃ 100mW 10kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS",
+   "qty_per_board": 8
+  },
+  "R100": {
+   "code": "C22775",
+   "mpn": "0603WAF1000T5E",
+   "cls": "base",
+   "stock": 12351301,
+   "price1": 0.0017,
+   "package": "0603",
+   "describe": "-55℃~+155℃ 100mW 100Ω 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS",
+   "qty_per_board": 1
+  },
+  "R18K": {
+   "code": "C25810",
+   "mpn": "0603WAF1802T5E",
+   "cls": "base",
+   "stock": 677056,
+   "price1": 0.0022,
+   "package": "0603",
+   "describe": "-55℃~+155℃ 100mW 18kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS",
+   "qty_per_board": 2
+  },
+  "R4K7": {
+   "code": "C23162",
+   "mpn": "0603WAF4701T5E",
+   "cls": "base",
+   "stock": 18346536,
+   "price1": 0.0018,
+   "package": "0603",
+   "describe": "-55℃~+155℃ 100mW 4.7kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS",
+   "qty_per_board": 1
+  },
+  "R22K": {
+   "code": "C31850",
+   "mpn": "0603WAF2202T5E",
+   "cls": "base",
+   "stock": 2101245,
+   "price1": 0.0042,
+   "package": "0603",
+   "describe": "-55℃~+155℃ 100mW 22kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS",
+   "qty_per_board": 1
+  },
+  "R47K": {
+   "code": "C25819",
+   "mpn": "0603WAF4702T5E",
+   "cls": "base",
+   "stock": 2759016,
+   "price1": 0.0036,
+   "package": "0603",
+   "describe": "-55℃~+155℃ 100mW 47kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS",
+   "qty_per_board": 1
+  },
+  "R100K": {
+   "code": "C25803",
+   "mpn": "0603WAF1003T5E",
+   "cls": "base",
+   "stock": 12316184,
+   "price1": 0.0026,
+   "package": "0603",
+   "describe": "-55℃~+155℃ 100kΩ 100mW 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS",
+   "qty_per_board": 1
+  },
+  "R1K": {
+   "code": "C21190",
+   "mpn": "0603WAF1001T5E",
+   "cls": "base",
+   "stock": 38327426,
+   "price1": 0.0015,
+   "package": "0603",
+   "describe": "-55℃~+155℃ 100mW 1kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS",
+   "qty_per_board": 2
+  },
+  "R5K1": {
+   "code": "C23186",
+   "mpn": "0603WAF5101T5E",
+   "cls": "base",
+   "stock": 17557366,
+   "price1": 0.0015,
+   "package": "0603",
+   "describe": "-55℃~+155℃ 100mW 5.1kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS",
+   "qty_per_board": 2
+  },
+  "C100N": {
+   "code": "C14663",
+   "mpn": "CC0603KRX7R9BB104",
+   "cls": "base",
+   "stock": 50174867,
+   "price1": 0.0052,
+   "package": "0603",
+   "describe": "100nF 50V X7R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS",
+   "qty_per_board": 4
+  },
+  "C10U": {
+   "code": "C15850",
+   "mpn": "CL21A106KAYNNNE",
+   "cls": "base",
+   "stock": 9167239,
+   "price1": 0.031,
+   "package": "0805",
+   "describe": "10uF 25V X5R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS",
+   "qty_per_board": 2
+  },
+  "C22U": {
+   "code": "C45783",
+   "mpn": "CL21A226MAQNNNE",
+   "cls": "base",
+   "stock": 4562779,
+   "price1": 0.1085,
+   "package": "0805",
+   "describe": "22uF 25V X5R ±20% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS",
+   "qty_per_board": 1
+  },
+  "C1U": {
+   "code": "C15849",
+   "mpn": "CL10A105KB8NNNC",
+   "cls": "base",
+   "stock": 11609490,
+   "price1": 0.0141,
+   "package": "0603",
+   "describe": "1uF 50V X5R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS",
+   "qty_per_board": 1
+  },
+  "C10U50": {
+   "code": "C13585",
+   "mpn": "CL31A106KBHNNNE",
+   "cls": "base",
+   "stock": 3806747,
+   "price1": 0.1165,
+   "package": "1206",
+   "describe": "10uF 50V X5R ±10% 1206 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS",
+   "qty_per_board": 1
+  },
+  "C22U25": {
+   "code": "C12891",
+   "mpn": "CL31A226KAHNNNE",
+   "cls": "base",
+   "stock": 2500879,
+   "price1": 0.1029,
+   "package": "1206",
+   "describe": "22uF 25V X5R ±10% 1206 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS",
+   "qty_per_board": 2
+  },
+  "C47U35": {
+   "code": "C2836440",
+   "mpn": "RVT47UF35V67RV0039",
+   "cls": "expand",
+   "stock": 324424,
+   "price1": 0.0328,
+   "package": "SMD,D6.3xL5.4mm",
+   "describe": "-55℃~+105℃ 2000hrs@105℃ 35V 47uF 5.4mm 50mA@120Hz 6.3mm ±20% SMD,D6.3xL5.4mm Aluminum Electrolytic Capacitors - SMD ROHS",
+   "qty_per_board": 1
+  },
+  "LED": {
+   "code": "C2286",
+   "mpn": "KT-0603R",
+   "cls": "base",
+   "stock": 8077690,
+   "price1": 0.0077,
+   "package": "0603",
+   "describe": "-40℃~+85℃ 1.6mm x 0.8mm square LED 1.8V~2.4V 120° 20mA 300mcd 40mW 615nm~630nm 645nm Discrete Diode Red Water Clear 0603",
+   "qty_per_board": 1
+  },
+  "SS34": {
+   "code": "C8678",
+   "mpn": "SS34",
+   "cls": "base",
+   "stock": 2277685,
+   "price1": 0.0345,
+   "package": "SMA(DO-214AC)",
+   "describe": "-55℃~+125℃ 3A 40V 500uA@40V 550mV@3A Independent SMA(DO-214AC) Schottky Diodes ROHS",
+   "qty_per_board": 1
+  },
+  "SMAJ15A": {
+   "code": "C113958",
+   "mpn": "SMAJ15A",
+   "cls": "expand",
+   "stock": 54767,
+   "price1": 0.0423,
+   "package": "DO-214AC(SMA)",
+   "describe": "-65℃~+150℃ 15V 16.4A@10/1000us 18.5V 1uA 24.4V 400W@10/1000us TVS Unidirectional DO-214AC(SMA) ESD and Surge Protection ",
+   "qty_per_board": 1
+  },
+  "PESD": {
+   "code": "C19224",
+   "mpn": "PESD5V0S1BA,115",
+   "cls": "expand",
+   "stock": 126326,
+   "price1": 0.0695,
+   "package": "SOD-323",
+   "describe": "-55℃~+150℃ 12A@8/20us 130W@8/20us 14V 35pF 5V 5nA 9.5V Bidirectional ESD IEC 61000-4-2、IEC 61000-4-5 Single-channel SOD-",
+   "qty_per_board": 3
+  },
+  "D4148": {
+   "code": "C81598",
+   "mpn": "1N4148W",
+   "cls": "base",
+   "stock": 4271897,
+   "price1": 0.0123,
+   "package": "SOD-123",
+   "describe": "150mA 1A 1V@50mA 1uA@75V 400mW 4ns 75V Independent SOD-123 Switching Diodes ROHS",
+   "qty_per_board": 1
+  },
+  "B5819": {
+   "code": "C8598",
+   "mpn": "B5819W SL",
+   "cls": "base",
+   "stock": 905262,
+   "price1": 0.0245,
+   "package": "SOD-123",
+   "describe": "1A 40V 600mV@1A 9A Independent SOD-123 Schottky Diodes ROHS",
+   "qty_per_board": 1
+  },
+  "AO3400": {
+   "code": "C20917",
+   "mpn": "AO3400A",
+   "cls": "base",
+   "stock": 1377586,
+   "price1": 0.0779,
+   "package": "SOT-23",
+   "describe": "-55℃~+150℃ 1 N-channel 1.45V 1.4W 30V 48mΩ@2.5V 5.7A 50pF 630pF 75pF 7nC@10V N-Channel SOT-23 MOSFETs ROHS",
+   "qty_per_board": 1
+  },
+  "AHCT": {
+   "code": "C7484",
+   "mpn": "SN74AHCT1G125DBVR",
+   "cls": "expand",
+   "stock": 22121,
+   "price1": 0.11,
+   "package": "SOT-23-5",
+   "describe": "-40℃~+125℃ 1 1 10uA 4.5V~5.5V 6.5ns@5V,15pF 74AHCT 8mA 8mA Output enable Tri-State Unidirectional SOT-23-5 Buffers, Driv",
+   "qty_per_board": 1
+  },
+  "LDO": {
+   "code": "C150716",
+   "mpn": "AP2114H-3.3TRG1",
+   "cls": "expand",
+   "stock": 6203,
+   "price1": 0.2332,
+   "package": "SOT-223",
+   "describe": "-40℃~+85℃@(Ta) 1 1A 3.3V 30uVrms 450mV@(1A) 65dB@(1kHz) 65uA 6V Fixed Over Current Protection、Over Temperature Protectio",
+   "qty_per_board": 1
+  },
+  "BUCK": {
+   "code": "C2071056",
+   "mpn": "AP63205WU-7",
+   "cls": "expand",
+   "stock": 34617,
+   "price1": 0.4636,
+   "package": "TSOT-23-6",
+   "describe": "-40℃~+85℃@(TA) 1 1.1MHz 22uA 2A 3.8V~32V 5V Buck Built-in Fixed Overcurrent Protection、Light load efficient mode、Cycle-b",
+   "qty_per_board": 1
+  },
+  "ESP": {
+   "code": "C2838502",
+   "mpn": "ESP32-C3-MINI-1-N4",
+   "cls": "expand",
+   "stock": 23415,
+   "price1": 3.1289,
+   "package": "SMD,16.6x13.2mm",
+   "describe": "-40℃~+85℃ -98dBm 20.5dBm 350mA 3V~3.6V 84mA Integrated temperature sensor、Integrated antenna、Built-in watchdog On-board ",
+   "qty_per_board": 1
+  },
+  "RELAY": {
+   "code": "C2982926",
+   "mpn": "G6K-2F-Y-5V",
+   "cls": "expand",
+   "stock": 14577,
+   "price1": 1.1238,
+   "package": "SMD,10x6.5mm",
+   "describe": "-40℃~+70℃ 100mW 100mΩ 1A 237Ω 300mA@125VAC、1A@30VDC 3ms 3ms 5V 60V@DC、125V@AC Silver+gold alloy Two groups of conversion",
+   "qty_per_board": 1
+  },
+  "USBC": {
+   "code": "C165948",
+   "mpn": "TYPE-C-31-M-12",
+   "cls": "expand",
+   "stock": 438077,
+   "price1": 0.1871,
+   "package": "SMD",
+   "describe": "-30℃~+80℃ 1 10,000 cycles 16P 20V 5A 7.35mm Female Surface Mount, Right Angle Type-C SMD USB Connectors ROHS",
+   "qty_per_board": 1
+  },
+  "USBLC": {
+   "code": "C7519",
+   "mpn": "USBLC6-2SC6",
+   "cls": "expand",
+   "stock": 41774,
+   "price1": 0.1531,
+   "package": "SOT-23-6L",
+   "describe": "-40℃~+125℃ 150nA 17V 2 3.5pF 5.25V 5A 6V ESD IEC 61000-4-2 Unidirectional SOT-23-6L ESD and Surge Protection (TVS/ESD) R",
+   "qty_per_board": 1
+  },
+  "BTN": {
+   "code": "C720477",
+   "mpn": "TS-1088-AR02016",
+   "cls": "base",
+   "stock": 729864,
+   "price1": 0.0505,
+   "package": "SMD,4x3mm",
+   "describe": "-30℃~+80℃ 1.6N 100,000 cycles 12V 2mm 3.9mm 3mm 50mA Black Round Button SMD(SMT) Tab SPST Surface Mount,Vertical Without",
+   "qty_per_board": 2
+  },
+  "TB4S": {
+   "code": "C2757925",
+   "mpn": "DB125-3.5-4P-GN-S",
+   "cls": "expand",
+   "stock": 49311,
+   "price1": 0.4024,
+   "package": "Plugin,P=3.5mm",
+   "describe": "-40℃~+105℃ 1 1 10A 16~28 1x4P 3.5mm 300V 4 4P 8.6mm Green M2 Through Hole Plugin,P=3.5mm Screw Terminal Blocks ROHS",
+   "qty_per_board": 2
+  },
+  "IND": {
+   "code": "C57269",
+   "mpn": "SWPA4030S4R7MT",
+   "cls": "expand",
+   "stock": 46618,
+   "price1": 0.0531,
+   "package": "SMD,4x4mm",
+   "describe": "2A 3.2A 4.7uH 78mΩ ±20% SMD,4x4mm Power Inductors ROHS",
+   "qty_per_board": 1
+  },
+  "PTC": {
+   "code": "C142747",
+   "mpn": "1812L110/33MR",
+   "cls": "expand",
+   "stock": 34919,
+   "price1": 0.1403,
+   "package": "1812",
+   "describe": "-40℃~+85℃ 1.1A 1.95A 200mΩ 20A 2mm 3.41mm 33V 4.73mm 500ms 60mΩ 800mW 1812 Resettable Fuses ROHS",
+   "qty_per_board": 1
+  }
+ },
+ "candidates": {
+  "ESP_S3MINI": {
+   "code": "C2913206",
+   "mpn": "ESP32-S3-MINI-1-N8",
+   "cls": "expand",
+   "stock": 17573,
+   "price1": 4.7163,
+   "package": "SMD",
+   "describe": "-104.5dBm -40℃~+85℃ 2.4GHz 20.5dBm 330mA 3V~3.6V 97mA Bluetooth5.0 ESP32-S3FN8 Chip On-board PCB Antenna UART、SPI、I2C、I2"
+  },
+  "ESP_S3WROOM": {
+   "code": "C2913204",
+   "mpn": "ESP32-S3-WROOM-1-N8R2",
+   "cls": "expand",
+   "stock": 9109,
+   "price1": 4.6704,
+   "package": "SMD,25.5x18mm",
+   "describe": "-40℃~+85℃ -98.2dBm 2.4GHz 20.5dBm 355mA 3V~3.6V 97mA Bluetooth5.0 ESP32-S3 Chip On-board PCB Antenna UART、SPI、I2C、I2S、US"
+  },
+  "ESP_C3MINI_H4": {
+   "code": "C2934569",
+   "mpn": "ESP32-C3-MINI-1-H4",
+   "cls": "expand",
+   "stock": 3780,
+   "price1": 3.0716,
+   "package": "SMD,16.6x13.2mm",
+   "describe": "-40℃~+105℃ -96dBm 2.4GHz 20.5dBm 3.3V On-board PCB Antenna SPI SMD,16.6x13.2mm WiFi Modules ROHS"
+  },
+  "ESP_C3MINI_H4X": {
+   "code": "C41349510",
+   "mpn": "ESP32-C3-MINI-1-H4X",
+   "cls": "expand",
+   "stock": 4114,
+   "price1": 3.1355,
+   "package": "SMD,16.6x13.2mm",
+   "describe": "-104dBm -40℃~+105℃ 2.4GHz 20.5dBm 350mA 3V~3.6V 82mA ESP32-C3FH4 Integrated Bluetooth function On-board PCB Antenna UART"
+  },
+  "ESP_C3MINI1U": {
+   "code": "C2911374",
+   "mpn": "ESP32-C3-MINI-1U-N4",
+   "cls": "expand",
+   "stock": 1823,
+   "price1": 3.0896,
+   "package": "SMD,13.2x12.5mm",
+   "describe": "-104dBm -40℃~+85℃ 2.4GHz 20.5dBm 350mA 3V~3.6V 82mA Bluetooth5.0 ESP32-C3FN4 UART、SPI、I2C、I2S、USB SMD,13.2x12.5mm WiFi M"
+  },
+  "TB4_254": {
+   "code": "C918122",
+   "mpn": "DB125-2.54-4P-GN-S",
+   "cls": "expand",
+   "stock": 49234,
+   "price1": 0.4587,
+   "package": "Plugin,P=2.54mm",
+   "describe": "-40℃~+105℃ 1 1 150V 18~26 1x4P 2.54mm 4 4P 7A 8.4mm Green M1.6 Through Hole Plugin,P=2.54mm Screw Terminal Blocks ROHS"
+  },
+  "TB4_254_SPRING": {
+   "code": "C475116",
+   "mpn": "KF141V-2.54-4P",
+   "cls": "expand",
+   "stock": 1414,
+   "price1": 0.4129,
+   "package": "Plugin,P=2.54mm",
+   "describe": "-40℃~+105℃ 1 1 150V 2.54mm 20~26 2A 4 4P Through Hole 插件,P=2.54mm Spring Clamp System Terminal Block ROHS"
+  },
+  "TB4_KF128": {
+   "code": "C474922",
+   "mpn": "KF128-2.54-4P",
+   "cls": "expand",
+   "stock": 9414,
+   "price1": 0.5193,
+   "package": "Plugin,P=2.54mm",
+   "describe": "-40℃~+105℃ 1 1 130V 18~26 1x4P 2.54mm 4 4P 8A Green Through Hole 插件,P=2.54mm Screw Terminal Blocks ROHS"
+  },
+  "USBC_6P": {
+   "code": "C456012",
+   "mpn": "TYPE-C 6P",
+   "cls": "expand",
+   "stock": 941392,
+   "price1": 0.0367,
+   "package": "SMD",
+   "describe": "-30℃~+85℃ 1 3,000 Cycles 3A 5V 6.8mm 6P Black Female Surface Mount, Right Angle Type-C SMD USB Connectors ROHS"
+  },
+  "BTN_CTRL": {
+   "code": "C318884",
+   "mpn": "TS-1187A-B-A-B",
+   "cls": "base",
+   "stock": 663380,
+   "price1": 0.0197,
+   "package": "SMD-4P,5.1x5.1mm",
+   "describe": "-30℃~+85℃ 1.5mm 1.6N 100,000 cycles 12V 5.1mm 5.1mm 50mA Gold No Round Button SPST Surface Mount,Vertical Without Bracke"
+  },
+  "RELAY_HFD4": {
+   "code": "C23510",
+   "mpn": "HFD4/5",
+   "cls": "expand",
+   "stock": 13253,
+   "price1": 1.7856,
+   "package": "DIP,10x6.5mm",
+   "describe": "-40℃~+85℃ 100mΩ 140mW 178Ω 2 Form C: 2C (DPDT-CO) 220V@DC、250V@AC 2A 300mA@125VAC、1A@30VDC 3ms 3ms 5V 8 AgNi + Gold plat"
+  },
+  "PTC_1206_24V": {
+   "code": "C49318361",
+   "mpn": "1206L050/24V",
+   "cls": "expand",
+   "stock": 13398,
+   "price1": 0.049,
+   "package": "1206",
+   "describe": "-40℃~+85℃ 1.6mm 100ms 150mΩ 1A 24V 3.2mm 40A 500mA 800mW 850mΩ 1206 Resettable Fuses ROHS"
+  },
+  "SMF15A": {
+   "code": "C123802",
+   "mpn": "SMF15A",
+   "cls": "expand",
+   "stock": 81503,
+   "price1": 0.0325,
+   "package": "SOD-123FL",
+   "describe": "-55℃~+150℃ 15V 18.5V 1uA 200W@10/1000us 24.4V 8.2A@10/1000us TVS Unidirectional SOD-123FL ESD and Surge Protection (TVS/"
+  }
+ }
+}
