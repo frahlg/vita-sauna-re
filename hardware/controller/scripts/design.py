@@ -34,6 +34,8 @@ FP = dict(
     TB4="lcsc:CONN-TH_4P_DB128L-5.08-4P-GN-S",
     TB2="lcsc:CONN-TH_2P-P5.08_DB128L-5.08-2P",
     TB2S="lcsc:CONN-TH_2P-P3.50_L7.4-W7.0",
+    TB4S="lcsc:CONN-TH_DB125-3.5-4P-GN",
+    F2920="lcsc:F2920",
     GROVE="lcsc:CONN-SMD_ZX-PH2.0-4PWT",
     MH="MountingHole:MountingHole_2.2mm_M2",
 )
@@ -58,7 +60,8 @@ L = dict(
     IRM=("C91447", "IRM-H638T/TR2"), USBC=("C165948", "TYPE-C-31-M-12"), USBLC=("C7519", "USBLC6-2SC6"),
     BTN=("C318884", "TS-1187A-B-A-B"), TB4=("C2827883", "DB128L-5.08-4P-GN-S"),
     TB2=("C395868", "DB128L-5.08-2P-GN-S"), TB2S=("C466970", "DB125-3.5-2P-GN-S"),
-    GROVE=("C46533591", "ZX-PH2.0-4PWT"), IND=("C57269", "SWPA4030S4R7MT"), PTC=("C142747", "1812L110/33MR"),
+    GROVE=("C46533591", "ZX-PH2.0-4PWT"), TB4S=("C2757925", "DB125-3.5-4P-GN-S"),
+    PTC3A=("C7190311", "BSMD2920-300-30V"), IND=("C57269", "SWPA4030S4R7MT"), PTC=("C142747", "1812L110/33MR"),
 )
 
 PARTS: dict[str, dict] = {}
@@ -117,7 +120,7 @@ esp.update({"1": "GND", "40": "GND", "41": "GND", "2": "+3V3", "3": "EN",
             "4": "RELAY_EN", "5": "IR_RX", "6": "IR_TX", "7": "RELAY_FB",
             "8": "I2S_BCLK", "9": "I2S_LRCLK", "10": "TX_3V3", "11": "RX_W_3V3",
             "12": "RX_G_3V3", "13": "USB_DN", "14": "USB_DP", "17": "I2S_DOUT",
-            "18": "AMP_SD", "23": "STATUS_LED", "27": "BOOT", "38": "I2C_SCL", "39": "I2C_SDA"})
+            "18": "AMP_SD", "19": "RGB_R", "20": "RGB_G", "21": "RGB_B", "23": "STATUS_LED", "27": "BOOT", "38": "I2C_SCL", "39": "I2C_SDA"})
 part("U3", "ESP32S3", "ESP32-S3-WROOM-1-N8R2", "ESP", "ESP", esp, group=G)
 c("C8", "10uF", "C10U", "+3V3", fp="C0805", group=G)
 c("C9", "100nF", "C100N", "+3V3", group=G)
@@ -171,12 +174,23 @@ G = "ir"
 part("U7", "IRM", "IRM-H638T", "IRM", "IRM", {"1": "GND", "2": "GND", "3": "IR_RX", "4": "IR_VCC"}, group=G)
 r("R17", "100R", "R100", "+3V3", "IR_VCC", group=G)
 c("C12", "4.7uF", "C4U7", "IR_VCC", group=G)
-part("Q2", "NMOS", "AO3400A", "SOT23", "AO3400", {"1": "IR_G", "2": "GND", "3": "IR_LED_K"}, group=G)
-r("R14", "100R", "R100", "IR_TX", "IR_G", group=G)
-r("R15", "100k", "R100K", "IR_G", "GND", group=G)
-r("R16", "100R", "R100", "+5V", "IR_LED_A", group=G)    # R16 || R20 = 50R -> ~75 mA
-r("R20", "100R", "R100", "+5V", "IR_LED_A", group=G)
-part("J7", "TB2S", "IR-LED", "TB2S", "TB2S", {"1": "IR_LED_A", "2": "IR_LED_K"}, group=G)
+part("Q2", "NMOS", "AO3400A", "SOT23", "AO3400", {"1": "IR_G", "2": "GND", "3": "IR_LED_K"}, dnp=True, group=G)
+# IR transmitter is a DNP option (footprints kept): fit Q2, R14, R15, R16, R20, J7 if the light needs IR
+r("R14", "100R", "R100", "IR_TX", "IR_G", dnp=True, group=G)
+r("R15", "100k", "R100K", "IR_G", "GND", dnp=True, group=G)
+r("R16", "100R", "R100", "+5V", "IR_LED_A", dnp=True, group=G)    # R16 || R20 = 50R -> ~75 mA
+r("R20", "100R", "R100", "+5V", "IR_LED_A", dnp=True, group=G)
+part("J7", "TB2S", "IR-LED DNP", "TB2S", "TB2S", {"1": "IR_LED_A", "2": "IR_LED_K"}, dnp=True, group=G)
+
+# ---------------------------------------------------------------- RGB LED strip (alternative to IR)
+G = "rgb"
+# common anode strip: J9.1 = +12 V via F2 (3 A hold), J9.2-4 = low-side channels
+part("J9", "TB4S", "RGB LED", "TB4S", "TB4S", {"1": "LED_12V", "2": "LED_R", "3": "LED_G", "4": "LED_B"}, group="io")
+part("F2", "Polyfuse", "3A/30V PTC", "F2920", "PTC3A", {"1": "12V_IN", "2": "LED_12V"}, group=G)
+for i, (ch, ref_q, rg, rp) in enumerate((("R", "Q3", "R29", "R32"), ("G", "Q4", "R30", "R33"), ("B", "Q5", "R31", "R34"))):
+    part(ref_q, "NMOS", "AO3400A", "SOT23", "AO3400", {"1": "RGB_%s_GATE" % ch, "2": "GND", "3": "LED_%s" % ch}, group=G)
+    r(rg, "100R", "R100", "RGB_%s" % ch, "RGB_%s_GATE" % ch, group=G)
+    r(rp, "100k", "R100K", "RGB_%s_GATE" % ch, "GND", group=G)
 
 # ---------------------------------------------------------------- audio
 G = "audio"
@@ -201,7 +215,10 @@ GPIO = [  # (GPIO, module pin, net, function)
     ("GPIO4", 4, "RELAY_EN", "Bypassrela (hog = Dial-/ESP-lage, lag/flytande = panel direkt)"),
     ("GPIO7", 7, "RELAY_FB", "Relakontakt-aterkoppling (lag = kontakt B sluten, TX aktiv)"),
     ("GPIO5", 5, "IR_RX", "IR-mottagare IRM-H638T (38 kHz), aktiv lag"),
-    ("GPIO6", 6, "IR_TX", "IR-LED-drivning via AO3400A (RMT, 38 kHz)"),
+    ("GPIO6", 6, "IR_TX", "IR-LED-drivning via AO3400A (RMT, 38 kHz) - DNP-option"),
+    ("GPIO11", 19, "RGB_R", "RGB-list rod, LEDC-PWM -> AO3400A Q3 (low side)"),
+    ("GPIO12", 20, "RGB_G", "RGB-list gron, LEDC-PWM -> AO3400A Q4"),
+    ("GPIO13", 21, "RGB_B", "RGB-list bla, LEDC-PWM -> AO3400A Q5"),
     ("GPIO15", 8, "I2S_BCLK", "I2S BCLK -> MAX98357A"),
     ("GPIO16", 9, "I2S_LRCLK", "I2S LRCLK/WS -> MAX98357A"),
     ("GPIO9", 17, "I2S_DOUT", "I2S data -> MAX98357A DIN"),

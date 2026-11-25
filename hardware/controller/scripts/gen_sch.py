@@ -61,6 +61,7 @@ STD = {
     "D": ("Device", "D"), "D_Schottky": ("Device", "D_Schottky"), "D_TVS": ("Device", "D_TVS"),
     "Polyfuse": ("Device", "Polyfuse"), "TB4": ("Connector_Generic", "Conn_01x04"),
     "TB2": ("Connector_Generic", "Conn_01x02"), "TB2S": ("Connector_Generic", "Conn_01x02"),
+    "TB4S": ("Connector_Generic", "Conn_01x04"),
     "MH": ("Mechanical", "MountingHole"),
 }
 
@@ -122,13 +123,15 @@ ROOT_UUID = uid()
 GROUP_ORIGIN = {  # top-left of each functional block on an A2 sheet (mm)
     "io": (20, 30), "power": (95, 30), "usb": (235, 30), "mcu": (330, 30),
     "uart": (20, 170), "relay": (150, 170), "ir": (250, 170), "audio": (360, 170), "mech": (20, 380),
+    "rgb": (150, 255),
 }
 GROUP_TITLE = {
-    "io": "Plintar: J1 panel, J2 aggregat, J3 12 V aux", "power": "12 V -> PTC -> SS34 -> SMAJ15A -> AP63205 (5 V) -> AMS1117 (3,3 V)",
+    "io": "Plintar: J1 panel, J2 aggregat, J3 12 V aux, J9 RGB-list", "power": "12 V -> PTC -> SS34 -> SMAJ15A -> AP63205 (5 V) -> AMS1117 (3,3 V)",
     "usb": "USB-C (native USB), ESD, VBUS -> B5819W -> +5V", "mcu": "ESP32-S3-WROOM-1-N8R2, BOOT/RESET, status-LED, Grove I2C",
     "uart": "Bastu-UART: RX-delare 10k/18k, TX 74AHCT1G125 (OE via relakontakt B)",
-    "relay": "F5 bypassrela: vila = panel->aggregat direkt", "ir": "IR: IRM-H638T 38 kHz + extern IR-LED via AO3400A",
+    "relay": "F5 bypassrela: vila = panel->aggregat direkt", "ir": "IR: IRM-H638T 38 kHz; IR-sandare (Q2/R14-R16/R20/J7) DNP-option",
     "audio": "MAX98357A I2S klass D, gain via R19/R28", "mech": "Mekanik",
+    "rgb": "RGB-list (alternativ till IR): 3 x AO3400A low side, + via F2 3 A PTC",
 }
 
 
@@ -169,7 +172,7 @@ def write_schematic():
         w = (CUSTOM[kind][0] + 40) if big else 22
         h = heights.get(kind, 12) + 8
         cx, cy, rowh = cursor[g]
-        limit = 120 if g in ("mcu", "audio", "uart") else 100
+        limit = 200 if g == "rgb" else (120 if g in ("mcu", "audio", "uart") else 100)
         if cx + w > gx0 + limit:
             cx, cy, rowh = gx0, cy + rowh, 0.0
         x = snap(cx + w / 2)
@@ -217,6 +220,7 @@ def write_schematic():
         "F4: R7 haller TX-ingangen hog (UART idle) nar GPIO17 flyter; R11 47k haller VIT_AGG hog under kontaktomslaget.",
         "RELAY_FB (GPIO7): 3,0 V = kontakt B oppen, 0 V = sluten. Firmware jamfor med RELAY_EN.",
         "Gron linje passerar J1.4 <-> J2.4 rakt; ESP lyssnar via R5/R6.",
+        "RGB: J9.1 = +12 V via F2 (3 A hold, total for the strip), J9.2-4 = R/G/B low side via AO3400A (5,7 A, 3,3 V gate), GPIO11/12/13 LEDC-PWM.",
         "MAX98357A gain: R19=0R -> 12 dB (standard), R19=100k -> 15 dB, R19+R28 tomma -> 9 dB, R28=0R -> 6 dB, R28=100k -> 3 dB.",
     ]
     for i, s in enumerate(notes):
