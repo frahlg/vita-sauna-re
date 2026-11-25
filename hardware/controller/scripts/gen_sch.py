@@ -42,7 +42,7 @@ CUSTOM = {
                  [("9", "OUTP"), ("10", "OUTN"), ("5", "NC"), ("6", "NC"), ("12", "NC"), ("13", "NC"),
                   ("3", "GND"), ("11", "GND"), ("15", "GND"), ("17", "EP")]),
     "AP63205": (12.7, [("3", "VIN"), ("2", "EN"), ("4", "GND")], [("6", "BST"), ("5", "SW"), ("1", "FB")]),
-    "AMS1117": (10.16, [("3", "VI"), ("1", "GND")], [("2", "VO")]),
+    "AP2114": (10.16, [("3", "VIN"), ("1", "GND")], [("2", "VOUT")]),
     "AHCT125": (12.7, [("2", "A"), ("1", "~{OE}"), ("3", "GND")], [("4", "Y"), ("5", "VCC")]),
     "RELAY": (15.24, [("1", "COIL+"), ("8", "COIL-"), ("3", "COM_A"), ("4", "NC_A"), ("2", "NO_A")],
               [("6", "COM_B"), ("5", "NC_B"), ("7", "NO_B")]),
@@ -126,7 +126,7 @@ GROUP_ORIGIN = {  # top-left of each functional block on an A2 sheet (mm)
     "rgb": (150, 255),
 }
 GROUP_TITLE = {
-    "io": "Plintar: J1 panel, J2 aggregat, J3 12 V aux, J9 RGB-list", "power": "12 V -> PTC -> SS34 -> SMAJ15A -> AP63205 (5 V) -> AMS1117 (3,3 V)",
+    "io": "Plintar: J1 panel, J2 aggregat, J3 12 V aux, J9 RGB-list", "power": "12 V -> PTC -> SS34 -> SMAJ15A -> AP63205 (5 V) -> AP2114H-3.3 (3,3 V, 1 A, keramikstabil)",
     "usb": "USB-C (native USB), ESD, VBUS -> B5819W -> +5V", "mcu": "ESP32-S3-WROOM-1-N8R2, BOOT/RESET, status-LED, Grove I2C",
     "uart": "Bastu-UART: RX-delare 10k/18k, TX 74AHCT1G125 (OE via relakontakt B)",
     "relay": "F5 bypassrela: vila = panel->aggregat direkt", "ir": "IR: IRM-H638T 38 kHz; IR-sandare (Q2/R14-R16/R20/J7) DNP-option",

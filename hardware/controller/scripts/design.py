@@ -54,7 +54,7 @@ L = dict(
     C22U25=("C12891", "CL31A226KAHNNNE"),
     LED=("C2286", "KT-0603R"), D5819WS=("C191023", "1N5819WS"), SS34=("C8678", "SS34"), SMAJ15A=("C113958", "SMAJ15A"),
     PESD=("C19224", "PESD5V0S1BA,115"), D4148=("C81598", "1N4148W"), B5819=("C8598", "B5819W SL"),
-    AO3400=("C20917", "AO3400A"), AHCT=("C7484", "SN74AHCT1G125DBVR"), LDO=("C6186", "AMS1117-3.3"),
+    AO3400=("C20917", "AO3400A"), AHCT=("C7484", "SN74AHCT1G125DBVR"), LDO=("C150716", "AP2114H-3.3TRG1"),
     BUCK=("C2071056", "AP63205WU-7"), AMP=("C910544", "MAX98357AETE+T"),
     ESP=("C2913204", "ESP32-S3-WROOM-1-N8R2"), RELAY=("C2982926", "G6K-2F-Y-5V"),
     IRM=("C91447", "IRM-H638T/TR2"), USBC=("C165948", "TYPE-C-31-M-12"), USBLC=("C7519", "USBLC6-2SC6"),
@@ -96,7 +96,7 @@ c("C3", "100nF", "C100N", "BST", "SW", group=G)
 part("L1", "L", "4.7uH 2A", "IND", "IND", {"1": "SW", "2": "+5V"}, group=G)
 c("C4", "22uF 25V", "C22U25", "+5V", fp="C1206", group=G)
 c("C5", "22uF 25V", "C22U25", "+5V", fp="C1206", group=G)
-part("U4", "AMS1117", "AMS1117-3.3", "SOT223", "LDO", {"1": "GND", "2": "+3V3", "3": "+5V"}, group=G)
+part("U4", "AP2114", "AP2114H-3.3", "SOT223", "LDO", {"1": "GND", "2": "+3V3", "3": "+5V"}, group=G)
 c("C6", "10uF", "C10U", "+5V", fp="C0805", group=G)
 c("C7", "22uF", "C22U", "+3V3", fp="C0805", group=G)
 
