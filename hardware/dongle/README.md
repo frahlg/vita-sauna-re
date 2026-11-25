@@ -1,6 +1,6 @@
 # vita-sauna-dongle
 
-En liten ESP32-C3-dongel (48 × 34 mm) som kopplas in i kabelskarven mellan panelen och aggregatet på Vita 1-bastun.
+En liten ESP32-C3-dongel (50 × 34 mm) som kopplas in i kabelskarven mellan panelen och aggregatet på Vita 1-bastun.
 Med den kan Home Assistant (ESPHome) läsa båda UART-linjerna och, när du slår på det, skicka egna ramar till aggregatet.
 
 **Ingenting är beställt. Ingenting är provat på hårdvara.** Allt nedan kommer från datablad, simulering och KiCad-kontroller.
@@ -47,8 +47,8 @@ USB-C → D6 B5819W → 5 V (bara programmering)
 | EN | 8 | EN | SW2 RESET, 10k/1 µF | – |
 | GPIO0, 7, 20, 21 | 12, 21, 30, 31 | – | Lediga | – |
 
-## Plintar J1 PANEL och J2 AGGREGAT
-Samma ordning på båda sidor. Då kan pigtailen färgmatchas rakt av. 3,5 mm skruvplint, 16–28 AWG.
+## Kontakter J1 PANEL och J2 AGGREGAT
+Båda sidor har identiska vinklade stiftlister **JST S4P-VH (LF)(SN)**, 3,96 mm, LCSC C160356, JLC-monterad THT. Stiftordningen är densamma, så pigtailen kan färgmatchas rakt av.
 
 | Stift | Färg | Signal | Status |
 |---:|---|---|---|
@@ -57,8 +57,9 @@ Samma ordning på båda sidor. Då kan pigtailen färgmatchas rakt av. 3,5 mm sk
 | 3 | vit | 5 V UART panel → aggregat | Nivån BEKRÄFTAD. Riktningen ANTAGEN. |
 | 4 | grön | 5 V UART aggregat → panel | Nivån BEKRÄFTAD. Riktningen ANTAGEN. |
 
-PANEL-plinten ska till kabeländen som kommer från panelen, AGGREGAT-plinten till kabeländen från aggregatet.
-Kontakttyp, pitch och vilken halva som är hane är **inte uppmätt**. Se `CONNECTORS.md`.
+Dongeln pluggas in i kabelskarven **utan verktyg**: dra isär skarven och sätt en kort pigtail mellan varje kabelände och kortets lista. Pigtailens ena ände är alltid VHR-4N (passar S4P-VH). Den andra änden ska vara den halva som passar kabeln – typ och hane/hona är **inte uppmätta**. Se `CONNECTORS.md` för beslutsträd och vad som ska mätas.
+
+VARIANT: `CONN=VH396` är default (full layout, DRC 0). Andra serier (KK396, MINIFIT42, MICROFIT30, XH25) byts med `CONN=KK396 bash build.sh` (schema + ERC; PCB är inte routad för dem).
 
 ## Säkerhet
 - **Bypass:** K1 är NC. Utan ström, i reset eller vid krasch går panelens vita signal direkt till aggregatet (NC_A, K1.3–K1.2). TX når aggregatet bara via NO_A (K1.4). Break-before-make inom en pol garanteras av reläets växlande kontakt (DPDT, form C). Simuleringen bevisar det inte (`sim/SIM.md`, Begränsningar).
@@ -69,13 +70,13 @@ Kontakttyp, pitch och vilken halva som är hane är **inte uppmätt**. Se `CONNE
   - RELAY_FB läser bara kontakt B. En fastsvetsad kontakt A syns inte.
 - **12 V-bortfall i ESP-läge:** om dongelns egen matning försvinner medan reläet är draget, kan aggregatet se låg nivå (en UART-break) i **~3 ms** (simulerat 2,9 ms). Därefter släpper reläet och panelen når aggregatet igen. Det händer bara om dongelns matning bryts (F1 löser ut, fel på kortet) medan panel och aggregat är igång. Om aggregatet ignorerar en sådan break är inte verifierat.
 - **Spänningsgräns, D2 SMAJ18A (steg 10, var SMAJ15A):** dongeln är byggd för bastuns 12 V-matning. **Varaktigt högst 18 V** (D2:s VRWM; med SMAJ15A var gränsen 15 V). Över ≈ 20 V (VBR 20,0–22,1 V) leder D2 flera ampere tills PTC:n F1 löser ut, och D2 kan förstöras. AP63205 tål 35 V DC (abs max), så det är TVS:en som sätter gränsen. **Aggregatets 12 V är bara uppmätt som nominellt värde.** En oreglerad trafo kan ligga på 14–17 V på tomgång. Mät tomgångsspänningen (och med värmen på) innan dongeln kopplas in. Korta transienter klarar den: 24 V i 1 ms och hot-plug är simulerade och godkända. Surge på 100 A 8/20 µs (IEC 61000-4-5-nivå för långa ledningar) ligger utanför vad dongeln är byggd för.
-- **ESD:** D3/D4/D5 sitter sedan steg 10 vid plintpaddarna (stubb 4,4 mm c–c). På aggregatsidan i ESP-läge är 74AHCT ändå svagaste punkten. Utan ledningsinduktans ger simuleringen 31 mA topp in i klämdioden. Med 10 nH/mm × verklig stubblängd (ANTAGET) blir det flera hundra mA under ≈ 100 ns. IOK är 20 mA. Det gäller bara när reläet är draget (`sim/SIM.md`, Begränsningar). Möjlig förbättring, inte gjord: R1 1 kΩ eller en extra PESD vid U2.
+- **ESD:** D3/D4/D5 sitter sedan steg 10 vid kontaktpaddarna (stubb 4,4 mm c–c). På aggregatsidan i ESP-läge är 74AHCT ändå svagaste punkten. Utan ledningsinduktans ger simuleringen 31 mA topp in i klämdioden. Med 10 nH/mm × verklig stubblängd (ANTAGET) blir det flera hundra mA under ≈ 100 ns. IOK är 20 mA. Det gäller bara när reläet är draget (`sim/SIM.md`, Begränsningar). Möjlig förbättring, inte gjord: R1 1 kΩ eller en extra PESD vid U2.
 - **Temperatur:** reläet klarar högst +70 °C. Montera dongeln utanför bastun (`case/README.md`).
 - **Open-collector-panel + strömlös dongel:** om panelens vita utgång är open-collector med svag upp-pull, belastar den strömlösa dongeln linjen (R3+R4 61k, R11 47k mot baklängesmatad +5V). Simulerat (3f): utan upp-pull i aggregatet ser aggregatet VIH 3,5 V (ANTAGET) bara om panelens upp-pull är starkare än ≈ 9 kΩ. Med 10k i aggregatet (ANTAGET) räcker upp till ≈ 57 kΩ. 30k utan upp-pull i aggregatet ger ≈ 2,1 V, och då kan panelen sluta fungera just när dongeln är strömlös. R2 hjälper inte strömlöst. **Mät panelens vita utgång före installation** (tomgångsspänning, och spänningen med 10k mot GND).
 
 ## Före första spänningssättning (risker)
 1. **Oreglerad 12 V:** mät gul–brun på tomgång och med värmen på. Varaktigt över 18 V: koppla inte in.
-2. **Kontrollera färgerna** på båda pigtails mot plintmärkningen (1 gul, 2 brun, 3 vit, 4 grön) innan spänning. J1 och J2 är vridna 180° mot varandra. 12 V på stift 3 eller 4 leder direkt genom PESD-dioderna D3–D5 och förstör dem.
+2. **Kontrollera färgerna** på båda pigtails mot silk-märkningen (1 gul, 2 brun, 3 vit, 4 grön) innan spänning. J1 och J2 är vridna 180° mot varandra. 12 V på stift 3 eller 4 leder direkt genom PESD-dioderna D3–D5 och förstör dem.
 3. **Kontrollera K1** med multimeter på det strömlösa kortet: PANEL vit (J1.3) – AGGREGAT vit (J2.3) ska vara ≈ 0 Ω.
 4. **Lyssna i bypass först:** kör dongeln med "Styrning via ESP" av och kontrollera att panelramar syns på vit linje och aggregatramar på grön (riktningen är ANTAGEN). Slå inte på ESP-läget förrän riktningen är bekräftad.
 5. **Open-collector:** mät panelutgången (se ovan) innan dongeln lämnas installerad.
@@ -89,7 +90,8 @@ RX-pinnarna har `pullup: false`, och `on_boot` anropar `gpio_pullup_dis()` på G
 |---|---|
 | `BRIEF.md` | Uppdraget |
 | `DESIGN.md` | Komponentval, GPIO, säkerhet, ändringar i steg 7 och 10 |
-| `CONNECTORS.md` | Kabelskarvens kontakt: kandidater och vad som ska mätas |
+| `CONNECTORS.md` | Kabelskarven: kandidater, pigtails, beslutsträd och vad som ska mätas |
+| `build.sh` | Hela kedjan (`CONN=VH396` default) |
 | `scripts/design.py` | Enda källan för delar, värden, nät och GPIO |
 | `vita-sauna-dongle.kicad_sch/.kicad_pcb/.kicad_pro` | KiCad-projektet (genererat) |
 | `sim/expected_connections.csv` | Handskriven förväntad nätlista |
@@ -106,7 +108,9 @@ RX-pinnarna har `pullup: false`, och `on_boot` anropar `gpio_pullup_dis()` på G
 | `sim/datasheet_relay_pins.json` | K1:s stiftning ur Omrons datablad (handskriven, källa + sha256) |
 
 ## Bygg om
-Kör från `hardware/dongle/`:
+Från `hardware/dongle/`: `bash build.sh` (default `CONN=VH396`). `ROUTE=1` gör en ny Freerouting. `VARIANTS=1` kör ERC för alla kontaktvarianter. `SIM=0` hoppar över ngspice.
+
+Samma steg för hand:
 ```
 python3 scripts/gen_sch.py
 kicad-cli sch erc --severity-all vita-sauna-dongle.kicad_sch                     # 0 fel, 0 varningar
@@ -129,10 +133,12 @@ python3 sim/run_sim.py                                                          
 ```
 Obs: `kicad-cli pcb render --rotate` tar inte negativa vinklar (−45° skrivs 315°).
 
-## Status för kontrollerna (2026-11-25, steg 10)
-- ERC 0/0. DRC 0 (inklusive schematic parity, 0 oanslutna) efter ny Freerouting. Nätlistkontrollen PASS (197 pinnar, 33 nät, 14 invarianter inklusive K1 mot databladsfilen och spolpolaritet).
-- ngspice: 133 kontroller. 124 godkända, 4 fallerade (samma som steg 7), 5 dokumenterade begränsningar. Nya: 3e K1 i vila (8/8 godkända), 3f strömlös open-collector, ESD-känslighet med stubbinduktans, varaktig 18 V. Se `sim/SIM.md`.
-- Komponenter för 5 kort: 43,69 USD (live JLC 2026-11-25 14:25). PCBA-delsumma 59,52 USD, eller 99,43 USD med feeder-avgifter. PCB-pris, frakt och moms är okända (`ORDER.md`).
+## Status för kontrollerna (2026-11-25, steg 11)
+- Kort 50 × 34 mm, 2 lager. J1/J2 är JST S4P-VH, inte skruvplintar (ersatt i steg 11).
+- ERC 0/0. DRC 0 (inklusive schematic parity, 0 oanslutna). Nätlistkontrollen PASS (197 pinnar, 33 nät, K1 mot databladsfilen).
+- ngspice: 133 kontroller. 124 godkända, 4 fallerade, 5 dokumenterade begränsningar (samma utfall som steg 10: kontakterna ändrar inte kretsen). Se `sim/SIM.md`.
+- Komponenter för 5 kort: **42,60 USD** (live JLC 2026-11-25 15:11). PCBA-delsumma **58,43 USD**, eller **98,34 USD** med feeder-avgifter (13 Extended). PCB-pris, frakt och moms är okända (`ORDER.md`).
+- Låda 54,6 × 38,4 × 19,2 mm (med kåpor 66,6 mm lång). 0 kollisioner mot kortets STEP. Inte provskriven.
 
 ## Inte verifierat
 - Ingenting är byggt eller provat på hårdvara: kort, firmware, låda.

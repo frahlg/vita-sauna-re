@@ -41,7 +41,9 @@ Motiv:
 - Temperatur: modulen klarar −40 till +85 °C. Reläet (−40 till +70 °C) sätter ändå den lägre gränsen. Varianterna -H4 (C2934569) och -H4X (C41349510) klarar 105 °C men ger ingenting så länge reläet begränsar.
 - Nackdel: inget PSRAM, en kärna och 4 MB flash. Det räcker för två UART-lyssnare och ett relä (ANTAGET, inte mätt).
 
-### (b) Skruvplint J1/J2: **DB125-3.5-4P-GN-S (C2757925)**, Extended, 49 311 i lager, 0,40 $/st
+### (b) J1/J2: **JST S4P-VH (C160356)** i steg 11 (se CONNECTORS.md). Skruvplint DB125-3.5 är ersatt.
+
+Historik (gäller inte längre): tidigare val **DB125-3.5-4P-GN-S (C2757925)**, Extended, 0,40 $/st
 - 3,5 mm pitch, 16–28 AWG, 10 A (JLC-attribut). Samma del, fotavtryck och 3D-modell som controllerns J9.
 - **Går kabelns ledare att klämma?** 0,35–0,5 mm² är ungefär AWG 22–20 (AWG 22 ≈ 0,33 mm², AWG 20 ≈ 0,52 mm², standardtabell). Det ligger inom 16–28 AWG. Använd ändhylsor 0,5 mm² eller tvinna ledaren väl. Förtenna inte ledaren, eftersom tenn flyter under skruven (allmän praxis, inte från databladet).
 - Alternativ 2,54 mm: DB125-2.54-4P-GN-S (C918122, 18–26 AWG, 0,46 $), KF128-2.54-4P (C474922), fjäderplint KF141V-2.54-4P (C475116, 20–26 AWG, 2 A). De sparar cirka 3,8 mm per plint (4 × 0,96 mm, uträknat från pitch, ytterbredd ej verifierad). Valdes inte: M1,6-skruvar är pilliga, 0,5 mm² ligger i överkant, och 3,5 mm-plinten är redan beprövad i projektet.

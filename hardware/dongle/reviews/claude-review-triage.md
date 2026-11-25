@@ -21,3 +21,17 @@ Rå granskning: `claude-review-raw.md`. Granskaren fick läsa hela dongle-mappen
 | 16 | USB utan 12 V | Ej simulerat | README |
 | 17 | HA-reglage vilseledande utan relä | Riktigt (firmware) | Steg 9a |
 | 18 | Aktivera inte ESP-läge före bekräftad riktning | Riktigt | README: lyssna i bypass först |
+
+## Status efter steg 9–11 (2026-11-25)
+
+| # | Punkt | Status |
+|---|---|---|
+| 1 | Ramsynk | Åtgärdad i firmware (steg 9a). Självtest 0 felaktiga ramar. |
+| 2 | Panel-av vinner inte | Åtgärdad i firmware (steg 9a): paneländring släpper reläet. |
+| 3 | CPL-rotationer | **Dokumenterad.** Kontrollera polariserade delar och K1 i JLC:s preview före beställning. Inte åtgärdad i data. |
+| 4–7, 17 | Relä mitt i ram, grön färskhet, OTA, fastnat relä, HA-reglage | Åtgärdade i firmware (steg 9a). |
+| 8 | SMAJ15A vs oreglerad 12 V | D2 bytt till SMAJ18A. Mät tomgångsspänning före inkoppling. |
+| 9 | OC + strömlös bypass | Dokumenterad i SIM.md/README. Mät panelutgången. |
+| 10 | ESD-dioder långt från plint | Åtgärdad (steg 10): D3–D5 vid kontaktpaddarna. ESD-ström in i 74AHCT är kvar som begränsning. |
+| 11 | Omslagskontroller för snälla | Dokumenterad i SIM.md. |
+| 12 | K1-stiftning | Åtgärdad och verifierad mot Omron-datablad (steg 10). Mät ett löst relä före montering. |
