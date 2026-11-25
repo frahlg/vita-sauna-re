@@ -207,7 +207,8 @@ r("R19", "0R", "R0", "AMP_GAIN", "GND", group=G)         # 12 dB (see README gai
 r("R28", "100k DNP", "R100K", "AMP_GAIN", "+5V", dnp=True, group=G)
 c("C13", "10uF", "C10U", "+5V", fp="C0805", group=G)
 c("C14", "100nF", "C100N", "+5V", group=G)
-part("J6", "TB2S", "HOGTALARE", "TB2S", "TB2S", {"1": "SPK_P", "2": "SPK_N"}, group=G)
+# J6.1 = OUTN, J6.2 = OUTP: matches the rotated U6 pin order (no crossing); silk says "SPK- SPK+"
+part("J6", "TB2S", "HOGTALARE", "TB2S", "TB2S", {"1": "SPK_N", "2": "SPK_P"}, group=G)
 
 for i in range(1, 5):
     part("H%d" % i, "MH", "M2", "MH", None, {}, group="mech")

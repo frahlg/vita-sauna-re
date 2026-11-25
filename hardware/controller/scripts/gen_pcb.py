@@ -59,8 +59,8 @@ PLACE = {
     # RGB strip: J9 on the east edge above J2, F2 between them, low-side FETs next to J9
     "J9": (82.0, 21.0, 90), "F2": (70.2, 28.4, 0),
     "Q5": (75.0, 16.0, 0), "Q4": (75.0, 19.75, 0), "Q3": (75.0, 23.5, 0),
-    "R31": (71.2, 17.0, 0), "R30": (71.2, 20.75, 0), "R29": (71.2, 24.5, 0),
-    "D11": (70.9, 15.1, 0), "D10": (70.9, 18.85, 0), "D9": (70.9, 22.6, 0),
+    "R31": (71.2, 15.0, 0), "R30": (71.2, 18.75, 0), "R29": (71.2, 22.5, 0),
+    "D11": (70.9, 16.9, 0), "D10": (70.9, 20.65, 0), "D9": (70.9, 24.4, 0),
     "R34": (67.8, 16.0, 90), "R33": (67.8, 19.75, 90), "R32": (67.8, 23.5, 90),
 }
 PLACE.update({k: (x, y, 0) for k, (x, y) in HOLES.items()})
@@ -252,6 +252,16 @@ def build():
         via(x, vy)
     trk(j4[0] - 2.45, vy, j4[0] + 2.45, vy, pcbnew.B_Cu)
 
+    # Pre-route: freewheel diode anode -> FET drain, passing between pin 1 (gate) and pin 2 (source)
+    for q, d_ in (("Q3", "D9"), ("Q4", "D10"), ("Q5", "D11")):
+        qx, qy, _ = PLACE[q]; dx_, dy_, _ = PLACE[d_]
+        nn = nets[PARTS[q]["pins"]["3"]]
+        for (x1, y1), (x2, y2) in (((dx_ + 1.05, dy_), (qx - 2.0, qy)), ((qx - 2.0, qy), (qx + 0.94, qy))):
+            t = pcbnew.PCB_TRACK(board)
+            t.SetStart(VECTOR2I(FromMM(x1), FromMM(y1))); t.SetEnd(VECTOR2I(FromMM(x2), FromMM(y2)))
+            t.SetWidth(FromMM(0.4)); t.SetLayer(pcbnew.F_Cu); t.SetNet(nn); t.SetLocked(True)
+            board.Add(t)
+
     silk("vita-sauna-controller rev 2  frahlg/vita-sauna-re", W / 2, H - 1.2, 0.8, layer=pcbnew.B_SilkS)
     # Terminal pin labels. Top: short names above each terminal; back: full pinout beside each pad.
     B = pcbnew.B_SilkS
@@ -264,7 +274,7 @@ def build():
     silk("PANEL", 5.6, 27.6, 1.0, layer=B)
     silk("AGGREGAT", 80.4, 52.4, 0.8, layer=B)
     silk("12V  GND", 16.5, 52.6, 0.9, layer=B)
-    silk("SPK+ SPK-", 48.0, 53.4, 0.8, layer=B)
+    silk("SPK- SPK+", 48.0, 53.4, 0.8, layer=B)
     silk("IR (DNP)", 57.5, 53.4, 0.8, layer=B)
     silk("RGB", 82.0, 12.6, 1.0)
     silk("RGB", 82.0, 12.6, 1.0, layer=B)

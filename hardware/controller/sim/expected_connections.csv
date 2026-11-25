@@ -244,8 +244,8 @@ C13,1,+5V,amp bulk
 C13,2,GND,
 C14,1,+5V,amp bypass
 C14,2,GND,
-J6,1,SPK_P,speaker +
-J6,2,SPK_N,speaker -
+J6,1,SPK_N,speaker - (OUTN; order follows U6 pins)
+J6,2,SPK_P,speaker + (OUTP)
 J9,1,LED_12V,RGB strip common + (via F2)
 J9,2,LED_R,RGB strip red cathode side
 J9,3,LED_G,RGB strip green

@@ -1,0 +1,129 @@
+# vita-sauna-controller – ESP32-S3 direkt på kortet
+
+Ersätter `hardware/adapter` (M5Stack Dial-adaptern, inaktuell). Dialen är inte längre en del av hårdvaran. Styrningen går via Home Assistant: telefon, väggplatta eller en Dial som trådlös fjärr.
+
+**Status: ritat, simulerat, DRC/ERC rent. Inte tillverkat och inte provat på bastun. Ingenting beställt.**
+
+## Blockschema
+
+```
+panel J1 ──12V/GND──────────────────────────────── J2 aggregat
+         ──grön (box→panel)────────────────────── (rakt igenom, ESP lyssnar via R5/R6)
+         ──vit (panel→box)──┬─ K1 NC_A ───────┐
+                            │                COM_A ── J2 vit
+                   R3/R4 → GPIO18      TX → K1 NO_A ┘
+12V ─ F1 PTC ─ D1 SS34 ─ D2 SMAJ15A ─ AP63205 5 V ─ AMS1117 3,3 V ─ ESP32-S3
+12V ─ F2 PTC 3 A ─ J9 RGB-list gemensam + ; R/G/B low side via Q3–Q5
+```
+
+## GPIO-karta (ESP32-S3-WROOM-1-N8R2)
+
+| GPIO | Modulpinne | Nät | Funktion |
+|---|---:|---|---|
+| GPIO17 | 10 | TX_3V3 | UART1 TX → 74AHCT1G125 → 100R → K1 NO_A → aggregat vit |
+| GPIO18 | 11 | RX_W_3V3 | UART1 RX ← panel vit (delare 10k/18k) |
+| GPIO8 | 12 | RX_G_3V3 | UART2 RX ← grön (box → panel), bara lyssning |
+| GPIO4 | 4 | RELAY_EN | Bypassrelä K1 (hög = ESP-läge, låg/flytande = panel direkt) |
+| GPIO7 | 7 | RELAY_FB | Återkoppling från reläkontakten (låg = kontakt B sluten = TX aktiv) |
+| GPIO5 | 5 | IR_RX | IR-mottagare IRM-H638T, 38 kHz, aktiv låg |
+| GPIO6 | 6 | IR_TX | IR-LED-drivning (Q2), **DNP-option** |
+| GPIO38 | 31 | RGB_R | RGB röd, LEDC-PWM → Q3 |
+| GPIO39 | 32 | RGB_G | RGB grön, LEDC-PWM → Q4 (MTCK, fri så länge USB-JTAG används) |
+| GPIO40 | 33 | RGB_B | RGB blå, LEDC-PWM → Q5 (MTDO, fri så länge USB-JTAG används) |
+| GPIO15 | 8 | I2S_BCLK | MAX98357A BCLK |
+| GPIO16 | 9 | I2S_LRCLK | MAX98357A LRCLK |
+| GPIO9 | 17 | I2S_DOUT | MAX98357A DIN |
+| GPIO10 | 18 | AMP_SD | MAX98357A SD_MODE via 680k (låg = av) |
+| GPIO21 | 23 | STATUS_LED | Status-LED (aktiv hög) |
+| GPIO1 | 39 | I2C_SDA | Grove I2C (reserv), 4,7k pull-up |
+| GPIO2 | 38 | I2C_SCL | Grove I2C (reserv), 4,7k pull-up |
+| GPIO19/20 | 13/14 | USB_DN/DP | Native USB (programmering, logg) |
+| GPIO0 | 27 | BOOT | BOOT-knapp |
+| EN | 3 | EN | RESET-knapp, 10k/1 µF |
+
+Strapping-pinnarna GPIO3, 45 och 46 används inte. GPIO35–37 är lediga, så även en R8-modul (oktal PSRAM) fungerar.
+
+## Säkerhet (F4/F5)
+
+- **F5, bypass:** K1 (G6K-2F-Y, DPDT växlande) kopplar panelens vita linje till aggregatet via NC_A i vila, det vill säga strömlöst, i reset, oprogrammerad eller kraschad. Panelen fungerar då exakt som utan kortet. ESP:ns TX når aggregatet bara via NO_A. En växlande kontakt är break-before-make, så panel och TX kan aldrig driva samma nod.
+- **F4, definierad nivå:** OE# på 74AHCT1G125 hålls hög (R8 4,7k till 5 V), så utgången är högimpediv. Bara kontakt B (NO_B → GND) aktiverar bufferten, alltså bara när K1 faktiskt har dragit. R7 håller TX-ingången hög (UART idle) när GPIO17 flyter. R11 47k håller VIT_AGG hög under omslaget (~0,3 ms). R13 håller relägaten låg i reset.
+- **RELAY_FB** låter firmware kontrollera att kontakten verkligen har slagit om. Gör den inte det släpper firmware K1.
+- Aggregatets termiska säkring, timer och 65 °C-tak finns kvar. Firmware begränsar dessutom börvärdet till 25–65 °C och timern till 5–60 min.
+- **Inte täckt av hårdvaran:** en firmware som hänger med GPIO4 kvar hög. Det fallet bygger på ESP:ns task-watchdog (reset → pinnar Hi-Z → reläet släpper). Det finns ingen extern hårdvaruwatchdog.
+
+## RGB-list (J9) – alternativ till IR
+
+LED-färgen syns inte på UART-bussen (se `PROTOCOL.md`). Den styrs separat via fjärrkontrollen (IR/RF, obekräftat). J9 låter därför ESP:n driva en 12 V RGB-list med gemensam anod direkt, i stället för att skicka IR till den ursprungliga LED-styrningen.
+
+| J9-pinne | Signal |
+|---|---|
+| 1 | +12 V (via F2, BSMD2920-300-30V, 3 A hållström) |
+| 2 | R (low side, Q3) |
+| 3 | G (low side, Q4) |
+| 4 | B (low side, Q5) |
+
+- Q3–Q5 är AO3400A (30 V, 5,7 A, Rds(on) ≤ 48 mΩ vid Vgs 2,5 V) med 100R gate-motstånd och 100k pull-down (listen är släckt i reset). Varje kanal är simulerad vid 2 A: 0,33 W förlust i den pessimistiska modellen.
+- D9–D11 (1N5819WS) är frihjulsdioder från varje kanal till +12 V. Utan dem går FET:en i avalanche vid frånslag med 2 m listkabel (34 V i simuleringen, 12,5 V med dioden).
+- **F2 begränsar totalen till 3 A** (alla tre kanalerna tillsammans, till exempel vitt på full styrka ≈ 36 W). 2 A per kanal samtidigt (6 A) går inte genom F2 och panelkabeln. För en större list: mata den från ett separat 12 V-nätaggregat och byt F2.
+- Listens 12 V kommer från panel-/aggregatkabeln (`12V_IN`, före F1). **Hur mycket den 12 V-matningen tål är okänt.** Mät strömmen eller använd ett separat nätaggregat innan du kopplar in en list större än några watt.
+- PWM: LEDC 4 kHz i `firmware/sauna-controller.yaml`.
+
+## IR
+
+- **IR-mottagaren** U7 IRM-H638T (38 kHz) är monterad. Använd den för att lära in originalfjärrens koder (`remote_receiver: dump: all`).
+- **IR-sändaren** (Q2, R14, R15, R16, R20, J7) är en **DNP-option**: fotavtrycken finns på kortet men JLC monterar inget. Löd dit delarna för hand om lyset visar sig kräva IR. Det sparar ingen plats på kortet, men kostnad och två feeder-avgifter.
+- Att bastuns LED styrs med 38 kHz IR är **obekräftat**.
+
+## Ljud
+
+MAX98357A via I2S till J6 (högtalare 4–8 Ω). Förstärkningen väljs med R19/R28:
+
+| R19 (GAIN→GND) | R28 (GAIN→5V) | Förstärkning |
+|---|---|---|
+| 100k | – | 15 dB |
+| **0R (monterad)** | – | **12 dB** |
+| – | – | 9 dB |
+| – | 0R | 6 dB |
+| – | 100k | 3 dB |
+
+SD_MODE: GPIO10 hög genom 680k → 0,42 V → (L+R)/2. Låg → avstängd.
+
+## Matning
+
+- 12 V → F1 1,1 A PTC → D1 SS34 (polaritetsskydd) → D2 SMAJ15A → AP63205 (3,8–32 V, 2 A) 5 V → AMS1117 3,3 V.
+- J3 (12V AUX) matar VIN direkt efter D1. Det finns **ingen PTC** i J3-vägen.
+- SMAJ15A klämmer korta transienter (24 V/1 ms simulerat: VIN max 19,2 V). **Varaktig 24 V-matning är inte tillåten.**
+- Enbart USB-matning: VBUS → B5819W → +5V (matar baklänges in på buckens utgång, ofarligt).
+
+## Filer
+
+| Sökväg | Innehåll |
+|---|---|
+| `scripts/design.py` | Alla delar, nät och LCSC-nummer (enda källan) |
+| `scripts/gen_sch.py`, `gen_pcb.py` | Genererar schema och PCB (Freerouting 1.9) |
+| `scripts/check_netlist.py` | Schema + PCB mot handskrivna `sim/expected_connections.csv` |
+| `scripts/export_jlcpcb.py`, `make_bom.py` | JLC-filer och livepriser → `jlcpcb/`, `BOM.md` |
+| `scripts/make_case.py` | FDM-case (CadQuery) → `case/` |
+| `sim/` | ngspice-simuleringar, `SIM.md`, plottar |
+| `ORDER.md` | Beställningsförslag (ingenting beställt) |
+| `renders/` | Renderingar av kort och case |
+| `../../firmware/sauna-controller.yaml` | ESPHome-utkast |
+
+Bygg om allt:
+
+```
+python3 scripts/gen_sch.py && python3 scripts/gen_pcb.py && python3 scripts/check_netlist.py
+python3 sim/run_sim.py && python3 scripts/export_jlcpcb.py && python3 scripts/make_bom.py
+/home/box/cqvenv/bin/python scripts/make_case.py
+```
+
+## Inte verifierat
+
+- Aggregatets ingångssteg (antaget 5 V CMOS med 10k pull-up) och panelens drivförmåga.
+- Hur mycket panelkabelns 12 V tål (avgörande för ljudtoppar och RGB-listen).
+- Reläspolens induktans och operate-tid (antagna, respektive databladets maxvärde).
+- K1:s stiftning är läst ur Omrons ritning (ovanifrån). Kontrollera mot komponenten innan du löder för hand.
+- Rotation och polaritet i JLC:s förhandsvisning.
+- Regulatorerna är simulerade med medelvärdesmodeller (ingen rippel, ingen loopstabilitet).
+- IR-protokollet, och om lyset kan styras direkt.
+- Antennens prestanda i caset.

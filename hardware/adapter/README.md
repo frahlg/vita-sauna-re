@@ -1,3 +1,5 @@
+> **Inaktuell (2026-11-25):** ersatt av `hardware/controller` (ESP32-S3 direkt på kortet). Sparas som historik.
+
 # Vita 1 / M5Stack Dial UART-adapter
 
 Litet 2-lagerskort som sätter en [M5Stack Dial v1.1](https://docs.m5stack.com/en/core/Dial_v1.1) mellan bastuns panel och aggregat. Vit linje (kommando, 5 V UART 9600 8N1) bryts och går via Dialen. Grön linje (status) går rakt igenom; Dialen lyssnar bara.

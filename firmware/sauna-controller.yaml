@@ -56,6 +56,8 @@ wifi:
     ssid: "${name}"
     password: !secret ap_password
 
+captive_portal:
+
 status_led:
   pin: GPIO21
 
@@ -350,6 +352,7 @@ remote_receiver:
 remote_transmitter:
   pin: GPIO6             # only useful if the DNP IR driver is fitted
   carrier_duty_percent: 50%
+  non_blocking: true
 
 text_sensor:
   - platform: template
