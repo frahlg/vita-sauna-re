@@ -13,8 +13,8 @@ kicad-cli pcb drc --severity-all --schematic-parity vita-sauna-controller.kicad_
 
 | Kontroll | Resultat |
 |---|---|
-| ngspice, 28 kontroller | **ALLA GODKÄNDA** |
-| Nätlista mot handskriven tabell (243 pinnar, 47 nät, schema + PCB) | **GODKÄND** |
+| ngspice, 32 kontroller | **ALLA GODKÄNDA** |
+| Nätlista mot handskriven tabell (274 pinnar, 57 nät, 11 invarianter, schema + PCB) | **GODKÄND** |
 | ERC (alla nivåer) | 0 fel, 0 varningar |
 | DRC (alla nivåer, inkl. schema-paritet) | 0 överträdelser, 0 oanslutna, 0 fotavtrycksfel |
 
@@ -31,7 +31,7 @@ kicad-cli pcb drc --severity-all --schematic-parity vita-sauna-controller.kicad_
 | RX gron: flanktid 10-90 % | 0.25 us | < 5.2 us | GODKÄND |
 | RX gron: avkodade byte | 00 00 1D 00 55 72 | 00 00 1D 00 55 72 | GODKÄND |
 | RX: delare vid 5,25 V (statisk) | 3.375 V | <= 3.6 V | GODKÄND |
-| TX: hognivå vid aggregatet | 5.000 V | >= 3.5 V | GODKÄND | (ASSUMPTION last)
+| TX: hognivå vid aggregatet | 5.000 V | >= 3.5 V | GODKÄND | ((ASSUMPTION last))
 | TX: lågnivå vid aggregatet | 0.090 V | <= 1.5 V | GODKÄND |
 | TX: flanktid 10-90 % | 0.10 us | < 5.2 us | GODKÄND |
 | TX: avkodade byte vid aggregatet | 41 0F 80 08 00 D8 | 41 0F 80 08 00 D8 | GODKÄND |
@@ -48,10 +48,14 @@ kicad-cli pcb drc --severity-all --schematic-parity vita-sauna-controller.kicad_
 | Relä: drainspik vid frånslag (frihjulsdiod) | 5.74 V | < 30 V | GODKÄND |
 | Relä: Vgs i drag | 3.27 V | > 2.5 V (AO3400A Rds spec @2.5 V) | GODKÄND |
 | Regulator: VIN max under 24 V-transient | 19.20 V | < 32 V (AP63205) | GODKÄND |
-| Regulator: +5 V inom tolerans (12 V och 24 V) | 4.943..4.997 V | 4.75..5.25 V | GODKÄND | (medelvärdesmodell, ingen rippel)
+| Regulator: +5 V inom tolerans (12 V och 24 V) | 4.943..4.997 V | 4.75..5.25 V | GODKÄND | ((medelvärdesmodell, ingen rippel))
 | Regulator: +3V3 inom tolerans med 500 mA-toppar | 3.275..3.296 V | 3.0..3.6 V | GODKÄND |
+| RGB: kanalström vid 100 % PWM | 2.05 A | >= 2.0 A | GODKÄND |
+| RGB: förlust i AO3400A vid 2 A (DC) | 0.33 W (Vds 160 mV) | <= 0.5 W | GODKÄND | ((modellen Rds ~77 mOhm, pessimistisk mot databladets <= 48 mOhm @2,5 V))
+| RGB: drainspik vid frånslag (2 µH kabel, frihjulsdiod D9) | 12.5 V | < 30 V | GODKÄND | ((ASSUMPTION 2 uH kabel))
+| RGB: flanktid drain vid 4 kHz | 4 ns | < 12.5 us (5 % av perioden) | GODKÄND |
 
-Ström in vid 12 V (ESP + relä + IR + ljudtopp, medelvärde): 0.547 A. VIN klämd till 19.2 V; källa 1 Ohm antagen.
+Ström in vid 12 V (ESP + relä + IR + ljudtopp, medelvärde; RGB-listan ej inräknad, den matas via F2 från samma 12 V): 0.547 A. VIN klämd till 19.2 V; källa 1 Ohm antagen.
 
 ### Plottar
 
@@ -62,6 +66,7 @@ Ström in vid 12 V (ESP + relä + IR + ljudtopp, medelvärde): 0.547 A. VIN klä
 | `plots/idle_failsafe.png` | F4/F5-förlopp: ESP i reset (panel direkt), relä drar, ESP sänder, ESP hänger (Hi-Z) -> tillbaka till panel |
 | `plots/relay_changeover_zoom.png` | Omslaget: break-before-make, OE# och VIT_AGG under 0,3 ms överföringstid |
 | `plots/relay_drive.png` | Spolström, drainspänning med frihjulsdiod, Vgs |
+| `plots/rgb_channel.png` | En RGB-kanal: AO3400A low side, 5,6 Ω last (2,05 A), 2 µH kabel, frihjulsdiod D9, 4 kHz PWM, drainspik |
 | `plots/power_12v_24v.png` | VIN, +5 V, +3V3 vid 12 V och 1 ms 24 V-transient, med 500 mA-toppar på 3V3 |
 
 Kopior ligger i `/workspace/sauna/sim/`.
@@ -83,6 +88,8 @@ Kopior ligger i `/workspace/sauna/sim/`.
 | `vin_max` | 32.0 | AP63205 VIN max 32 V |
 | `relay_on_ma` | 15.8 | G6K-2F-Y 5 V: must-operate 75 % av 5 V -> 15.8 mA genom 237 Ohm |
 | `drain_max` | 30.0 | AO3400A VDS max 30 V |
+| `rgb_i_min` | 2.0 | Krav: minst 2 A per RGB-kanal |
+| `rgb_p_max` | 0.5 | AO3400A SOT-23 vid RthJA ~125 °C/W: 0,5 W ger ~60 °C över omgivning |
 
 ## Modeller (sim/models.lib)
 
@@ -90,6 +97,7 @@ Kopior ligger i `/workspace/sauna/sim/`.
 - 1N4148W: standard-SPICE-modell. SS34/B5819W: ungefärlig Schottky (0,5 V vid 3 A). SMAJ15A: BV 17,6 V, RS 0,41 Ω räknat ur VC 24,4 V vid 16,4 A. PESD5V0S1BA: bara 35 pF mot GND.
 - 74AHCT1G125: beteendemodell (tröskel 1,4 V, 50 Ω utgång, OE#-styrd Hi-Z), inte tillverkarens IBIS.
 - G6K-2F-Y: spole 237 Ω + antagen induktans, två kontaktpar som spänningsstyrda brytare (100 mΩ); antagen överföringstid 0,3 ms där NC öppnar innan NO sluter (växlande kontakt, break-before-make).
+- RGB: AO3400A som ovan, last = 12 V / 5,6 Ω-list (2,14 A) med 2 µH/0,14 Ω kabel, D9 = DSS34-modell, 1N5819WS i verkligheten. **Flanktiden 4 ns är orealistisk** (modellen saknar rimlig grindkapacitans, ~600 pF i verkligheten + 100 Ω ger ~100–200 ns); kontrollen visar bara att den är långt under 5 % av 4 kHz-perioden. Förlusten räknas med pessimistisk Rds (77 mΩ).
 - AP63205 och AMS1117: medelvärdesmodeller (styrd källa + utgångsimpedans + kondensatorer). Ingen switchrippel, ingen loopstabilitet.
 
 ## Antaganden (ej verifierade mot riktig hårdvara)
@@ -105,6 +113,7 @@ Kopior ligger i `/workspace/sauna/sim/`.
 `sim/expected_connections.csv` är skriven för hand ur databladens pinout och blockschemat och importerar inte `scripts/design.py`. `scripts/check_netlist.py` jämför den i båda riktningarna med nätlistan som `kicad-cli` exporterar ur schemat och med paddarnas nät i PCB:n (oanslutna pinnar = `NC`). Ett avsiktligt fel (K1.4 -> TX_DRV) fångades vid ett negativt test. Dessutom kontrolleras säkerhetsinvarianter:
 
 - panel and TX never share a node: OK
+- RGB: alla tre FET:ar low side mot GND, grindarna har 100k pull-down, gemensam + (LED_12V) bara via F2: OK
 - aggregate white is relay COM A: OK
 - NC contact goes to panel white: OK
 - buffer OE# pulled up to 5V: OK
@@ -118,4 +127,5 @@ Kopior ligger i `/workspace/sauna/sim/`.
 - En ESP som hänger med GPIO4 kvar hög: hårdvaran släpper inte reläet själv. Det skyddet bygger på ESP:ns watchdog (reset -> pinnar Hi-Z -> R13 drar gaten låg -> reläet släpper). Ingen extern hårdvaruwatchdog finns.
 - EMI, termik, kontaktstuds och reläets mekaniska livslängd.
 - RF: antennens prestanda i caset.
+- RGB: listans verkliga strömförbrukning och induktans, samt att F2 (3 A hold) begränsar summan av kanalerna till 3 A (2 A per kanal samtidigt på alla tre går inte).
 - Ljudkvalitet och MAX98357A:s klass D-utgång (bara SD_MODE-nivån är räknad: 680k -> 0,42 V, över tröskeln för (L+R)/2).
