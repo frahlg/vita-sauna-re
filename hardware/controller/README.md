@@ -93,7 +93,9 @@ SD_MODE: GPIO10 hög genom 680k → 0,42 V → (L+R)/2. Låg → avstängd.
 - 12 V → F1 1,1 A PTC → D1 SS34 (polaritetsskydd) → D2 SMAJ15A → AP63205 (3,8–32 V, 2 A) 5 V → AMS1117 3,3 V.
 - J3 (12V AUX) matar VIN direkt efter D1. Det finns **ingen PTC** i J3-vägen.
 - SMAJ15A klämmer korta transienter (24 V/1 ms simulerat: VIN max 19,2 V). **Varaktig 24 V-matning är inte tillåten.**
-- Enbart USB-matning: VBUS → B5819W → +5V (matar baklänges in på buckens utgång, ofarligt).
+- Enbart USB-matning: VBUS → B5819W → +5V (matar baklänges in på buckens utgång, ofarligt, **overifierat**). +5V blir då ~4,3–4,4 V, under 74AHCT1G125:s VCC-min 4,5 V. Använd USB bara för programmering/felsökning, inte för att köra mot aggregatet.
+- **RGB-vägen saknar polaritetsskydd:** F2 sitter på 12V_IN före D1. Omvänd matning går via F2 → D9–D11 → Q3–Q5:s kropps-dioder tills F2 (3 A) löser ut. Räkna med att kopplingen inte tål omvänd polaritet.
+- F1 (1,1 A) och F2 (3 A) är specade vid 23 °C. Hållströmmen sjunker i en varm kopplingsbox, derating är inte kontrollerad.
 
 ## Filer
 
@@ -127,3 +129,9 @@ python3 sim/run_sim.py && python3 scripts/export_jlcpcb.py && python3 scripts/ma
 - Regulatorerna är simulerade med medelvärdesmodeller (ingen rippel, ingen loopstabilitet).
 - IR-protokollet, och om lyset kan styras direkt.
 - Antennens prestanda i caset.
+- **AMS1117 (U4) med bara keramik på utgången** (C7 22 µF X5R): flera AMS1117-varianter vill ha en kondensator med ESR för stabilitet. Kolla databladet för C6186 innan beställning, eller byt till en LDO som är stabil med keramik (t.ex. AP2112K-3.3, 600 mA). Inte simulerat.
+- RGB-listen delar GND med UART-referensen: upp till 3 A PWM i GND-vägen kan ge några hundra mV markskift mot aggregatet. Rymms inom antagna 5 V CMOS-marginaler, men inte mätt.
+- Panelens vita linje antas vara push-pull. Är den open-collector, läser ESP:n i ESP-läge konstant låg. Mät med multimeter/skop på panelen innan beställning (rör inte aggregatets ledningar).
+- Ingen hårdvarudriven watchdog för reläet (bara ESP-watchdog + R13 pull-down). RELAY_FB läser kontakt B, inte A, så fastsvetsad kontakt A syns inte.
+- J8 är ett JST-PH2.0-hus (ZX-PH2.0-4PWT). Seeed Grove-kontakter är HY2.0 med samma delning, men passformen är inte provad.
+- Gerber/BOM/CPL är inte uppladdade till JLC, så deras DFM-kontroll och rotationer är ostestade.
