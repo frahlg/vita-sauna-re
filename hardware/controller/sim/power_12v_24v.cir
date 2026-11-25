@@ -1,4 +1,4 @@
-* Power path: averaged (non-switching) models of AP63205 and AMS1117-3.3
+* Power path: averaged (non-switching) models of AP63205 and AP2114H-3.3
 .include models.lib
 * source: 12 V, 24 V for 1 ms at 30 ms (rise 10 us), ASSUMPTION source+cable 1 Ohm
 Vs src 0 PWL(0 0 1m 12 30m 12 30.01m 24 31m 24 31.5m 12 60m 12)
@@ -18,11 +18,12 @@ Bin vin 0 I = (v(vin) > 3.8) ? max(i(Vi5),0)*v(p5)/(0.88*max(v(vin),3.8)) : 0
 C4 p5 0 22u
 C5 p5 0 22u
 C6 p5 0 10u
-* --- AMS1117-3.3 averaged: dropout 1.1 V, 5 mA quiescent
-Bldo b3 0 V = min(3.3, max(v(p5)-1.1, 0))
+* --- AP2114H-3.3 averaged (datasheet): typ dropout 450 mV @ 1 A, max 750 mV @ 1 A;
+*     Iq typ 65 uA (60-75). Stabil med 4.7 uF keramik (C7 22u + C8 10u). Ingen loopmodell.
+Bldo b3 0 V = min(3.3, max(v(p5)-0.45, 0))
 Rlo b3 p3i 0.05
 Vi3 p3i p3 0
-Bq p5 0 I = max(i(Vi3),0) + 5m
+Bq p5 0 I = max(i(Vi3),0) + 65u
 C7 p3 0 22u
 C8 p3 0 10u
 * --- loads: ESP 80 mA + Wi-Fi bursts 500 mA (2 ms every 10 ms) on 3V3;

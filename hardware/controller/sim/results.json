@@ -225,7 +225,7 @@
       "note": ""
     }
   ],
-  "input_current_12v_A": 0.547,
+  "input_current_12v_A": 0.544,
   "tvs_note": "VIN klämd till 19.2 V; källa 1 Ohm antagen",
   "all_pass": true,
   "limits": {

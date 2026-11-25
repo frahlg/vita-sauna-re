@@ -98,7 +98,7 @@ Kopior ligger i `/workspace/sauna/sim/`.
 - 74AHCT1G125: beteendemodell (tröskel 1,4 V, 50 Ω utgång, OE#-styrd Hi-Z), inte tillverkarens IBIS.
 - G6K-2F-Y: spole 237 Ω + antagen induktans, två kontaktpar som spänningsstyrda brytare (100 mΩ); antagen överföringstid 0,3 ms där NC öppnar innan NO sluter (växlande kontakt, break-before-make).
 - RGB: AO3400A som ovan, last = 12 V / 5,6 Ω-list (2,14 A) med 2 µH/0,14 Ω kabel, D9 = DSS34-modell, 1N5819WS i verkligheten. **Flanktiden 4 ns är orealistisk** (modellen saknar rimlig grindkapacitans, ~600 pF i verkligheten + 100 Ω ger ~100–200 ns); kontrollen visar bara att den är långt under 5 % av 4 kHz-perioden. Förlusten räknas med pessimistisk Rds (77 mΩ).
-- AP63205 och AMS1117: medelvärdesmodeller (styrd källa + utgångsimpedans + kondensatorer). Ingen switchrippel, ingen loopstabilitet.
+- AP63205 och AP2114H-3.3: medelvärdesmodeller (styrd källa + utgångsimpedans + kondensatorer). AP2114: typ dropout 450 mV vid 1 A, Iq 65 µA, databladet anger stabilitet med 4,7 µF keramik. Ingen switchrippel, ingen loopstabilitet.
 
 ## Antaganden (ej verifierade mot riktig hårdvara)
 

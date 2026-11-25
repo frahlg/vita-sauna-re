@@ -53,8 +53,8 @@ vpan#branch                        -0.00017261
 v33#branch                                   0
 vcc5#branch                       -0.000140845
 
- Reference value :  6.24296e-02
- Reference value :  1.20875e-01
- Reference value :  1.71053e-01
+ Reference value :  6.95765e-02
+ Reference value :  1.34301e-01
+ Reference value :  1.92861e-01
 No. of Data Rows : 111898
 Note: Simulation executed from .control section 
