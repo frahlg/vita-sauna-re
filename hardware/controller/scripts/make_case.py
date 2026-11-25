@@ -60,7 +60,7 @@ SLOTS_SOUTH = {          # board y = 62 edge (case south): J3, USB-C, J6+J7, J8
     "J8 Grove": (64.9, 79.1, BTOP + 1.0),
 }
 SLOT_WEST = ("J1 PANEL", 28.2, 51.3, BTOP + 1.0)    # board y range
-SLOT_EAST = ("J2 AGGREGAT", 28.7, 51.8, BTOP + 1.0)
+SLOT_EAST = ("J9 RGB + J2 AGGREGAT", 13.0, 51.8, BTOP + 1.0)   # one slot: J9 y 13.5..28.1, J2 y 29.7..50.9
 IR_WIN = (7.5, 14.5, BTOP - 0.5)                    # side window in the north wall next to U7
 IR_ROOF = (11.6, 4.6, 10.0)                         # U7 is a top-view receiver: dome centre, roof hole dia
 ANT_WIN_X = (30.0, 56.0)                            # module antenna x 34..52 + 4 mm

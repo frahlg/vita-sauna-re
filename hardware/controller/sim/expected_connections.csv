@@ -236,16 +236,14 @@ U6,16,I2S_BCLK,BCLK
 U6,17,GND,EP
 R18,1,AMP_SD,680k SD_MODE from GPIO10
 R18,2,AMP_SDM,
-R19,1,AMP_GAIN,0R to GND = 12 dB
+R19,1,AMP_GAIN,0R to GND = 12 dB (100k = 15 dB; open = 9 dB)
 R19,2,GND,
-R28,1,AMP_GAIN,DNP 100k option to VDD
-R28,2,+5V,
 C13,1,+5V,amp bulk
 C13,2,GND,
 C14,1,+5V,amp bypass
 C14,2,GND,
-J6,1,SPK_N,speaker - (OUTN; order follows U6 pins)
-J6,2,SPK_P,speaker + (OUTP)
+J6,1,SPK_P,speaker +
+J6,2,SPK_N,speaker -
 J9,1,LED_12V,RGB strip common + (via F2)
 J9,2,LED_R,RGB strip red cathode side
 J9,3,LED_G,RGB strip green

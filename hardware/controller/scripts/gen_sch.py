@@ -130,7 +130,7 @@ GROUP_TITLE = {
     "usb": "USB-C (native USB), ESD, VBUS -> B5819W -> +5V", "mcu": "ESP32-S3-WROOM-1-N8R2, BOOT/RESET, status-LED, Grove I2C",
     "uart": "Bastu-UART: RX-delare 10k/18k, TX 74AHCT1G125 (OE via relakontakt B)",
     "relay": "F5 bypassrela: vila = panel->aggregat direkt", "ir": "IR: IRM-H638T 38 kHz; IR-sandare (Q2/R14-R16/R20/J7) DNP-option",
-    "audio": "MAX98357A I2S klass D, gain via R19/R28", "mech": "Mekanik",
+    "audio": "MAX98357A I2S klass D, gain via R19", "mech": "Mekanik",
     "rgb": "RGB-list (alternativ till IR): 3 x AO3400A low side, + via F2 3 A PTC",
 }
 
@@ -221,7 +221,7 @@ def write_schematic():
         "RELAY_FB (GPIO7): 3,0 V = kontakt B oppen, 0 V = sluten. Firmware jamfor med RELAY_EN.",
         "Gron linje passerar J1.4 <-> J2.4 rakt; ESP lyssnar via R5/R6.",
         "RGB: J9.1 = +12 V via F2 (3 A hold, total for the strip), J9.2/3/4 = R/G/B low side via AO3400A (5,7 A, 3,3 V gate), GPIO38/39/40 LEDC-PWM.",
-        "MAX98357A gain: R19=0R -> 12 dB (standard), R19=100k -> 15 dB, R19+R28 tomma -> 9 dB, R28=0R -> 6 dB, R28=100k -> 3 dB.",
+        "MAX98357A gain: R19=0R -> 12 dB (standard), R19=100k -> 15 dB, R19 tom -> 9 dB.",
     ]
     for i, s in enumerate(notes):
         body.append(text(s, 20, 330 + i * 5, 1.5))

@@ -203,12 +203,10 @@ part("U6", "MAX98357", "MAX98357AETE+T", "QFN16", "AMP",
       "7": "+5V", "8": "+5V", "9": "SPK_P", "10": "SPK_N", "11": "GND", "12": None, "13": None,
       "14": "I2S_LRCLK", "15": "GND", "16": "I2S_BCLK", "17": "GND"}, group=G)
 r("R18", "680k", "R680K", "AMP_SD", "AMP_SDM", group=G)  # GPIO 3.3 V -> 0.42 V -> (L+R)/2 (datasheet RLARGE=633k); low -> shutdown
-r("R19", "0R", "R0", "AMP_GAIN", "GND", group=G)         # 12 dB (see README gain table)
-r("R28", "100k DNP", "R100K", "AMP_GAIN", "+5V", dnp=True, group=G)
+r("R19", "0R", "R0", "AMP_GAIN", "GND", group=G)         # 12 dB; 100k = 15 dB, unfitted = 9 dB (README)
 c("C13", "10uF", "C10U", "+5V", fp="C0805", group=G)
 c("C14", "100nF", "C100N", "+5V", group=G)
-# J6.1 = OUTN, J6.2 = OUTP: matches the rotated U6 pin order (no crossing); silk says "SPK- SPK+"
-part("J6", "TB2S", "HOGTALARE", "TB2S", "TB2S", {"1": "SPK_N", "2": "SPK_P"}, group=G)
+part("J6", "TB2S", "HOGTALARE", "TB2S", "TB2S", {"1": "SPK_P", "2": "SPK_N"}, group=G)
 
 for i in range(1, 5):
     part("H%d" % i, "MH", "M2", "MH", None, {}, group="mech")

@@ -53,8 +53,8 @@ PLACE = {
     "Q2": (59.5, 51.0, 0), "R14": (59.5, 48.3, 0), "R15": (63.0, 48.3, 0),
     "R16": (66.5, 49.3, 0), "R20": (66.5, 51.4, 0),
     # audio next to J6
-    "U6": (46.0, 45.0, 180), "R18": (42.0, 42.5, 0), "R19": (42.0, 47.0, 0), "R28": (42.0, 49.0, 0),
-    "C13": (46.0, 40.0, 0), "C14": (49.5, 42.0, 90),
+    "U6": (46.0, 45.0, 180), "R18": (42.0, 42.5, 0), "R19": (48.7, 42.3, 90),
+    "C13": (46.0, 40.0, 0), "C14": (50.6, 42.0, 90),
     "R26": (56.5, 7.5, 0), "R27": (59.7, 7.5, 0),
     # RGB strip: J9 on the east edge above J2, F2 between them, low-side FETs next to J9
     "J9": (82.0, 21.0, 90), "F2": (70.2, 28.4, 0),
@@ -252,6 +252,22 @@ def build():
         via(x, vy)
     trk(j4[0] - 2.45, vy, j4[0] + 2.45, vy, pcbnew.B_Cu)
 
+    # Pre-route: LED_12V trunk joining the D9-D11 cathodes to F2 pad 2 (0.5 mm, diode transients only)
+    l12 = nets["LED_12V"]
+    f2x = PLACE["F2"][0] + 3.3
+    trunk_x = PLACE["D11"][0] - 1.05 - 0.55
+    pts = [(trunk_x, PLACE["D11"][1]), (trunk_x, PLACE["D9"][1] + 0.9), (f2x, PLACE["D9"][1] + 0.9), (f2x, PLACE["F2"][1] - 2.0)]
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        t = pcbnew.PCB_TRACK(board)
+        t.SetStart(VECTOR2I(FromMM(x1), FromMM(y1))); t.SetEnd(VECTOR2I(FromMM(x2), FromMM(y2)))
+        t.SetWidth(FromMM(0.5)); t.SetLayer(pcbnew.F_Cu); t.SetNet(l12); t.SetLocked(True)
+        board.Add(t)
+    for d_ in ("D9", "D10", "D11"):
+        dx_, dy_, _ = PLACE[d_]
+        t = pcbnew.PCB_TRACK(board)
+        t.SetStart(VECTOR2I(FromMM(trunk_x), FromMM(dy_))); t.SetEnd(VECTOR2I(FromMM(dx_ - 1.05), FromMM(dy_)))
+        t.SetWidth(FromMM(0.5)); t.SetLayer(pcbnew.F_Cu); t.SetNet(l12); t.SetLocked(True)
+        board.Add(t)
     # Pre-route: freewheel diode anode -> FET drain, passing between pin 1 (gate) and pin 2 (source)
     for q, d_ in (("Q3", "D9"), ("Q4", "D10"), ("Q5", "D11")):
         qx, qy, _ = PLACE[q]; dx_, dy_, _ = PLACE[d_]
@@ -274,15 +290,14 @@ def build():
     silk("PANEL", 5.6, 27.6, 1.0, layer=B)
     silk("AGGREGAT", 80.4, 52.4, 0.8, layer=B)
     silk("12V  GND", 16.5, 52.6, 0.9, layer=B)
-    silk("SPK- SPK+", 48.0, 53.4, 0.8, layer=B)
+    silk("SPK+ SPK-", 48.0, 53.4, 0.8, layer=B)
     silk("IR (DNP)", 57.5, 53.4, 0.8, layer=B)
     silk("RGB", 82.0, 12.6, 1.0)
     silk("RGB", 82.0, 12.6, 1.0, layer=B)
     for y, t in ((26.25, "+12V"), (22.75, "R"), (19.25, "G"), (15.75, "B")):
         silk(t, 77.8, y, 0.9, layer=B)
     silk("SCL SDA 3V3 GND", 72.0, 50.8, 0.8, layer=B)
-    silk("GAIN R19: 0R=12dB  100k->GND=15dB", 43.0, 31.5, 0.8, layer=B)
-    silk("open=9dB  0R->5V=6dB  100k->5V=3dB", 43.0, 33.3, 0.8, layer=B)
+    silk("GAIN R19: 0R=12dB 100k=15dB open=9dB", 43.0, 31.5, 0.8, layer=B)
     silk("IR RX", 11.0, 9.8, 0.8)
     silk("BOOT", 61.5, 26.0, 0.8)
     silk("RST", 61.5, 12.0, 0.8)
