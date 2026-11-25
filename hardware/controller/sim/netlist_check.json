@@ -1,7 +1,7 @@
 {
- "expected_pins": 276,
- "schematic_pins": 276,
- "pcb_pins": 276,
+ "expected_pins": 274,
+ "schematic_pins": 274,
+ "pcb_pins": 274,
  "nets": 57,
  "invariants": {
   "panel and TX never share a node": true,

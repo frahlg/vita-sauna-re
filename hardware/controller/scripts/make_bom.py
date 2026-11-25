@@ -62,7 +62,7 @@ def main():
     cname = {"base": "Basic", "expand": "Extended"}
     lines = ["# BOM – vita-sauna-controller", "",
              "Hämtat live från JLCPCB (`cart.jlcpcb.com` `getComponentDetail`) %s (Europe/Stockholm) av `scripts/make_bom.py`. USD." % now, "",
-             "Antal JLC = beställningsantal för %d kort: `max(leastNumber, %d × antal/kort + lossNumber)`. Inte monterade: R28 (DNP, gain-option), H1–H4 (hål), FID1–3." % (N, N), "",
+             "Antal JLC = beställningsantal för %d kort: `max(leastNumber, %d × antal/kort + lossNumber)`. Inte monterade: IR-sändaren Q2, R14, R15, R16, R20, J7 (DNP-option), H1–H4 (hål), FID1–3." % (N, N), "",
              "| Ref | Antal/kort | LCSC | MPN | Klass | Preferred | Lager | Antal JLC | Styck | Rad |",
              "|---|---:|---|---|---|---|---:|---:|---:|---:|"]
     for r in rows:

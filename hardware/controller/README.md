@@ -76,15 +76,15 @@ LED-färgen syns inte på UART-bussen (se `PROTOCOL.md`). Den styrs separat via 
 
 ## Ljud
 
-MAX98357A via I2S till J6 (högtalare 4–8 Ω). Förstärkningen väljs med R19/R28:
+MAX98357A via I2S till J6 (högtalare 4–8 Ω). Förstärkningen väljs med R19 (GAIN_SLOT → GND):
 
-| R19 (GAIN→GND) | R28 (GAIN→5V) | Förstärkning |
-|---|---|---|
-| 100k | – | 15 dB |
-| **0R (monterad)** | – | **12 dB** |
-| – | – | 9 dB |
-| – | 0R | 6 dB |
-| – | 100k | 3 dB |
+| R19 | Förstärkning |
+|---|---|
+| 100k | 15 dB |
+| **0R (monterad)** | **12 dB** |
+| ej monterad | 9 dB |
+
+(6 och 3 dB kräver GAIN mot VDD. Den footprinten är borttagen för att få plats, men det går att löda en tråd/ett motstånd från R19:s GAIN-pad till +5V.)
 
 SD_MODE: GPIO10 hög genom 680k → 0,42 V → (L+R)/2. Låg → avstängd.
 
