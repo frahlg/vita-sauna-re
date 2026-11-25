@@ -177,7 +177,7 @@ def bottom():
     # pin hoods outside the windows: floor under the housing + two low side walls, open top/end
     for (y0, y1), x_wall, sgn in ((SLOT_J1, 0.0, -1), (SLOT_J2, OUTER_L, 1)):
         xo = x_wall + sgn * HOOD_LEN
-        hood = box(x_wall, Y(y1) - HOOD_T, WIN_Z0 - HOOD_FLOOR, xo, Y(y0) + HOOD_T, HOOD_TOP)
+        hood = box(x_wall, Y(y1) - HOOD_T, 0, xo, Y(y0) + HOOD_T, HOOD_TOP)      # solid down to the bed: prints without support
         hood = hood.cut(box(x_wall - sgn * 0.5, Y(y1), WIN_Z0, xo + sgn * 1, Y(y0), HOOD_TOP + 1))
         body = body.union(hood)
     # standoffs with M2 nut pocket from below
@@ -299,7 +299,7 @@ def main():
             west_J1_window=dict(kicad_y=[round(v, 2) for v in SLOT_J1], w=round(WIN_W, 2), z_from=round(WIN_Z0, 2), z_to_roof=OH),
             east_J2_window=dict(kicad_y=[round(v, 2) for v in SLOT_J2], w=round(WIN_W, 2), z_from=round(WIN_Z0, 2), z_to_roof=OH),
             pin_hoods=dict(length_from_wall=HOOD_LEN, side_wall=HOOD_T, floor=HOOD_FLOOR, floor_top_z=round(WIN_Z0, 2),
-                           side_top_z=round(HOOD_TOP, 2), note="open top (latch) and open end"),
+                           side_top_z=round(HOOD_TOP, 2), note="open top (latch) and open end; floor block solid down to z=0 (no support)"),
             east_usb_c=dict(center_kicad_y=J3[1], center_z=round(USB_ZC, 2), w=USB_W, h=USB_H, r=USB_R),
             led_light_tube=dict(kicad=LED, hole_d=2.2, tube_od=4.0, tube_bottom_z=round(LED_TOP + 1.7, 2)),
             poke_holes={k: dict(kicad=v, hole_d=1.6, tube_od=3.6, tube_bottom_z=round(SW_TOP + 0.8, 2)) for k, v in SW.items()},

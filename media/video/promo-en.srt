@@ -1,0 +1,70 @@
+1
+00:00:00,250 --> 00:00:04,497
+This is how a sauna becomes smart.
+
+2
+00:00:04,427 --> 00:00:09,823
+One custom board, right between the panel and
+the heater.
+
+3
+00:00:09,633 --> 00:00:16,936
+An ESP32-S3 controller, designed and simulated
+from the ground up.
+
+4
+00:00:16,866 --> 00:00:19,049
+Turn it on from your phone.
+
+5
+00:00:18,859 --> 00:00:20,859
+Set the heat from the wall.
+
+6
+00:00:20,669 --> 00:00:24,106
+Or twist a Dial from across the room.
+
+7
+00:00:24,036 --> 00:00:26,507
+Add a light strip.
+
+8
+00:00:26,317 --> 00:00:31,164
+Play music in the sauna, through a real
+speaker, with Music Assistant.
+
+9
+00:00:31,094 --> 00:00:33,512
+And the original panel still works.
+
+10
+00:00:33,322 --> 00:00:39,136
+When the board is off, a relay puts the panel
+straight through to the heater.
+
+11
+00:00:39,066 --> 00:00:40,570
+Open hardware.
+
+12
+00:00:40,380 --> 00:00:42,198
+You print the case.
+
+13
+00:00:42,008 --> 00:00:43,511
+You order the board.
+
+14
+00:00:43,321 --> 00:00:44,433
+You build it.
+
+15
+00:00:44,243 --> 00:00:48,516
+Designed and simulated, not yet tested on a
+sauna.
+
+16
+00:00:48,326 --> 00:00:52,364
+Get the files on GitHub, under
+frahlg/vita-sauna-re.
+

@@ -1,0 +1,556 @@
+{
+ "intro": [
+  {
+   "type": "title",
+   "seq": "spin",
+   "title": "Smart bastu med ESP32-S3",
+   "subtitle": "Vita 1 · öppen hårdvara",
+   "size": 84
+  },
+  {
+   "type": "title",
+   "seq": "spin",
+   "title": "Smart bastu med ESP32-S3",
+   "subtitle": "Vita 1 · öppen hårdvara",
+   "size": 84
+  },
+  {
+   "type": "seq",
+   "seq": "flyover"
+  }
+ ],
+ "oversikt": [
+  {
+   "type": "diagram",
+   "nodes": [
+    {
+     "id": "p",
+     "label": "Panel",
+     "x": 120,
+     "y": 380,
+     "w": 320,
+     "h": 300,
+     "color": [
+      44,
+      50,
+      60
+     ]
+    },
+    {
+     "id": "k",
+     "label": "ESP32-S3-kort",
+     "x": 760,
+     "y": 330,
+     "w": 400,
+     "h": 420,
+     "color": [
+      40,
+      60,
+      90
+     ],
+     "sub": "styrkort"
+    },
+    {
+     "id": "a",
+     "label": "Aggregat",
+     "x": 1480,
+     "y": 380,
+     "w": 320,
+     "h": 300,
+     "color": [
+      44,
+      50,
+      60
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "from": [
+      440,
+      450
+     ],
+     "to": [
+      760,
+      450
+     ],
+     "color": "vit",
+     "arrow": true,
+     "flow": true,
+     "label": "vit: kommando",
+     "label_at": 0.5
+    },
+    {
+     "from": [
+      1160,
+      450
+     ],
+     "to": [
+      1480,
+      450
+     ],
+     "color": "vit",
+     "arrow": true,
+     "flow": true
+    },
+    {
+     "from": [
+      1480,
+      360
+     ],
+     "via": [
+      [
+       1480,
+       200
+      ],
+      [
+       440,
+       200
+      ]
+     ],
+     "to": [
+      440,
+      360
+     ],
+     "color": "gron",
+     "arrow": true,
+     "flow": true,
+     "label": "grön: status",
+     "label_at": 0.55
+    },
+    {
+     "from": [
+      960,
+      200
+     ],
+     "to": [
+      960,
+      330
+     ],
+     "color": "gron",
+     "dashed": true,
+     "arrow": true,
+     "label": "lyssnar",
+     "label_at": 0.3
+    },
+    {
+     "from": [
+      440,
+      620
+     ],
+     "to": [
+      1480,
+      620
+     ],
+     "color": "gul",
+     "w": 10,
+     "label": "12 V",
+     "label_at": 0.1
+    },
+    {
+     "from": [
+      440,
+      520
+     ],
+     "via": [
+      [
+       600,
+       520
+      ],
+      [
+       600,
+       800
+      ],
+      [
+       1320,
+       800
+      ],
+      [
+       1320,
+       520
+      ]
+     ],
+     "to": [
+      1480,
+      520
+     ],
+     "color": "acc",
+     "dashed": true,
+     "label": "relä: panelen rakt till aggregatet",
+     "label_at": 0.5
+    }
+   ]
+  }
+ ],
+ "funktioner": [
+  {
+   "type": "cards",
+   "items": [
+    {
+     "label": "Förstärkare + högtalare",
+     "img": "/workspace/sauna/controller-closeup-bottom-connectors.png"
+    },
+    {
+     "label": "RGB-list (J9)",
+     "img": "/workspace/sauna/controller-closeup-rgb-j9-f2.png"
+    },
+    {
+     "label": "IR-mottagare",
+     "img": "/workspace/sauna/controller-closeup-ir-receiver.png"
+    },
+    {
+     "label": "USB-C",
+     "sub": "programmering"
+    },
+    {
+     "label": "Grove I2C",
+     "sub": "reserv"
+    },
+    {
+     "label": "M5Stack Dial",
+     "sub": "trådlös fjärr via HA"
+    }
+   ],
+   "cols": 3,
+   "card_h": 300
+  }
+ ],
+ "delar": [
+  {
+   "type": "cards",
+   "items": [
+    "3D-skrivare",
+    "Skruvmejsel",
+    "Multimeter",
+    "Avbitare",
+    "USB-C-kabel",
+    "Kortet",
+    "4 × M2-skruv + mutter",
+    {
+     "label": "Högtalare 4–8 Ω",
+     "sub": "valfri"
+    },
+    {
+     "label": "RGB-list 12 V",
+     "sub": "valfri"
+    }
+   ],
+   "cols": 3,
+   "card_h": 190
+  }
+ ],
+ "skriv-ut": [
+  {
+   "type": "split",
+   "path": "/workspace/sauna/controller-case-parts.png",
+   "bullets": [
+    "Botten: öppningen uppåt",
+    "Lock: utsidan nedåt",
+    "Inga stöd",
+    "0,2 mm lager, ca 2 mm vägg"
+   ]
+  }
+ ],
+ "bestall": [
+  {
+   "type": "split",
+   "path": "/workspace/sauna/controller-board-top.png",
+   "bullets": [
+    "Gerber (zip)",
+    "BOM (csv)",
+    "CPL (csv)",
+    "Kolla rotation i förhandsvisningen"
+   ]
+  }
+ ],
+ "flasha": [
+  {
+   "type": "cards",
+   "items": [
+    {
+     "label": "1  USB-C till datorn"
+    },
+    {
+     "label": "2  secrets.yaml",
+     "sub": "WiFi + nycklar"
+    },
+    {
+     "label": "3  esphome run",
+     "sub": "sauna-controller.yaml"
+    },
+    {
+     "label": "4  Syns i Home Assistant"
+    }
+   ],
+   "cols": 4,
+   "card_h": 260,
+   "note": "USB bara för programmering",
+   "card_w": 440
+  }
+ ],
+ "lada": [
+  {
+   "type": "seq",
+   "seq": "case_seat"
+  }
+ ],
+ "bryt": [
+  {
+   "type": "diagram",
+   "note": "Strömlös först",
+   "nodes": [
+    {
+     "id": "p",
+     "label": "Panel",
+     "x": 120,
+     "y": 330,
+     "w": 300,
+     "h": 360,
+     "color": [
+      44,
+      50,
+      60
+     ]
+    },
+    {
+     "id": "a",
+     "label": "Aggregat",
+     "x": 1500,
+     "y": 330,
+     "w": 300,
+     "h": 360,
+     "color": [
+      44,
+      50,
+      60
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "from": [
+      420,
+      400
+     ],
+     "to": [
+      1500,
+      400
+     ],
+     "color": "gul",
+     "w": 12,
+     "cross": true,
+     "cross_at": 0.5,
+     "label": "gul 12 V",
+     "label_at": 0.2
+    },
+    {
+     "from": [
+      420,
+      500
+     ],
+     "to": [
+      1500,
+      500
+     ],
+     "color": "brun",
+     "w": 12,
+     "cross": true,
+     "cross_at": 0.5,
+     "label": "brun jord",
+     "label_at": 0.2
+    },
+    {
+     "from": [
+      420,
+      600
+     ],
+     "to": [
+      1500,
+      600
+     ],
+     "color": "vit",
+     "w": 12,
+     "cross": true,
+     "cross_at": 0.5,
+     "label": "vit",
+     "label_at": 0.2
+    },
+    {
+     "from": [
+      420,
+      680
+     ],
+     "to": [
+      1500,
+      680
+     ],
+     "color": "gron",
+     "w": 12,
+     "cross": true,
+     "cross_at": 0.5,
+     "label": "grön",
+     "label_at": 0.2
+    }
+   ]
+  }
+ ],
+ "pe": [
+  {
+   "type": "diagram",
+   "note": "Ingen kontakt, ingen spänning",
+   "nodes": [
+    {
+     "id": "b",
+     "label": "Brun (jord)",
+     "x": 260,
+     "y": 430,
+     "w": 320,
+     "h": 140,
+     "color": [
+      110,
+      70,
+      35
+     ]
+    },
+    {
+     "id": "m",
+     "label": "Multimeter",
+     "x": 800,
+     "y": 380,
+     "w": 320,
+     "h": 240,
+     "color": [
+      44,
+      50,
+      60
+     ],
+     "sub": "Ω, sedan V AC"
+    },
+    {
+     "id": "e",
+     "label": "PE",
+     "x": 1340,
+     "y": 430,
+     "w": 320,
+     "h": 140,
+     "color": [
+      50,
+      110,
+      60
+     ],
+     "sub": "skyddsjord"
+    }
+   ],
+   "edges": [
+    {
+     "from": "b:r",
+     "to": "m:l",
+     "color": "gra",
+     "flow": true,
+     "arrow": true
+    },
+    {
+     "from": "m:r",
+     "to": "e:l",
+     "color": "gra",
+     "flow": true,
+     "arrow": true
+    }
+   ]
+  }
+ ],
+ "plintar": [
+  {
+   "type": "split",
+   "path": "/workspace/sauna/controller-closeup-uart-panel-j1.png",
+   "bullets": [
+    "J1 panel · J2 aggregat",
+    "Stift 1: gul, 12 V",
+    "Stift 2: brun, jord",
+    "Stift 3: vit · 4: grön"
+   ]
+  }
+ ],
+ "extra": [
+  {
+   "type": "still",
+   "path": "/workspace/sauna/controller-closeup-bottom-connectors.png",
+   "zoom": [
+    1.0,
+    1.1
+   ]
+  },
+  {
+   "type": "still",
+   "path": "/workspace/sauna/controller-closeup-rgb-j9-f2.png",
+   "zoom": [
+    1.0,
+    1.1
+   ]
+  },
+  {
+   "type": "still",
+   "path": "/workspace/sauna/controller-closeup-rgb-j9-f2.png",
+   "zoom": [
+    1.0,
+    1.1
+   ]
+  },
+  {
+   "type": "still",
+   "path": "/workspace/sauna/controller-closeup-rgb-j9-f2.png",
+   "zoom": [
+    1.0,
+    1.1
+   ]
+  }
+ ],
+ "rele": [
+  {
+   "type": "still",
+   "path": "/workspace/sauna/controller-closeup-relay-tx-j2.png",
+   "zoom": [
+    1.0,
+    1.12
+   ]
+  }
+ ],
+ "ha": [
+  {
+   "type": "cards",
+   "items": [
+    {
+     "label": "Bastu",
+     "sub": "termostat"
+    },
+    {
+     "label": "Styrning via ESP",
+     "sub": "av/på"
+    },
+    {
+     "label": "Panelram färsk"
+    },
+    {
+     "label": "Bastu på"
+    }
+   ],
+   "cols": 4,
+   "card_h": 240
+  }
+ ],
+ "lock": [
+  {
+   "type": "seq",
+   "seq": "case_orbit"
+  }
+ ],
+ "outro": [
+  {
+   "type": "title",
+   "seq": "spin",
+   "title": "github.com/frahlg/vita-sauna-re",
+   "size": 64,
+   "subtitle": "Öppen hårdvara"
+  }
+ ]
+}

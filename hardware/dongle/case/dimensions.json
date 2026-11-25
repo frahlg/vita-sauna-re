@@ -91,7 +91,7 @@
    "floor": 1.6,
    "floor_top_z": 5.1,
    "side_top_z": 11.4,
-   "note": "open top (latch) and open end"
+   "note": "open top (latch) and open end; floor block solid down to z=0 (no support)"
   },
   "east_usb_c": {
    "center_kicad_y": 10.7,

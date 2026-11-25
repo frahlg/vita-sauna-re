@@ -1,0 +1,243 @@
+1
+00:00:00,500 --> 00:00:02,004
+Hi, I'm Fredrik.
+
+2
+00:00:01,834 --> 00:00:05,323
+Today we build a controller for a Vita 1
+sauna.
+
+3
+00:00:05,153 --> 00:00:13,579
+An ESP32-S3 board sits between the panel and
+the heater, so you run it from Home Assistant.
+
+4
+00:00:13,409 --> 00:00:15,592
+The original panel still works.
+
+5
+00:00:15,422 --> 00:00:22,438
+The board is designed and simulated, but not
+yet tested on a sauna, so take it carefully.
+
+6
+00:00:22,468 --> 00:00:28,099
+The white line is the panel command, into the
+board and out to the heater.
+
+7
+00:00:27,929 --> 00:00:31,889
+The green status line, the board only listens
+to.
+
+8
+00:00:31,719 --> 00:00:35,312
+Twelve volts come from the panel cable.
+
+9
+00:00:35,142 --> 00:00:39,703
+A relay puts the panel straight through when
+the board is not in control.
+
+10
+00:00:39,733 --> 00:00:49,622
+There's an amplifier, an RGB-strip terminal,
+an IR receiver, USB-C, and a Grove connector.
+
+11
+00:00:49,452 --> 00:00:54,534
+An M5Stack Dial can act as a wireless remote
+through Home Assistant.
+
+12
+00:00:54,564 --> 00:01:00,901
+You need a 3D printer, screwdriver,
+multimeter, cutters, and a USB-C cable.
+
+13
+00:01:00,731 --> 00:01:05,108
+Plus the board and four M2 screws with nuts.
+
+14
+00:01:05,138 --> 00:01:08,392
+Start with the case, it takes the longest.
+
+15
+00:01:08,222 --> 00:01:12,652
+Print the bottom open side up, and the lid
+outside down.
+
+16
+00:01:12,482 --> 00:01:14,064
+No supports.
+
+17
+00:01:13,894 --> 00:01:16,913
+The fit has not been tested yet.
+
+18
+00:01:16,943 --> 00:01:22,235
+While it prints, order the board from JLCPCB.
+
+19
+00:01:22,065 --> 00:01:28,401
+Upload the gerber, the BOM, and the CPL from
+the jlcpcb folder.
+
+20
+00:01:28,231 --> 00:01:31,825
+Check part rotation in the preview before you
+pay.
+
+21
+00:01:31,855 --> 00:01:34,378
+Flash the board before you mount anything.
+
+22
+00:01:34,208 --> 00:01:43,235
+Connect USB-C, copy secrets.example.yaml to
+secrets.yaml, and fill in Wi-Fi and keys.
+
+23
+00:01:43,065 --> 00:01:48,043
+Then run esphome run on sauna-controller.yaml.
+
+24
+00:01:47,873 --> 00:01:50,526
+USB is for programming only.
+
+25
+00:01:50,356 --> 00:01:53,480
+Never run the sauna from USB power.
+
+26
+00:01:53,510 --> 00:01:59,794
+Put a nut in each standoff, drop the board in,
+and fasten it with four M2 screws.
+
+27
+00:01:59,824 --> 00:02:02,007
+Power the sauna down first.
+
+28
+00:02:01,837 --> 00:02:05,666
+Unplug the mains and check that the Control
+cable is dead.
+
+29
+00:02:05,496 --> 00:02:11,859
+Then cut the cable between panel and heater,
+so you have one end from each.
+
+30
+00:02:11,889 --> 00:02:17,154
+Before you hook the board up, measure brown to
+protective earth, PE.
+
+31
+00:02:16,984 --> 00:02:23,086
+First resistance with the mains unplugged,
+then AC voltage with the mains in, carefully.
+
+32
+00:02:22,916 --> 00:02:29,017
+If you get continuity or voltage, the ground is not
+isolated, and you do not connect the board.
+
+33
+00:02:29,047 --> 00:02:34,966
+The panel end goes in J1, the heater end in
+J2, same pin order.
+
+34
+00:02:34,796 --> 00:02:37,370
+Pin 1 is yellow, 12 V.
+
+35
+00:02:37,200 --> 00:02:39,305
+Pin 2 is brown, ground.
+
+36
+00:02:39,135 --> 00:02:41,788
+Pin 3 is white, and pin 4 is green.
+
+37
+00:02:41,818 --> 00:02:47,345
+For sound, a four-to-eight ohm speaker goes on
+J6.
+
+38
+00:02:47,175 --> 00:02:51,840
+An RGB strip with common anode goes on J9.
+
+39
+00:02:51,670 --> 00:02:59,757
+The strip shares 12 V with the panel cable, and we don't
+know how much that can supply, so start small.
+
+40
+00:02:59,587 --> 00:03:03,206
+The strip path has no reverse-polarity
+protection.
+
+41
+00:03:03,236 --> 00:03:05,524
+First test is the panel.
+
+42
+00:03:05,354 --> 00:03:11,821
+The board always boots with the relay released, so
+the panel should work as usual right away.
+
+43
+00:03:11,651 --> 00:03:15,062
+Change the setpoint and check that the heater
+follows.
+
+44
+00:03:15,092 --> 00:03:16,961
+Then Home Assistant.
+
+45
+00:03:16,791 --> 00:03:22,083
+The board should show up with Sauna, Control
+via ESP, and Panel frame fresh.
+
+46
+00:03:21,913 --> 00:03:26,003
+Turn on Control via ESP and set a low
+setpoint.
+
+47
+00:03:25,833 --> 00:03:27,755
+Stay by the sauna the first time.
+
+48
+00:03:27,585 --> 00:03:32,981
+If anything looks wrong, turn Control via ESP
+off, and the panel takes over.
+
+49
+00:03:33,011 --> 00:03:36,683
+If it all works, snap the lid on and screw the
+case to the wall.
+
+50
+00:03:36,713 --> 00:03:37,877
+Done.
+
+51
+00:03:37,707 --> 00:03:43,626
+You now control the sauna from Home Assistant,
+and the panel still works as usual.
+
+52
+00:03:43,456 --> 00:03:48,121
+Everything is open on GitHub, under
+frahlg/vita-sauna-re.
+
+53
+00:03:47,951 --> 00:03:50,787
+You build at your own risk.
+

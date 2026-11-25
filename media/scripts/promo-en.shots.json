@@ -1,0 +1,119 @@
+{
+ "hook": [
+  {
+   "type": "title",
+   "seq": "spin",
+   "title": "This is how a sauna\nbecomes smart",
+   "size": 100
+  }
+ ],
+ "board": [
+  {
+   "type": "seq",
+   "seq": "zoom",
+   "caption": "One custom board"
+  },
+  {
+   "type": "seq",
+   "seq": "flyover",
+   "caption": "Designed and simulated"
+  }
+ ],
+ "control": [
+  {
+   "type": "punch",
+   "seq": "spin",
+   "word": "From your phone.",
+   "size": 120
+  },
+  {
+   "type": "punch",
+   "seq": "zoom",
+   "word": "From the wall.",
+   "size": 120
+  },
+  {
+   "type": "dial",
+   "from": 48,
+   "to": 64,
+   "label": "Or twist a Dial"
+  }
+ ],
+ "extras": [
+  {
+   "type": "still",
+   "path": "/workspace/sauna/controller-closeup-rgb-j9-f2.png",
+   "zoom": [
+    1.0,
+    1.12
+   ]
+  },
+  {
+   "type": "cards",
+   "items": [
+    {
+     "label": "RGB strip",
+     "img": "/workspace/sauna/controller-closeup-rgb-j9-f2.png"
+    },
+    {
+     "label": "Amp + speaker",
+     "img": "/workspace/sauna/controller-closeup-bottom-connectors.png"
+    },
+    {
+     "label": "Music Assistant",
+     "sub": "in the sauna"
+    }
+   ],
+   "cols": 3,
+   "card_h": 330
+  }
+ ],
+ "panel": [
+  {
+   "type": "still",
+   "path": "/workspace/sauna/controller-closeup-relay-tx-j2.png",
+   "zoom": [
+    1.0,
+    1.15
+   ]
+  }
+ ],
+ "cta": [
+  {
+   "type": "punch",
+   "seq": "case_orbit",
+   "word": "Open hardware.",
+   "size": 120
+  },
+  {
+   "type": "punch",
+   "seq": "case_orbit",
+   "word": "You print the case.",
+   "size": 100
+  },
+  {
+   "type": "punch",
+   "seq": "case_orbit",
+   "word": "You order the board.",
+   "size": 100
+  },
+  {
+   "type": "punch",
+   "seq": "case_orbit",
+   "word": "You build it.",
+   "size": 130
+  },
+  {
+   "type": "seq",
+   "seq": "case_orbit",
+   "caption": "Designed and simulated"
+  },
+  {
+   "type": "title",
+   "seq": "spin",
+   "title": "github.com/frahlg/vita-sauna-re",
+   "size": 70,
+   "subtitle": "Open hardware. Build it."
+  }
+ ]
+}

@@ -17,16 +17,16 @@ ANTAGET = inte uppmätt eller utan källa. BEKRÄFTAT = uppmätt av Fredrik elle
 
 ## Blockschema
 ```
-J1 PANEL                                                    J2 AGGREGAT
+J1 PANEL (JST S4P-VH)                                       J2 AGGREGAT (JST S4P-VH)
  1 gul  12V ─────────────────────────────────────────────── 1
  2 brun GND ─────────────────────────────────────────────── 2
  4 grön ──────────┬──────────────────────────────────────── 4   (rakt igenom)
                   └─ R5/R6 22k/39k ─→ GPIO6 (lyssna)
  3 vit ──┬── K1 NC_A (2) ──────────┐
-         │                     COM_A (3) ────────────────── 3   (R11 47k upp, D5 ESD vid plinten)
+         │                     COM_A (3) ────────────────── 3   (R11 47k upp, D5 ESD vid J2.3)
          ├─ R3/R4 22k/39k → GPIO5  │
          └─ R2 10k upp (DNP)   NO_A (4) ← R1 470R ← 74AHCT1G125 ← GPIO4
-         (D3 ESD vid plinten)             OE# ← K1 NO_B (5) / COM_B (6) = GND (bara när K1 dragit)
+         (D3 ESD vid J1.3, D4 vid J1.4)  OE# ← K1 NO_B (5) / COM_B (6) = GND (bara när K1 dragit)
 12V → F1 PTC 1,1 A → D1 SS34 → VIN (D2 SMAJ18A, C1 10 µF, C12 47 µF elyt)
     → U1 AP63205 5 V → U4 AP2114H 3,3 V → ESP32-C3-MINI-1-N4
 USB-C → D6 B5819W → 5 V (bara programmering)
@@ -59,7 +59,9 @@ Båda sidor har identiska vinklade stiftlister **JST S4P-VH (LF)(SN)**, 3,96 mm,
 
 Dongeln pluggas in i kabelskarven **utan verktyg**: dra isär skarven och sätt en kort pigtail mellan varje kabelände och kortets lista. Pigtailens ena ände är alltid VHR-4N (passar S4P-VH). Den andra änden ska vara den halva som passar kabeln – typ och hane/hona är **inte uppmätta**. Se `CONNECTORS.md` för beslutsträd och vad som ska mätas.
 
-VARIANT: `CONN=VH396` är default (full layout, DRC 0). Andra serier (KK396, MINIFIT42, MICROFIT30, XH25) byts med `CONN=KK396 bash build.sh` (schema + ERC; PCB är inte routad för dem).
+Listans stift sticker ut 7,4 mm utanför kortkanten (JST:s layout: kortkant ≥ 5,7 mm från hålraden, här 6,0). Lådans vägg har ett fönster per sida där VHR-4N-huset skjuts in utifrån, och en öppen kåpa skyddar stiften (`case/README.md`).
+
+**Byta kontakt:** `CONN=VH396` är default (full layout, DRC 0). Andra serier finns i tabellen `CONNECTORS` i `scripts/design.py`: `CONN=KK396 bash build.sh` (likaså MINIFIT42, MICROFIT30, XH25) ger schema + ERC 0. PCB, låda och BOM är **inte** gjorda för dem; build.sh stannar efter ERC. `VARIANTS=1 bash build.sh` kontrollerar alla varianter (fotavtryck finns, paddar stämmer, ERC 0).
 
 ## Säkerhet
 - **Bypass:** K1 är NC. Utan ström, i reset eller vid krasch går panelens vita signal direkt till aggregatet (NC_A, K1.3–K1.2). TX når aggregatet bara via NO_A (K1.4). Break-before-make inom en pol garanteras av reläets växlande kontakt (DPDT, form C). Simuleringen bevisar det inte (`sim/SIM.md`, Begränsningar).
@@ -70,16 +72,17 @@ VARIANT: `CONN=VH396` är default (full layout, DRC 0). Andra serier (KK396, MIN
   - RELAY_FB läser bara kontakt B. En fastsvetsad kontakt A syns inte.
 - **12 V-bortfall i ESP-läge:** om dongelns egen matning försvinner medan reläet är draget, kan aggregatet se låg nivå (en UART-break) i **~3 ms** (simulerat 2,9 ms). Därefter släpper reläet och panelen når aggregatet igen. Det händer bara om dongelns matning bryts (F1 löser ut, fel på kortet) medan panel och aggregat är igång. Om aggregatet ignorerar en sådan break är inte verifierat.
 - **Spänningsgräns, D2 SMAJ18A (steg 10, var SMAJ15A):** dongeln är byggd för bastuns 12 V-matning. **Varaktigt högst 18 V** (D2:s VRWM; med SMAJ15A var gränsen 15 V). Över ≈ 20 V (VBR 20,0–22,1 V) leder D2 flera ampere tills PTC:n F1 löser ut, och D2 kan förstöras. AP63205 tål 35 V DC (abs max), så det är TVS:en som sätter gränsen. **Aggregatets 12 V är bara uppmätt som nominellt värde.** En oreglerad trafo kan ligga på 14–17 V på tomgång. Mät tomgångsspänningen (och med värmen på) innan dongeln kopplas in. Korta transienter klarar den: 24 V i 1 ms och hot-plug är simulerade och godkända. Surge på 100 A 8/20 µs (IEC 61000-4-5-nivå för långa ledningar) ligger utanför vad dongeln är byggd för.
-- **ESD:** D3/D4/D5 sitter sedan steg 10 vid kontaktpaddarna (stubb 4,4 mm c–c). På aggregatsidan i ESP-läge är 74AHCT ändå svagaste punkten. Utan ledningsinduktans ger simuleringen 31 mA topp in i klämdioden. Med 10 nH/mm × verklig stubblängd (ANTAGET) blir det flera hundra mA under ≈ 100 ns. IOK är 20 mA. Det gäller bara när reläet är draget (`sim/SIM.md`, Begränsningar). Möjlig förbättring, inte gjord: R1 1 kΩ eller en extra PESD vid U2.
+- **ESD:** D3/D4/D5 sitter vid kontaktpaddarna J1.3, J1.4 och J2.3 (steg 11: stubb 3,1 mm c–c / 1,5 mm kant–kant, `logs/esd_stubs.json`; steg 10 med plintar: 4,4 mm). På aggregatsidan i ESP-läge är 74AHCT ändå svagaste punkten. Utan ledningsinduktans ger simuleringen 31 mA topp in i klämdioden. Med 10 nH/mm × verklig stubblängd (ANTAGET) blir det flera hundra mA under ≈ 100 ns. IOK är 20 mA. Det gäller bara när reläet är draget (`sim/SIM.md`, Begränsningar). Möjlig förbättring, inte gjord: R1 1 kΩ eller en extra PESD vid U2.
 - **Temperatur:** reläet klarar högst +70 °C. Montera dongeln utanför bastun (`case/README.md`).
 - **Open-collector-panel + strömlös dongel:** om panelens vita utgång är open-collector med svag upp-pull, belastar den strömlösa dongeln linjen (R3+R4 61k, R11 47k mot baklängesmatad +5V). Simulerat (3f): utan upp-pull i aggregatet ser aggregatet VIH 3,5 V (ANTAGET) bara om panelens upp-pull är starkare än ≈ 9 kΩ. Med 10k i aggregatet (ANTAGET) räcker upp till ≈ 57 kΩ. 30k utan upp-pull i aggregatet ger ≈ 2,1 V, och då kan panelen sluta fungera just när dongeln är strömlös. R2 hjälper inte strömlöst. **Mät panelens vita utgång före installation** (tomgångsspänning, och spänningen med 10k mot GND).
 
 ## Före första spänningssättning (risker)
 1. **Oreglerad 12 V:** mät gul–brun på tomgång och med värmen på. Varaktigt över 18 V: koppla inte in.
-2. **Kontrollera färgerna** på båda pigtails mot silk-märkningen (1 gul, 2 brun, 3 vit, 4 grön) innan spänning. J1 och J2 är vridna 180° mot varandra. 12 V på stift 3 eller 4 leder direkt genom PESD-dioderna D3–D5 och förstör dem.
+2. **Kontrollera färgerna** på båda pigtails mot silk-märkningen (1 gul, 2 brun, 3 vit, 4 grön) innan spänning: mät genom pigtail + skarvhalva att gul hamnar på J1.1/J2.1 osv. J1 och J2 är vridna 180° mot varandra (stift 1 överst på J1, nederst på J2). 12 V på stift 3 eller 4 leder direkt genom PESD-dioderna D3–D5 och förstör dem.
 3. **Kontrollera K1** med multimeter på det strömlösa kortet: PANEL vit (J1.3) – AGGREGAT vit (J2.3) ska vara ≈ 0 Ω.
 4. **Lyssna i bypass först:** kör dongeln med "Styrning via ESP" av och kontrollera att panelramar syns på vit linje och aggregatramar på grön (riktningen är ANTAGEN). Slå inte på ESP-läget förrän riktningen är bekräftad.
 5. **Open-collector:** mät panelutgången (se ovan) innan dongeln lämnas installerad.
+6. **Blanka stift:** när bara ena pigtailen sitter i och den andra sidan har spänning ligger 12 V på den lösa listans stift (de sticker ut 7,4 mm, kåpan skyddar bara underifrån och från sidorna). Koppla in/ur med bastun avstängd.
 
 ## Firmware
 `../../firmware/sauna-dongle.yaml` (ESPHome 2026.11.1, esp-idf). Går igenom `esphome config` och `esphome compile`. Inte provad på kortet.
@@ -89,9 +92,12 @@ RX-pinnarna har `pullup: false`, och `on_boot` anropar `gpio_pullup_dis()` på G
 | Fil | Innehåll |
 |---|---|
 | `BRIEF.md` | Uppdraget |
-| `DESIGN.md` | Komponentval, GPIO, säkerhet, ändringar i steg 7 och 10 |
+| `DESIGN.md` | Komponentval, GPIO, säkerhet, ändringar i steg 7, 10 och 11 |
 | `CONNECTORS.md` | Kabelskarven: kandidater, pigtails, beslutsträd och vad som ska mätas |
 | `build.sh` | Hela kedjan (`CONN=VH396` default) |
+| `scripts/check_variants.py` | Kontroll av vald kontaktvariant: fotavtryck, paddar, 3D-modell |
+| `lib/lcsc.3dshapes/CONN-TH_S4P-VH-LF-SN.step` | 3D-modell för S4P-VH (LCSC/EasyEDA C160356) |
+| `logs/erc-<CONN>.rpt` | ERC per kontaktvariant |
 | `scripts/design.py` | Enda källan för delar, värden, nät och GPIO |
 | `vita-sauna-dongle.kicad_sch/.kicad_pcb/.kicad_pro` | KiCad-projektet (genererat) |
 | `sim/expected_connections.csv` | Handskriven förväntad nätlista |
@@ -134,8 +140,8 @@ python3 sim/run_sim.py                                                          
 Obs: `kicad-cli pcb render --rotate` tar inte negativa vinklar (−45° skrivs 315°).
 
 ## Status för kontrollerna (2026-11-25, steg 11)
-- Kort 50 × 34 mm, 2 lager. J1/J2 är JST S4P-VH, inte skruvplintar (ersatt i steg 11).
-- ERC 0/0. DRC 0 (inklusive schematic parity, 0 oanslutna). Nätlistkontrollen PASS (197 pinnar, 33 nät, K1 mot databladsfilen).
+- Kort **50 × 34 mm** (var 48 × 34), 2 lager. J1/J2 är JST S4P-VH; listorna hänger ut 7,4 mm över kortkanterna enligt JST:s layout.
+- ERC 0/0 (VH396, och schema-ERC 0/0 för KK396, MINIFIT42, MICROFIT30, XH25). DRC 0 (inklusive schematic parity, 0 oanslutna) efter ny Freerouting (300 pass). Nätlistkontrollen PASS (197 pinnar, 33 nät, 14 invarianter, K1 mot databladsfilen).
 - ngspice: 133 kontroller. 124 godkända, 4 fallerade, 5 dokumenterade begränsningar (samma utfall som steg 10: kontakterna ändrar inte kretsen). Se `sim/SIM.md`.
 - Komponenter för 5 kort: **42,60 USD** (live JLC 2026-11-25 15:11). PCBA-delsumma **58,43 USD**, eller **98,34 USD** med feeder-avgifter (13 Extended). PCB-pris, frakt och moms är okända (`ORDER.md`).
 - Låda 54,6 × 38,4 × 19,2 mm (med kåpor 66,6 mm lång). 0 kollisioner mot kortets STEP. Inte provskriven.
@@ -146,7 +152,8 @@ Obs: `kicad-cli pcb render --rotate` tar inte negativa vinklar (−45° skrivs 3
 - Panelens och aggregatets drivsteg och ingångar: push-pull/open-collector, upp-pull och trösklar. Aggregatets upp-pull är ANTAGEN till 10k. Med R1 470R och en upp-pull starkare än ≈ 1,5 kΩ blir låg nivå vid aggregatet för hög.
 - Att `gpio_pullup_dis()` faktiskt stänger av GPIO6:s pull-up på ESP32-C3 (kan mätas: grön låg nivå vid GPIO6 ska vara ≈ 0 V).
 - Hur aggregatet reagerar på en break på ~3 ms vid 12 V-bortfall i ESP-läge, och på att den vita linjen tystnar.
-- Kabelskarvens kontakttyp, pitch och ledararea (`CONNECTORS.md`).
+- Kabelskarvens kontakttyp, pitch och ledararea (`CONNECTORS.md`). Om VH är rätt är ANTAGET. Pigtails är inte valda.
+- VHR-4N-husets läge i höjd mot stiftaxeln (lådfönstret är dimensionerat med marginal, kontrollerat mot en schablonkloss, inte mot en riktig 3D-modell av huset).
 - PTC:ns tripptid. TVS:ens tålighet vid varaktig överspänning.
 - Reläets studs, överföringstid och spolinduktans (ANTAGET i simuleringen).
 - Wi-Fi-räckvidd genom lådan. Lådans passform.

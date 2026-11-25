@@ -1,0 +1,98 @@
+[
+  {
+    "id": "intro",
+    "visual": "title",
+    "title": "A smart Vita 1 sauna",
+    "text": "Hi, I'm Fredrik. Today we build a controller for a Vita 1 sauna. An ESP32-S3 board sits between the panel and the heater, so you run it from Home Assistant. The original panel still works. The board is designed and simulated, but not yet tested on a sauna, so take it carefully."
+  },
+  {
+    "id": "how",
+    "visual": "diagram",
+    "title": "How it works",
+    "text": "The white line is the panel command, into the board and out to the heater. The green status line, the board only listens to. Twelve volts come from the panel cable. A relay puts the panel straight through when the board is not in control."
+  },
+  {
+    "id": "features",
+    "visual": "cards",
+    "title": "What's on the board",
+    "text": "There's an amplifier, an RGB-strip terminal, an IR receiver, USB-C, and a Grove connector. An M5Stack Dial can act as a wireless remote through Home Assistant."
+  },
+  {
+    "id": "parts",
+    "visual": "cards",
+    "title": "Tools and parts",
+    "text": "You need a 3D printer, screwdriver, multimeter, cutters, and a USB-C cable. Plus the board and four M2 screws with nuts."
+  },
+  {
+    "id": "print",
+    "visual": "print",
+    "title": "Print the case",
+    "text": "Start with the case, it takes the longest. Print the bottom open side up, and the lid outside down. No supports. The fit has not been tested yet."
+  },
+  {
+    "id": "order",
+    "visual": "order",
+    "title": "Order from JLCPCB",
+    "text": "While it prints, order the board from JLCPCB. Upload the gerber, the BOM, and the CPL from the jlcpcb folder. Check part rotation in the preview before you pay."
+  },
+  {
+    "id": "flash",
+    "visual": "cards",
+    "title": "Flash ESPHome",
+    "text": "Flash the board before you mount anything. Connect USB-C, copy secrets.example.yaml to secrets.yaml, and fill in Wi-Fi and keys. Then run esphome run on sauna-controller.yaml. USB is for programming only. Never run the sauna from USB power."
+  },
+  {
+    "id": "case",
+    "visual": "case_mount",
+    "title": "Board in the case",
+    "text": "Put a nut in each standoff, drop the board in, and fasten it with four M2 screws."
+  },
+  {
+    "id": "cut",
+    "visual": "cut_wire",
+    "title": "Cut the cable",
+    "text": "Power the sauna down first. Unplug the mains and check that the Control cable is dead. Then cut the cable between panel and heater, so you have one end from each."
+  },
+  {
+    "id": "pe",
+    "visual": "safety",
+    "title": "Measure brown to PE",
+    "text": "Before you hook the board up, measure brown to protective earth, PE. First resistance with the mains unplugged, then AC voltage with the mains in, carefully. If you get continuity or voltage, the ground is not isolated, and you do not connect the board."
+  },
+  {
+    "id": "pins",
+    "visual": "terminals",
+    "title": "Panel and heater",
+    "text": "The panel end goes in J1, the heater end in J2, same pin order. Pin 1 is yellow, twelve volts. Pin 2 is brown, ground. Pin 3 is white, and pin 4 is green."
+  },
+  {
+    "id": "extras",
+    "visual": "power",
+    "title": "Speaker and RGB strip",
+    "text": "For sound, a four-to-eight ohm speaker goes on J6. An RGB strip with common anode goes on J9. The strip shares twelve volts with the panel cable, and we don't know how much that can supply, so start small. The strip path has no reverse-polarity protection."
+  },
+  {
+    "id": "test",
+    "visual": "safety",
+    "title": "First test: the panel",
+    "text": "First test is the panel. The board always boots with the relay released, so the panel should work as usual right away. Change the setpoint and check that the heater follows."
+  },
+  {
+    "id": "ha",
+    "visual": "startup",
+    "title": "Home Assistant",
+    "text": "Then Home Assistant. The board should show up with Sauna, Control via ESP, and Panel frame fresh. Turn on Control via ESP and set a low setpoint. Stay by the sauna the first time. If anything looks wrong, turn Control via ESP off, and the panel takes over."
+  },
+  {
+    "id": "lid",
+    "visual": "outro",
+    "title": "Lid on",
+    "text": "If it all works, snap the lid on and screw the case to the wall."
+  },
+  {
+    "id": "outro",
+    "visual": "outro",
+    "title": "Done",
+    "text": "Done. You now control the sauna from Home Assistant, and the panel still works as usual. Everything is open on GitHub, under frahlg, vita-sauna-re. You build at your own risk."
+  }
+]

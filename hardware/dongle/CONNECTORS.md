@@ -1,30 +1,59 @@
 # CONNECTORS – kabelskarven och dongelns anslutning
 
 Status: **skarvens kontakt är INTE identifierad.** Inget mått är taget på den riktiga kontakten.
-Default på kortet är **JST VH 3,96 mm** (mest sannolik utifrån husbredd "ungefär en tumme" och Fredriks beskrivning). Det är ANTAGET tills Fredrik har mätt. Kontaktlisten på kortet byts med `CONN=…` om pitch visar sig vara en annan.
+Default på kortet är **JST VH 3,96 mm**. Det är den mest sannolika serien utifrån husbredden ("ungefär en tumme" ≈ 15,8 mm för 4 poler), men det är ANTAGET tills Fredrik har mätt. Listan på kortet byts med `CONN=…` (se nedan).
 
-## Hur dongeln kopplas in (utan verktyg)
+## Vad som är fysiskt möjligt
+- En kabelskarv är två kabelhalvor: ett **stift-hus** (hane, synliga metallstift) och ett **hylshus** (hona, hål med fjädrande hylsor).
+- Kortmonterade kontakter i de här serierna är nästan alltid **stiftlister** (hane). En kortmonterad hona i 3,96 mm hittade jag inte hos JLC (sökning 2026-11-25). Dongeln kan därför inte själv ha "en hona på ena sidan och en hane på andra" direkt på kortet.
+- Lösning: **två identiska stiftlister** på kortet och **två korta pigtails** som gör om dem till rätt halva av skarven. Man drar isär skarven och pluggar in dongeln emellan, utan verktyg. Ska dongeln bort trycker man ihop skarven igen.
+- JST VH är enligt JST bara wire-to-board. JST gör inget fritt stift-hus i VH. Är skarven en VH-liknande kontakt är den alltså en klon eller en annan serie med samma delning (t.ex. Molex KK 396). Det påverkar bara pigtailens kabelände.
 
-En kabelskarv består av två kabelhalvor: typiskt ett **stift-hus** (synliga metallstift) och ett **hylshus** (hål). Kortmonterade honkontakter i 3,96 mm finns sällan hos JLC, så lösningen är:
+## Valt på kortet: J1 PANEL och J2 AGGREGAT
+**JST S4P-VH(LF)(SN)**, vinklad stiftlist med stopp, 4 poler, 3,96 mm. LCSC **C160356**, Extended, JLC: `assemblyProcess` THT ("manualWeld"), alltså monterbar av JLC. Live 2026-11-25: 3 958 i lager, 0,31 USD/st (1–49 st). 10 A, 250 V, −25…+85 °C (JLC-attribut).
+- **Varför vinklad:** husets öppning pekar ut genom lådans vägg. Pigtailens VHR-4N-hus skjuts in utifrån genom väggfönstret och låser på listan. Med vertikal lista (B4P-VH, C160317) hade huset pluggats in uppifrån och kabeln fått gå ut genom locket.
+- **Layout enligt JST** (eVH.pdf s. 4, "Side entry type with stopper"): hål Ø1,65 +0,1/0 (KiCad-fotavtrycket har 1,7 mm, inom toleransen), kortkanten **minst 5,7 mm** från hålraden. Vi har 6,0 mm. Listans stift sticker ut 7,4 mm utanför kortkanten. Där sitter VHR-huset när det är inkopplat.
+- Fotavtryck `Connector_JST:JST_VH_S4P-VH_1x04_P3.96mm_Horizontal`, 3D-modell från LCSC/EasyEDA (`lib/lcsc.3dshapes/CONN-TH_S4P-VH-LF-SN.step`).
+- Stiftordning på båda listorna: **1 gul +12 V, 2 brun GND, 3 vit, 4 grön**. Stift 1 är märkt på listan ("No. 1 circuit") och VHR-huset är polariserat, så pigtailen kan inte vändas fel i kortänden. J1 och J2 är vridna 180° mot varandra (stift 1 överst på J1, nederst på J2).
+- Inga skruvplintar längre: DB125-plintarna från steg 1–10 är **ersatta** (se DESIGN.md, historik).
 
-1. **Två identiska vinklade stiftlister på kortet**, J1 PANEL och J2 AGGREGAT: **JST S4P-VH (LF)(SN)**, LCSC **C160356**, Extended, JLC monteras (THT). Live 2026-11-25 15:11: 3 958 i lager, 0,31 USD/st. Stiftordning 1 gul +12 V, 2 brun GND, 3 vit, 4 grön.
-2. **Två korta pigtails** (cirka 10–15 cm), en mot panelkabeln och en mot aggregatkabeln. De ingår inte i JLC-ordern och väntar på mätningen.
+## Pigtails (ingår inte i JLC-ordern, väntar på mätning)
+Två korta pigtails, ≈ 10–15 cm, 4 ledare (AWG 20–18 rekommenderas, minst samma area som bastukabeln).
 
-Varje pigtail har:
-- **Kortänden:** alltid **VHR-4N**-hus med crimp **SVH-21T-P1.1** (AWG 22–18) eller **SVH-41T-P1.1** (AWG 20–16). Den pluggas i S4P-VH utifrån genom lådans vägg, utan verktyg.
-- **Kabeländen:** den halva som passar den ände Fredrik drog ur.
+| Pigtail | Kortände (alltid) | Kabelände |
+|---|---|---|
+| **PANEL** (till J1) | VHR-4N (C157898) + 4 × SVH-21T-P1.1 (C160349, AWG 22–18) eller SVH-41T-P1.1 (C160350, AWG 20–16) | den halva som passar kabeländen som kommer **från panelen** |
+| **AGGREGAT** (till J2) | samma | den halva som passar kabeländen som kommer **från aggregatet** |
 
-### Beslutsträd för kabeländen (görs efter mätning, bastun avstängd)
+Lager live 2026-11-25: VHR-4N 44 464, SVH-21T 42 363, SVH-41T 170 563 (LCSC/JLC). Crimpning kräver en tång för VH-kontakter (JST:s egen är AP-K2N med applikator, dyr). Enklast är färdiga VH-kablar ("VH3.96 4P" med kabel) om ledararea och längd passar. Inga priser räknade, inget beställt.
 
-Titta in i den ände som kommer **från panelen**:
-- Synliga metallstift (hane / stift-hus) → pigtail PANEL ska ha **hylshus** av samma serie.
-- Öppna hål / hylsor (hona) → pigtail PANEL ska ha **stift-hus** av samma serie.
+### Beslutsträd för kabeländen (efter mätning, bastun avstängd)
+1. **Mät pitch** (stift 1–4 / 3) och **layout** (1 rad eller 2 × 2), se mätinstruktionen nedan.
+2. Titta in i kabeländen som kommer **från panelen**:
+   - Synliga metallstift (stift-hus) → pigtail PANEL får **hylshus-halvan** av samma serie.
+   - Hål med hylsor (hylshus) → pigtail PANEL får **stift-hus-halvan** av samma serie.
+3. Pigtail AGGREGAT får den **andra** halvan (den som passar aggregatänden). Normalt är det samma halva som satt på panelkabeln i skarven.
+4. Färgordning: pigtailen kopplas så att **samma färg** går till samma stift som i skarven (gul → stift 1, brun → 2, vit → 3, grön → 4 på VHR-4N). Kontrollera med multimeter före spänning (README, "Före första spänningssättning").
+5. Vilken lista på kortet:
+   - **Pitch 3,96, 1 rad** (VH, KK 396 eller klon): kortlisten kan vara kvar (`CONN=VH396`). Bara pigtailens kabelände väljs efter serien. Kandidat-halvor: Molex KK 396 hylshus 09-50-3041 (ej kontrollerat hos JLC), VH-kloner med hanstift (t.ex. hanstift BXC-VH3.96-C5, C56510222, hus ej identifierat, ej verifierat).
+   - **Pitch 2,5, 1 rad** (JST SM eller klon): JST SM har ingen kortlista. Byt till `CONN=XH25` (S4B-XH-A, C157925) och gör pigtails XHP-4 ↔ SM-halva: SMR-04V-N (C566661, hus för stift) + SYM-001T-P0.6 (C246760) eller SMP-04V-NC (C566659, hus för hylsor) + SYF-001T-P0.6 (C394371).
+   - **2 × 2, pitch 4,2** (Mini-Fit Jr): `CONN=MINIFIT42`. **2 × 2, pitch 3,0** (Micro-Fit 3.0): `CONN=MICROFIT30`.
+   - Annat: ny post i `CONNECTORS` i `scripts/design.py`.
 
-Pigtail AGGREGAT får den **motsatta** halvan, så att den passar aggregatänden.
+Byter man lista (`CONN≠VH396`) måste placering, routning, DRC och lådan göras om för den varianten. Det är **inte** gjort (se tabellen).
 
-Om skarven är 3,96 mm men inte JST VH (t.ex. Molex KK 396) byts bara pigtailens kabelände; kortlisten kan vara kvar. Om pitch inte är 3,96 byts listan: `CONN=XH25 bash build.sh` (2,5 mm) eller `CONN=MINIFIT42` / `MICROFIT30` (2×2). Bara VH396 har full layout och DRC.
+## Varianter i koden (`scripts/design.py`, `CONNECTORS`)
+Välj med `CONN=<nyckel> bash build.sh`. Pad → signal är 1 → 1 gul +12 V, 2 → 2 brun GND, 3 → 3 vit, 4 → 4 grön för alla. För 2 × 2 ligger pad 1/2 i en rad och 3/4 i den andra (KiCad/Molex-numrering). Pigtailen crimpas efter samma numrering.
 
-Skruvplintar (DB125-3.5) är **ersatta** och används inte.
+| CONN | Lista | Fotavtryck (KiCad 9) | LCSC (live 2026-11-25) | JLC-monterbar | Status |
+|---|---|---|---|---|---|
+| **VH396** (default) | JST S4P-VH, vinklad | JST_VH_S4P-VH_1x04_P3.96mm_Horizontal (hål 1,7) | C160356, 3 958 st | ja (THT) | schema, layout, DRC 0, nätlista, låda, renders |
+| KK396 | Molex KK 396 41792-0004 (26-60-5040), vinklad | Molex_KK-396_A-41792-0004_1x04_P3.96mm_Horizontal (hål 1,7, samma som VH i KiCad) | C587094, **0 st** | nej (inget lager) → handlöds | schema + ERC 0 |
+| MINIFIT42 | Molex Mini-Fit Jr 5569-04A2 (39-30-1040), vinklad 2 × 2 | Molex_Mini-Fit_Jr_5569-04A2_2x02_P4.20mm_Horizontal | C293510, 3 175 st | ja (THT) | schema + ERC 0 |
+| MICROFIT30 | Molex Micro-Fit 3.0 43045-0400, vinklad 2 × 2 | Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal | C122413, 46 385 st | ja (THT) | schema + ERC 0 |
+| XH25 | JST S4B-XH-A, vinklad | JST_XH_S4B-XH-A_1x04_P2.50mm_Horizontal | C157925, 26 639 st | ja (THT) | schema + ERC 0 |
+
+Uppgiften nämnde Mini-Fit 5566-04A (vertikal, C293502). Jag tog den vinklade 5569-04A2 så att alla varianter kan sitta mot väggen som VH. Den vertikala finns som kandidat i `scripts/verify_parts.py`. "JLC-monterbar" = JLC:s `assemblyProcess` THT och lager > 0. Om JLC monterar varje specifik del i praktiken syns först i deras BOM-granskning.
 
 ## Vad vi vet (Fredriks foton och beskrivning 2026-11-23)
 - Kabel "Control": svart rund kabel med 4 enkelledare. Brun = GND, gul = +12 V, grön och vit = 5 V UART (PROTOCOL.md).
@@ -80,10 +109,13 @@ Mät med skjutmått:
 
 ## Källor
 1. JST SM: https://www.jst-mfg.com/product/pdf/eng/eSM.pdf
-2. JST VH: https://www.jst-mfg.com/product/pdf/eng/eVH.pdf (wire-to-board, −40 till +105 °C). S4P-VH och VHR-4N står där.
+2. JST VH: https://www.jst-mfg.com/product/pdf/eng/eVH.pdf, omläst 2026-11-25 i steg 11 (sha256 d51e669c…b899c). S. 2: VHR-4N (A 11,88 / B 15,78, höjd 10,5, djup 13,3), SVH-21T-P1.1 AWG 22–18, SVH-41T-P1.1 AWG 20–16. S. 3: S4P-VH = "Side entry type with stopper". S. 4: hål Ø1,65 +0,1/0, kortkant ≥ 5,7 mm från hålraden (med stopp), ≥ 7,2 mm (utan stopp, B4PS-VH). Strömmärkning 10 A med AWG 16. JST:s server svarar 403 utan webbläsar-User-Agent.
 3. JST XH: https://www.jst-mfg.com/product/pdf/eng/eXH.pdf
 4. JST EH: https://www.jst-mfg.com/product/pdf/eng/eEH.pdf
 5. JST PH: https://www.jst-mfg.com/product/pdf/eng/ePH.pdf
-6–8. Molex: sekundära källor, se tidigare version; mått märkta sekundär/ej verifierat.
+6. Molex KK 396 09-50-3041: https://octopart.com/part/molex/09-50-3041 (bara sökutdrag).
+7. Molex Mini-Fit Jr 39-01-2040: https://www.datasheets.com/molex/39012040 , https://www.waytekwire.com/product/molex-39-01-2040-mini-fit-jr-connector
+8. Molex Micro-Fit 3.0 43025-0400: https://uk.rs-online.com/web/p/wire-housings-plugs/2332753 (bara sökutdrag)
+9. LCSC/JLC-nummer, lager och `assemblyProcess`: `scripts/jlc_parts.py` och `scripts/verify_parts.py` (→ `sim/jlc_live.json`), live 2026-11-25.
 
 Måtten i tabellen hämtades 2026-11-25 ur de länkade PDF:erna. De är inte omkontrollerade för hand mot den fysiska skarven. Kontrollera mot databladet innan du köper kontakter eller crimpverktyg. Inga pigtails är beställda.

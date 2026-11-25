@@ -3,13 +3,15 @@
 **Ingenting är beställt.** Det här är underlag.
 
 > **Steg 10, K1 rättad:** fram till steg 9 var reläets NC- och NO-kontakter omkastade i konstruktionen (bypass inverterad: strömlöst var panelen bortkopplad och TX-bufferten aktiv). Det är rättat enligt Omrons datablad (G6K-2F-Y TOP VIEW, s. 6: NC_A = 2, NO_A = 4, NC_B = 7, NO_B = 5) och kontrolleras nu automatiskt mot `sim/datasheet_relay_pins.json`. Gerber/BOM/CPL är genererade efter rättelsen. Ladda inte upp äldre filer.
-Komponentpriser i USD är hämtade live från JLC 2026-11-25 15:11 Europe/Stockholm (J1/J2 = JST S4P-VH C160356, inte skruvplintar) (efter steg 10: K1-stiftningen rättad, D2 SMAJ15A → SMAJ18A C173513, ESD-dioder flyttade) (`scripts/make_bom.py`, se `BOM.md` och `jlcpcb/prices.json`).
+> **Steg 11, kontakter:** J1/J2 är nu två JST S4P-VH-stiftlister (C160356, JLC monterar THT). Kortet växte från 48 × 34 till 50 × 34 mm och är omroutat. Ladda inte upp Gerber/BOM/CPL från steg 10.
+
+Komponentpriser i USD är hämtade live från JLC 2026-11-25 15:19 Europe/Stockholm (steg 11; summan är densamma som 15:11) (`scripts/make_bom.py`, se `BOM.md` och `jlcpcb/prices.json`).
 Monteringsavgifterna är JLC:s publicerade Economic PCBA-tabell. Jag läste om den 2026-11-25 (https://jlcpcb.com/help/article/pcb-assembly-price, "Last updated on Oct 22, 2026").
 PCB-priset, frakt till Sverige och moms/tull är **okända**. Du ser dem först i JLC-kassan. De gissas inte.
 
 ## 1. PCB + PCBA, 5 st
 
-Kortet är 48 × 34 mm, 2 lager och 1,6 mm tjockt. Alla delar sitter på ovansidan.
+Kortet är **50 × 34 mm**, 2 lager och 1,6 mm tjockt. J1/J2:s plastkropp hänger ut 7,4 mm över västra och östra kortkanten (JST:s layout för S4P-VH). Det är avsiktligt. Alla delar sitter på ovansidan.
 J1/J2 (JST S4P-VH, vinklad stiftlist) och J3:s fyra skalben (USB-C) är THT och monteras i samma order.
 Ingen impedanskontroll behövs (USB 2.0 FS, korta ledare).
 
@@ -34,13 +36,13 @@ KiCad-rotationerna är exporterade rakt av. JLC:s footprint-nollor kan skilja si
 
 | Post | Underlag | USD |
 | --- | --- | ---: |
-| PCB, 5 st, 48 × 34 mm, 2 lager, 1,6 mm | Inget live-pris. JLC:s pris-API kräver konto och signering (api.jlcpcb.com). Hjälpsidan "How do I place an order" (uppdaterad 2026-11-10) skriver "The cheapest option is $2 for 5pcs, 2-layer, PCB sizes ≤ 10cmx10cm". Det är JLC:s billigaste publicerade alternativ, inte ett pris för just den här beställningen med PCBA. | **okänt – se JLC-kassan** |
+| PCB, 5 st, 50 × 34 mm, 2 lager, 1,6 mm | Inget live-pris. JLC:s pris-API kräver konto och signering (api.jlcpcb.com). Hjälpsidan "How do I place an order" (uppdaterad 2026-11-10) skriver "The cheapest option is $2 for 5pcs, 2-layer, PCB sizes ≤ 10cmx10cm". Det är JLC:s billigaste publicerade alternativ, inte ett pris för just den här beställningen med PCBA. | **okänt – se JLC-kassan** |
 | Economic PCBA setup | publicerad tabell | 8.18 |
 | Stencil | publicerad tabell | 1.53 |
 | SMT-fog: 195 paddar/kort × 5 = 975 | 0,0016 USD/fog (1–100 000 fogar) | 1.56 |
 | Manuell fog (THT): 12 paddar/kort × 5 = 60 | 0,0164 USD/fog (1–10 000 fogar). ANTAGET att THT-benen räknas som "Manual Assembly". Tabellen har också "Pre-reflow Soldering" för 0,016 USD/fog. Med den avgiften blir raden 0,96 USD i stället. | 0.98 |
 | Handlödning, arbetsavgift per order | publicerad tabell, 3,58 USD per order | 3.58 |
-| Komponenter inkl. loss och minsta antal | `BOM.md`, live 15:11 | 42.60 |
+| Komponenter inkl. loss och minsta antal | `BOM.md`, live 15:19 | 42.60 |
 | Extended-feeder | Tabellen anger "Feeder Loading: $3.07 Extend". 13 unika Extended-delar, och ingen har Preferred-flagga i JLC:s sök-API. 13 × 3,07 = 39,91. Hjälpsidan nämner inte Preferred-undantaget. Att Preferred Extended slipper avgiften är ANTAGET (från controllerns räkning). Bekräfta i kassan. | 39.91 eller 0 |
 | Bekräfta placering ("Confirm Parts Placement") | valfritt, 0,45 USD. Inte medräknat. | (0.45) |
 | Packning | "Free" | 0 |
@@ -55,7 +57,7 @@ Fogantalen kommer från `jlcpcb/joints.txt`, som `export_jlcpcb.py` räknar fram
 Den största posten är ESP32-C3-MINI-1-N4: 5 × 3,13 USD = 15,64 USD. Näst störst är reläet G6K-2F-Y-5V: 5,62 USD.
 Feeder-avgifterna (upp till 39,91 USD) är större än alla komponenter utom modulen. Det är den viktigaste osäkra posten.
 
-### Lager (live 2026-11-25 15:11)
+### Lager (live 2026-11-25 15:19)
 
 Alla 34 LCSC-nummer finns i `jlcpcb/prices.json` med lager > 0. Ingen uppslagning misslyckades.
 Lägst lager:
@@ -80,31 +82,34 @@ Skrivs ut hemma (FDM). **JLC3DP ingår inte.** STL/STEP för botten och lock fin
 
 | Del | Antal | Status |
 | --- | ---: | --- |
-| Pigtail PANEL (VHR-4N mot kortet, andra änden passar panelkabeln) | 1 per dongel | **Väntar på Fredriks mätning.** Se CONNECTORS.md. Inget pris. |
-| Pigtail AGGREGAT (VHR-4N mot kortet, andra änden passar aggregatkabeln) | 1 per dongel | Samma |
+| Pigtail PANEL: kortände VHR-4N (C157898) + 4 × SVH-21T-P1.1 (C160349) eller SVH-41T-P1.1 (C160350); kabelände = halvan som passar panelkabeln | 1 per dongel | **Ingår ej, väntar på Fredriks mätning.** Inget pris räknat. |
+| Pigtail AGGREGAT: samma kortände; kabelände = halvan som passar aggregatkabeln | 1 per dongel | **Ingår ej, väntar på mätning.** |
+| Ledare 10–15 cm, AWG 20–18, 4 färger (gul, brun, vit, grön) | 2 × 4 per dongel | Ingår ej |
+| Crimptång för VH (och för kabeländens serie), eller färdiga VH-kablar | – | Ingår ej, inte vald |
 | USB-C-kabel (data, inte bara laddning) för första flashningen | 1 | Finns hemma (ANTAGET) |
 | Låda | 1 per dongel | Egen 3D-utskrift, filer i `case/` |
 | M2×8-skruvar + M2-muttrar till H1/H2 (`case/README.md`) | 2 + 2 per dongel | Inget pris kontrollerat för den här ordern. |
 
+Handlödd lista: ingen. S4P-VH (C160356) monteras av JLC (THT). Byts kontakten till `CONN=KK396` (C587094, 0 i lager) blir J1/J2 handlödda och hamnar utanför JLC-BOM:en (`make_bom.py` listar dem separat).
+
 ### Så handlar du pigtails (förslag)
 
-1. Fredrik mäter enligt `CONNECTORS.md` (pitch över stift 1–4, husbredd, layout 1 rad eller 2 × 2, präglad text, vilken halva som är hane).
-2. Slå upp måttet i tabellen "Mått → trolig kontakt" i `CONNECTORS.md`. Kandidater därifrån:
-   - **JST SM** 2,5 mm, wire-to-wire med armlås: SMR-04V-N (hus för stift) + SMP-04V-NC (hus för hylsor), vit. Tar bara upp till AWG 22 (0,33 mm²).
-   - **Molex KK 396 / JST VH** 3,96 mm (≈ 15,8 mm bred). VH är bara wire-to-board enligt JST, så en skarv är troligen KK 396 eller en klon.
-   - **Molex Mini-Fit Jr** 4,2 mm (5557-04R + 5559-hane) eller **Micro-Fit 3.0** 3,0 mm (43025-0400 + 43020). Båda har 2 × 2 stift.
-   - JST XH, EH och PH är wire-to-board och är osannolika i en kabelskarv.
-3. Enklast: köp **färdigcrimpade pigtail-par** (hane + hona med kabel) i rätt familj. Annars köper du hus + kontakter av rätt serie och en crimptång för just den serien. Kontaktnumren och ledararean ska läsas i tillverkarens datablad innan du köper. De är inte kontrollerade här.
-4. Köp båda halvorna, så att dongeln kan sättas in **och** tas bort (då kopplas den gamla skarven ihop igen).
-5. Pigtailens VHR-4N pluggas i J1/J2 (S4P-VH) i ordningen 1 gul, 2 brun, 3 vit, 4 grön. Inga verktyg.
+1. Fredrik mäter enligt `CONNECTORS.md` (pitch över stift 1–4, husbredd, layout, präglad text, vilken halva som har stift).
+2. Följ beslutsträdet i `CONNECTORS.md`. Kortänden är alltid VHR-4N så länge `CONN=VH396`.
+3. Exakta kandidater för kabeländen (LCSC-lager live 2026-11-25, inga priser räknade):
+   - **3,96 mm, 1 rad:** samma serie som skarven. Molex KK 396 hylshus 09-50-3041 (inte hittat hos JLC). VH-kloner med hanstift: hanstift BXC-VH3.96-C5 (C56510222), passande hus inte identifierat.
+   - **JST SM 2,5 mm:** SMR-04V-N (C566661, hus för stift) + SYM-001T-P0.6(N) (C246760), eller SMP-04V-NC (C566659, hus för hylsor) + SYF-001T-P0.6 (C394371). Då byts kortlistan till `CONN=XH25` och kortänden till XHP-4 (görs om i layouten först).
+   - **Mini-Fit Jr / Micro-Fit (2 × 2):** 5557-04R / 43025-0400 med kontakter; kortlistan byts (`CONN=MINIFIT42` / `MICROFIT30`).
+4. Köp båda halvorna och reservkontakter. Mät färgordningen med multimeter innan spänning (README).
+5. Pigtailens VHR-4N skjuts in i J1/J2 genom lådans väggfönster tills låset klickar. Inga verktyg.
 
-Inga priser anges för pigtails eller crimpverktyg. Inget är verifierat.
+Inga priser anges för pigtails, ledare eller crimpverktyg. Inget är verifierat.
 
 ## Summering
 
-- JLC PCBA + komponenter, 5 st, utan PCB, frakt och moms: **58,43 USD**, eller **98,34 USD** om alla 13 feeder-avgifter tas ut (live 2026-11-25 15:11).
+- JLC PCBA + komponenter, 5 st, utan PCB, frakt och moms: **58,43 USD**, eller **98,34 USD** om alla 13 feeder-avgifter tas ut (live 2026-11-25 15:19). Steg 10 (plintar): 59,52 / 99,43 USD.
 - PCB-tillverkning: **okänt – se JLC-kassan** (billigaste publicerade alternativet är "$2 for 5pcs", men det är inte en offert).
 - Frakt, moms och tull: **okänt**.
-- Pigtails, USB-C-kabel, låda och skruvar ingår inte.
+- Pigtails (väntar på mätning), crimpverktyg, USB-C-kabel, låda och skruvar ingår inte.
 - Beställ inte från det här dokumentet utan att samma dag kontrollera lager, feeder-avgifter och rotation i JLC:s preview (särskilt K1:s pin 1/orienteringsmärke).
 - **Före montering/installation:** mät ett löst G6K-2F-Y (eller det monterade reläet, strömlöst kort) med multimeter: strömlöst ska **3–2 och 6–7 vara slutna** (3–4 och 6–5 öppna). Med 5 V på 1(+)/8(−) ska 3–4 och 6–5 vara slutna. Stämmer det inte: installera inte.

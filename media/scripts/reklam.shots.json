@@ -1,0 +1,75 @@
+{
+ "smart": [
+  {
+   "type": "title",
+   "seq": "spin",
+   "title": "Gör din bastu smart",
+   "subtitle": "Vita 1 + ESP32-S3",
+   "size": 88
+  },
+  {
+   "type": "seq",
+   "seq": "zoom"
+  }
+ ],
+ "styr": [
+  {
+   "type": "dial",
+   "from": 50,
+   "to": 62,
+   "label": "Telefon · väggplatta · M5Stack Dial"
+  }
+ ],
+ "extra": [
+  {
+   "type": "cards",
+   "items": [
+    {
+     "label": "RGB-list",
+     "img": "/workspace/sauna/controller-closeup-rgb-j9-f2.png"
+    },
+    {
+     "label": "Förstärkare + högtalare",
+     "img": "/workspace/sauna/controller-closeup-bottom-connectors.png"
+    },
+    {
+     "label": "Music Assistant",
+     "sub": "musik i bastun"
+    }
+   ],
+   "cols": 3,
+   "card_h": 330
+  }
+ ],
+ "panel": [
+  {
+   "type": "still",
+   "path": "/workspace/sauna/controller-closeup-relay-tx-j2.png",
+   "zoom": [
+    1.0,
+    1.12
+   ]
+  }
+ ],
+ "oppen": [
+  {
+   "type": "seq",
+   "seq": "case_orbit"
+  },
+  {
+   "type": "seq",
+   "seq": "case_orbit"
+  },
+  {
+   "type": "seq",
+   "seq": "case_orbit"
+  },
+  {
+   "type": "title",
+   "seq": "spin",
+   "title": "github.com/frahlg/vita-sauna-re",
+   "size": 64,
+   "subtitle": "Öppen hårdvara"
+  }
+ ]
+}

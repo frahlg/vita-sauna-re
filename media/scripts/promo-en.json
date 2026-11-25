@@ -1,0 +1,8 @@
+[
+  {"id":"hook","visual":"title","title":"Your sauna, upgraded","text":"This is how a sauna becomes smart."},
+  {"id":"board","visual":"board_spin","title":"One custom board","text":"One custom board, right between the panel and the heater. An ESP32-S3 controller, designed and simulated from the ground up."},
+  {"id":"control","visual":"dial","title":"You're in control","text":"Turn it on from your phone. Set the heat from the wall. Or twist a Dial from across the room."},
+  {"id":"extras","visual":"diagram","title":"Light. Sound. Atmosphere.","text":"Add a light strip. Play music in the sauna, through a real speaker, with Music Assistant."},
+  {"id":"panel","visual":"safety","title":"The panel still works","text":"And the original panel still works. When the board is off, a relay puts the panel straight through to the heater."},
+  {"id":"cta","visual":"outro","title":"Open hardware","text":"Open hardware. You print the case. You order the board. You build it. Designed and simulated, not yet tested on a sauna. Get the files on GitHub, under frahlg, vita-sauna-re."}
+]

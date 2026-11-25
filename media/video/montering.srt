@@ -1,0 +1,269 @@
+1
+00:00:01,000 --> 00:00:02,582
+Hej, jag heter Fredrik.
+
+2
+00:00:02,482 --> 00:00:06,755
+Idag bygger vi en styrning till bastun Vita 1.
+
+3
+00:00:06,655 --> 00:00:18,634
+Ett litet kort med en ESP32-S3 sitter mellan panelen och
+aggregatet, så styr du bastun från Home Assistant.
+
+4
+00:00:18,534 --> 00:00:21,057
+Panelen fungerar som vanligt.
+
+5
+00:00:20,957 --> 00:00:27,084
+Kortet är ritat och simulerat men inte provat
+på bastun än, så gå försiktigt fram.
+
+6
+00:00:27,284 --> 00:00:30,486
+Den vita linjen är panelens kommando.
+
+7
+00:00:30,386 --> 00:00:34,241
+Den går in i kortet och ut till aggregatet.
+
+8
+00:00:34,141 --> 00:00:39,224
+Den gröna, aggregatets status, lyssnar kortet
+bara på.
+
+9
+00:00:39,124 --> 00:00:41,881
+Tolv volt kommer från panelkabeln.
+
+10
+00:00:41,781 --> 00:00:48,379
+Och ett relä kopplar panelen direkt till
+aggregatet när kortet inte styr.
+
+11
+00:00:48,579 --> 00:01:01,028
+Kortet har också en förstärkare till en högtalare, en plint för en
+RGB-list, en IR-mottagare, USB-C och en Grove-kontakt.
+
+12
+00:01:00,928 --> 00:01:06,638
+En M5Stack Dial kan fungera som trådlös fjärr
+via Home Assistant.
+
+13
+00:01:06,838 --> 00:01:14,611
+Du behöver en 3D-skrivare, skruvmejsel,
+multimeter, avbitare och en USB-C-kabel.
+
+14
+00:01:14,511 --> 00:01:18,340
+Plus kortet och fyra M2-skruvar med muttrar.
+
+15
+00:01:18,240 --> 00:01:21,651
+Högtalare och RGB-list är valfria.
+
+16
+00:01:21,851 --> 00:01:24,452
+Börja med lådan, för den tar längst.
+
+17
+00:01:24,352 --> 00:01:28,912
+Skriv ut botten med öppningen uppåt och locket
+med utsidan nedåt.
+
+18
+00:01:28,812 --> 00:01:30,551
+Inga stöd behövs.
+
+19
+00:01:30,451 --> 00:01:33,235
+Jag kör 0,2 mm lager.
+
+20
+00:01:33,135 --> 00:01:35,788
+Passformen är inte provad än.
+
+21
+00:01:35,988 --> 00:01:41,567
+Medan lådan skrivs ut beställer du kortet hos
+JLCPCB.
+
+22
+00:01:41,467 --> 00:01:50,102
+Ladda upp tre filer ur mappen jlcpcb:
+gerberfilen, BOM-filen och CPL-filen.
+
+23
+00:01:50,002 --> 00:01:54,510
+Kolla rotationen på delarna i
+förhandsvisningen innan du betalar.
+
+24
+00:01:54,410 --> 00:01:57,612
+Priset och frakten ser du först i kassan.
+
+25
+00:01:57,812 --> 00:02:00,831
+Flasha kortet innan du monterar något.
+
+26
+00:02:00,731 --> 00:02:04,560
+Koppla USB-C till datorn.
+
+27
+00:02:04,460 --> 00:02:13,069
+Kopiera secrets.example.yaml till secrets.yaml
+och fyll i WiFi och nycklar.
+
+28
+00:02:12,969 --> 00:02:18,418
+Kör sen esphome run på sauna-controller.yaml.
+
+29
+00:02:18,318 --> 00:02:23,766
+USB är bara för programmering, kör aldrig
+bastun på USB-matning.
+
+30
+00:02:23,966 --> 00:02:26,018
+Nu kortet i lådan.
+
+31
+00:02:25,918 --> 00:02:31,968
+Lägg en mutter i varje fäste, lägg i kortet
+och skruva fast det med fyra M2-skruvar.
+
+32
+00:02:31,868 --> 00:02:33,920
+Locket väntar vi med.
+
+33
+00:02:34,120 --> 00:02:36,408
+Gör bastun strömlös först.
+
+34
+00:02:36,308 --> 00:02:40,554
+Dra ur nätkabeln och mät att Control-kabeln är
+död.
+
+35
+00:02:40,454 --> 00:02:46,268
+Klipp sen kabeln mellan panel och aggregat, så
+har du en ände från vardera.
+
+36
+00:02:46,468 --> 00:02:52,570
+Innan du kopplar in kortet mäter du brun mot
+skyddsjord, PE.
+
+37
+00:02:52,470 --> 00:02:59,303
+Först resistans med nätkabeln ur, sen
+växelspänning med nätkabeln i, försiktigt.
+
+38
+00:02:59,203 --> 00:03:05,618
+Får du kontakt eller spänning är jorden inte
+isolerad, och då kopplar du inte in kortet.
+
+39
+00:03:05,818 --> 00:03:11,997
+Panelens ände går i J1, aggregatets i J2, i
+samma ordning.
+
+40
+00:03:11,897 --> 00:03:14,733
+Stift 1 är gul, 12 V.
+
+41
+00:03:14,633 --> 00:03:16,921
+Stift 2 är brun, jord.
+
+42
+00:03:16,821 --> 00:03:21,799
+Stift 3 är vit, och stift 4 är grön.
+
+43
+00:03:21,999 --> 00:03:28,519
+Vill du ha ljud kopplar du en högtalare, fyra
+till åtta ohm, till J6.
+
+44
+00:03:28,419 --> 00:03:33,580
+En RGB-list med gemensam plus går i J9.
+
+45
+00:03:33,480 --> 00:03:41,671
+Listen delar 12 V med panelkabeln och vi vet inte hur
+mycket den tål, så börja med en liten list.
+
+46
+00:03:41,571 --> 00:03:44,172
+Listvägen har heller inget polaritetsskydd.
+
+47
+00:03:44,372 --> 00:03:46,607
+Första testet är panelen.
+
+48
+00:03:46,507 --> 00:03:52,191
+Kortet startar alltid med reläet släppt, så
+panelen ska fungera som vanligt direkt.
+
+49
+00:03:52,091 --> 00:03:56,102
+Ändra börvärdet på panelen och se att
+aggregatet följer.
+
+50
+00:03:56,302 --> 00:03:58,485
+Sen Home Assistant.
+
+51
+00:03:58,385 --> 00:04:05,035
+Kortet ska dyka upp med bland annat Bastu,
+Styrning via ESP och Panelram färsk.
+
+52
+00:04:04,935 --> 00:04:08,712
+Slå på Styrning via ESP och sätt ett lågt
+börvärde.
+
+53
+00:04:08,612 --> 00:04:11,134
+Stå kvar vid bastun första gången.
+
+54
+00:04:11,034 --> 00:04:16,196
+Ser något fel ut släpper du Styrning via ESP,
+så tar panelen över.
+
+55
+00:04:16,396 --> 00:04:19,179
+Fungerar allt trär du på locket.
+
+56
+00:04:19,079 --> 00:04:22,098
+Skruva sen fast lådan på väggen med öronen.
+
+57
+00:04:22,298 --> 00:04:23,410
+Klart.
+
+58
+00:04:23,310 --> 00:04:28,759
+Nu styr du bastun från Home Assistant, och
+panelen fungerar som vanligt.
+
+59
+00:04:28,659 --> 00:04:34,186
+Allt ligger öppet på GitHub, under frahlg,
+vita-sauna-re.
+
+60
+00:04:34,086 --> 00:04:35,903
+Du bygger på eget ansvar.
+

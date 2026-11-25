@@ -1,0 +1,32 @@
+[
+  {
+    "id": "smart",
+    "visual": "board_spin",
+    "title": "Gör din bastu smart",
+    "text": "Gör din bastu smart. Ett litet kort mellan panelen och aggregatet, så är bastun med i Home Assistant."
+  },
+  {
+    "id": "styr",
+    "visual": "dial",
+    "title": "Styr var du vill",
+    "text": "Slå på, välj temperatur och timer från telefonen, väggplattan eller vredet på en M5Stack Dial."
+  },
+  {
+    "id": "extra",
+    "visual": "diagram",
+    "title": "Ljus och ljud",
+    "text": "Lägg till ljus med en RGB-list. Och spela musik i bastun via en förstärkare, en högtalare och Music Assistant."
+  },
+  {
+    "id": "panel",
+    "visual": "safety",
+    "title": "Panelen som vanligt",
+    "text": "Och panelen? Den fungerar som vanligt. Ett relä kopplar panelen rakt till aggregatet när kortet inte styr."
+  },
+  {
+    "id": "oppen",
+    "visual": "outro",
+    "title": "Öppen hårdvara",
+    "text": "Allt är öppen hårdvara. Skriv ut lådan själv och beställ kortet. Det är ritat och simulerat, men inte provat på bastun än. Allt finns på GitHub, under frahlg, vita-sauna-re."
+  }
+]

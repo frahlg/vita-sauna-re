@@ -1,0 +1,548 @@
+{
+ "intro": [
+  {
+   "type": "title",
+   "seq": "spin",
+   "title": "A smart Vita 1 sauna",
+   "subtitle": "Open hardware · ESP32-S3",
+   "size": 84
+  },
+  {
+   "type": "title",
+   "seq": "spin",
+   "title": "A smart Vita 1 sauna",
+   "subtitle": "Open hardware · ESP32-S3",
+   "size": 84
+  },
+  {
+   "type": "seq",
+   "seq": "flyover"
+  }
+ ],
+ "how": [
+  {
+   "type": "diagram",
+   "nodes": [
+    {
+     "id": "p",
+     "label": "Panel",
+     "x": 120,
+     "y": 380,
+     "w": 320,
+     "h": 300,
+     "color": [
+      44,
+      50,
+      60
+     ]
+    },
+    {
+     "id": "k",
+     "label": "ESP32-S3 board",
+     "sub": "controller",
+     "x": 760,
+     "y": 330,
+     "w": 400,
+     "h": 420,
+     "color": [
+      40,
+      60,
+      90
+     ]
+    },
+    {
+     "id": "a",
+     "label": "Heater",
+     "x": 1480,
+     "y": 380,
+     "w": 320,
+     "h": 300,
+     "color": [
+      44,
+      50,
+      60
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "from": [
+      440,
+      450
+     ],
+     "to": [
+      760,
+      450
+     ],
+     "color": "vit",
+     "arrow": true,
+     "flow": true,
+     "label": "white: command",
+     "label_at": 0.5
+    },
+    {
+     "from": [
+      1160,
+      450
+     ],
+     "to": [
+      1480,
+      450
+     ],
+     "color": "vit",
+     "arrow": true,
+     "flow": true
+    },
+    {
+     "from": [
+      1480,
+      360
+     ],
+     "via": [
+      [
+       1480,
+       200
+      ],
+      [
+       440,
+       200
+      ]
+     ],
+     "to": [
+      440,
+      360
+     ],
+     "color": "gron",
+     "arrow": true,
+     "flow": true,
+     "label": "green: status",
+     "label_at": 0.55
+    },
+    {
+     "from": [
+      960,
+      200
+     ],
+     "to": [
+      960,
+      330
+     ],
+     "color": "gron",
+     "dashed": true,
+     "arrow": true,
+     "label": "listen only",
+     "label_at": 0.3
+    },
+    {
+     "from": [
+      440,
+      620
+     ],
+     "to": [
+      1480,
+      620
+     ],
+     "color": "gul",
+     "w": 10,
+     "label": "12 V",
+     "label_at": 0.1
+    },
+    {
+     "from": [
+      440,
+      520
+     ],
+     "via": [
+      [
+       600,
+       800
+      ],
+      [
+       1320,
+       800
+      ]
+     ],
+     "to": [
+      1480,
+      520
+     ],
+     "color": "acc",
+     "dashed": true,
+     "label": "relay: panel straight through",
+     "label_at": 0.5
+    }
+   ]
+  }
+ ],
+ "features": [
+  {
+   "type": "cards",
+   "items": [
+    {
+     "label": "Amp + speaker",
+     "img": "/workspace/sauna/controller-closeup-bottom-connectors.png"
+    },
+    {
+     "label": "RGB strip (J9)",
+     "img": "/workspace/sauna/controller-closeup-rgb-j9-f2.png"
+    },
+    {
+     "label": "IR receiver",
+     "img": "/workspace/sauna/controller-closeup-ir-receiver.png"
+    },
+    {
+     "label": "USB-C",
+     "sub": "programming"
+    },
+    {
+     "label": "Grove I2C",
+     "sub": "spare"
+    },
+    {
+     "label": "M5Stack Dial",
+     "sub": "wireless remote via HA"
+    }
+   ],
+   "cols": 3,
+   "card_h": 300
+  }
+ ],
+ "parts": [
+  {
+   "type": "cards",
+   "items": [
+    "3D printer",
+    "Screwdriver",
+    "Multimeter",
+    "Cutters",
+    "USB-C cable",
+    "The board",
+    "4 × M2 screws + nuts",
+    {
+     "label": "4–8 Ω speaker",
+     "sub": "optional"
+    },
+    {
+     "label": "12 V RGB strip",
+     "sub": "optional"
+    }
+   ],
+   "cols": 3,
+   "card_h": 190
+  }
+ ],
+ "print": [
+  {
+   "type": "split",
+   "path": "/workspace/sauna/controller-case-parts.png",
+   "bullets": [
+    "Bottom: open side up",
+    "Lid: outside down",
+    "No supports",
+    "0.2 mm layers, ~2 mm walls"
+   ]
+  }
+ ],
+ "order": [
+  {
+   "type": "split",
+   "path": "/workspace/sauna/controller-board-top.png",
+   "bullets": [
+    "Gerber (zip)",
+    "BOM (csv)",
+    "CPL (csv)",
+    "Check rotation in the preview"
+   ]
+  }
+ ],
+ "flash": [
+  {
+   "type": "cards",
+   "items": [
+    {
+     "label": "1  USB-C to the computer"
+    },
+    {
+     "label": "2  secrets.yaml",
+     "sub": "Wi-Fi + keys"
+    },
+    {
+     "label": "3  esphome run",
+     "sub": "sauna-controller.yaml"
+    },
+    {
+     "label": "4  Appears in Home Assistant"
+    }
+   ],
+   "cols": 4,
+   "card_h": 260,
+   "note": "USB is for programming only",
+   "card_w": 440
+  }
+ ],
+ "case": [
+  {
+   "type": "seq",
+   "seq": "case_seat"
+  }
+ ],
+ "cut": [
+  {
+   "type": "diagram",
+   "note": "Power down first",
+   "nodes": [
+    {
+     "id": "p",
+     "label": "Panel",
+     "x": 120,
+     "y": 330,
+     "w": 300,
+     "h": 360,
+     "color": [
+      44,
+      50,
+      60
+     ]
+    },
+    {
+     "id": "a",
+     "label": "Heater",
+     "x": 1500,
+     "y": 330,
+     "w": 300,
+     "h": 360,
+     "color": [
+      44,
+      50,
+      60
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "from": [
+      420,
+      400
+     ],
+     "to": [
+      1500,
+      400
+     ],
+     "color": "gul",
+     "w": 12,
+     "cross": true,
+     "cross_at": 0.5,
+     "label": "yellow 12 V",
+     "label_at": 0.2
+    },
+    {
+     "from": [
+      420,
+      500
+     ],
+     "to": [
+      1500,
+      500
+     ],
+     "color": "brun",
+     "w": 12,
+     "cross": true,
+     "cross_at": 0.5,
+     "label": "brown ground",
+     "label_at": 0.2
+    },
+    {
+     "from": [
+      420,
+      600
+     ],
+     "to": [
+      1500,
+      600
+     ],
+     "color": "vit",
+     "w": 12,
+     "cross": true,
+     "cross_at": 0.5,
+     "label": "white",
+     "label_at": 0.2
+    },
+    {
+     "from": [
+      420,
+      680
+     ],
+     "to": [
+      1500,
+      680
+     ],
+     "color": "gron",
+     "w": 12,
+     "cross": true,
+     "cross_at": 0.5,
+     "label": "green",
+     "label_at": 0.2
+    }
+   ]
+  }
+ ],
+ "pe": [
+  {
+   "type": "diagram",
+   "note": "No continuity, no voltage",
+   "nodes": [
+    {
+     "id": "b",
+     "label": "Brown (ground)",
+     "x": 260,
+     "y": 430,
+     "w": 320,
+     "h": 140,
+     "color": [
+      110,
+      70,
+      35
+     ]
+    },
+    {
+     "id": "m",
+     "label": "Multimeter",
+     "sub": "Ω, then V AC",
+     "x": 800,
+     "y": 380,
+     "w": 320,
+     "h": 240,
+     "color": [
+      44,
+      50,
+      60
+     ]
+    },
+    {
+     "id": "e",
+     "label": "PE",
+     "sub": "protective earth",
+     "x": 1340,
+     "y": 430,
+     "w": 320,
+     "h": 140,
+     "color": [
+      50,
+      110,
+      60
+     ]
+    }
+   ],
+   "edges": [
+    {
+     "from": "b:r",
+     "to": "m:l",
+     "color": "gra",
+     "flow": true,
+     "arrow": true
+    },
+    {
+     "from": "m:r",
+     "to": "e:l",
+     "color": "gra",
+     "flow": true,
+     "arrow": true
+    }
+   ]
+  }
+ ],
+ "pins": [
+  {
+   "type": "split",
+   "path": "/workspace/sauna/controller-closeup-uart-panel-j1.png",
+   "bullets": [
+    "J1 panel · J2 heater",
+    "Pin 1: yellow, 12 V",
+    "Pin 2: brown, ground",
+    "Pin 3: white · 4: green"
+   ]
+  }
+ ],
+ "extras": [
+  {
+   "type": "still",
+   "path": "/workspace/sauna/controller-closeup-bottom-connectors.png",
+   "zoom": [
+    1.0,
+    1.1
+   ]
+  },
+  {
+   "type": "still",
+   "path": "/workspace/sauna/controller-closeup-rgb-j9-f2.png",
+   "zoom": [
+    1.0,
+    1.1
+   ]
+  },
+  {
+   "type": "still",
+   "path": "/workspace/sauna/controller-closeup-rgb-j9-f2.png",
+   "zoom": [
+    1.0,
+    1.1
+   ]
+  },
+  {
+   "type": "still",
+   "path": "/workspace/sauna/controller-closeup-rgb-j9-f2.png",
+   "zoom": [
+    1.0,
+    1.1
+   ]
+  }
+ ],
+ "test": [
+  {
+   "type": "still",
+   "path": "/workspace/sauna/controller-closeup-relay-tx-j2.png",
+   "zoom": [
+    1.0,
+    1.12
+   ]
+  }
+ ],
+ "ha": [
+  {
+   "type": "cards",
+   "items": [
+    {
+     "label": "Sauna",
+     "sub": "thermostat"
+    },
+    {
+     "label": "Control via ESP",
+     "sub": "on/off"
+    },
+    {
+     "label": "Panel frame fresh"
+    },
+    {
+     "label": "Sauna on"
+    }
+   ],
+   "cols": 4,
+   "card_h": 240
+  }
+ ],
+ "lid": [
+  {
+   "type": "seq",
+   "seq": "case_orbit"
+  }
+ ],
+ "outro": [
+  {
+   "type": "title",
+   "seq": "spin",
+   "title": "github.com/frahlg/vita-sauna-re",
+   "size": 64,
+   "subtitle": "Open hardware"
+  }
+ ]
+}

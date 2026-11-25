@@ -1,20 +1,20 @@
-# DESIGN – vita-sauna-dongle (komponentval, schema, nätlista; uppdaterad steg 10)
+# DESIGN – vita-sauna-dongle (komponentval, schema, nätlista; uppdaterad steg 11)
 
-Status 2026-11-25 (steg 10): schema ERC 0/0, PCB DRC 0 med schematic parity, nätlistkontroll PASS, ngspice 133 kontroller (4 fallerade, 5 dokumenterade begränsningar, se `sim/SIM.md`), firmware `esphome config` + `esphome compile` OK (steg 9a). **K1:s NC/NO var omkastade fram till steg 9. Rättat i steg 10**, se nedan.
+Status 2026-11-25 (steg 11): J1/J2 är JST S4P-VH-stiftlister (var skruvplintar), kort 50 × 34 mm. Schema ERC 0/0, PCB DRC 0 med schematic parity, nätlistkontroll PASS, ngspice 133 kontroller (4 fallerade, 5 dokumenterade begränsningar, se `sim/SIM.md`), firmware `esphome config` + `esphome compile` OK (steg 9a). **K1:s NC/NO var omkastade fram till steg 9. Rättat i steg 10**, se nedan.
 Ingenting beställt. Inget är provat på hårdvara. Översikt och säkerhet: `README.md`.
 Priser och lager är hämtade live från JLC 2026-11-25 (`scripts/verify_parts.py` → `sim/jlc_live.json`). De ändras.
 
 ## Blockschema
 
 ```
-J1 PANEL ──1 gul 12V───────────────────────────────────────── J2 AGGREGAT
+J1 PANEL (S4P-VH) ──1 gul 12V─────────────────────────────── J2 AGGREGAT (S4P-VH)
          ──2 brun GND──────────────────────────────────────────
          ──4 grön────────────┬──────────────────────────────── (rakt igenom)
                              └ R5/R6 22k/39k → GPIO6 (lyssna)
          ──3 vit──┬─ K1 NC_A (2) ─────┐
-                  │              COM_A (3) ── J2.3 vit (R11 47k upp, D5 ESD vid plinten)
+                  │              COM_A (3) ── J2.3 vit (R11 47k upp, D5 ESD vid J2.3)
   R3/R4 22k/39k → GPIO5 GPIO4 → 74AHCT1G125 → R1 470R → K1 NO_A (4) ┘
-         (R2 10k upp, DNP; D3 ESD vid plinten)   OE# ← K1 NO_B (5) / COM_B (6) = GND, R8 upp
+         (R2 10k upp, DNP; D3 ESD vid J1.3)   OE# ← K1 NO_B (5) / COM_B (6) = GND, R8 upp
 
 12V_IN → F1 PTC 1,1 A → D1 SS34 → VIN (D2 SMAJ18A, C1 10 µF, C12 47 µF elyt)
       → U1 AP63205 5 V → U4 AP2114H-3.3 → ESP32-C3-MINI-1
@@ -41,13 +41,13 @@ Motiv:
 - Temperatur: modulen klarar −40 till +85 °C. Reläet (−40 till +70 °C) sätter ändå den lägre gränsen. Varianterna -H4 (C2934569) och -H4X (C41349510) klarar 105 °C men ger ingenting så länge reläet begränsar.
 - Nackdel: inget PSRAM, en kärna och 4 MB flash. Det räcker för två UART-lyssnare och ett relä (ANTAGET, inte mätt).
 
-### (b) J1/J2: **JST S4P-VH (C160356)** i steg 11 (se CONNECTORS.md). Skruvplint DB125-3.5 är ersatt.
+### (b) J1/J2: **JST S4P-VH(LF)(SN) (C160356)**, vinklad stiftlist 3,96 mm, Extended, JLC THT-monterad, 3 958 i lager, 0,31 $/st (live 2026-11-25)
+- Två identiska listor. Pigtails (VHR-4N i kortänden) gör om dem till rätt halva av bastuns skarv. Motiv, beslutsträd och pigtail-delar: `CONNECTORS.md`.
+- Vinklad så att VHR-huset skjuts in utifrån genom lådans vägg. Layout enligt JST eVH.pdf s. 4: hål Ø1,65 +0,1/0 (fotavtrycket 1,7), kortkant ≥ 5,7 mm från hålraden (här 6,0). Kroppen och stiften når 13,4 mm ut från hålraden, alltså 7,4 mm utanför kortkanten.
+- 10 A, 250 V, −25…+85 °C (JLC-attribut). VH-kontakten SVH-41T tar AWG 20–16.
+- Utbytbar: `CONN=` väljer post i tabellen `CONNECTORS` i `design.py` (VH396, KK396, MINIFIT42, MICROFIT30, XH25). Bara VH396 är placerad och routad.
 
-Historik (gäller inte längre): tidigare val **DB125-3.5-4P-GN-S (C2757925)**, Extended, 0,40 $/st
-- 3,5 mm pitch, 16–28 AWG, 10 A (JLC-attribut). Samma del, fotavtryck och 3D-modell som controllerns J9.
-- **Går kabelns ledare att klämma?** 0,35–0,5 mm² är ungefär AWG 22–20 (AWG 22 ≈ 0,33 mm², AWG 20 ≈ 0,52 mm², standardtabell). Det ligger inom 16–28 AWG. Använd ändhylsor 0,5 mm² eller tvinna ledaren väl. Förtenna inte ledaren, eftersom tenn flyter under skruven (allmän praxis, inte från databladet).
-- Alternativ 2,54 mm: DB125-2.54-4P-GN-S (C918122, 18–26 AWG, 0,46 $), KF128-2.54-4P (C474922), fjäderplint KF141V-2.54-4P (C475116, 20–26 AWG, 2 A). De sparar cirka 3,8 mm per plint (4 × 0,96 mm, uträknat från pitch, ytterbredd ej verifierad). Valdes inte: M1,6-skruvar är pilliga, 0,5 mm² ligger i överkant, och 3,5 mm-plinten är redan beprövad i projektet.
-- Strömmen genom plintarna: 12 V, GND och grön går rakt igenom. Aggregatets/panelens ström via 12 V är okänd. Plinten tål 10 A och kopparbanorna dimensioneras i steg 2. ANTAGET: panelen drar långt under 1 A.
+**Ersatt (historik, gäller inte längre):** steg 1–10 hade 3,5 mm skruvplintar DB125-3.5-4P-GN-S (C2757925) med ändhylsor för 16–28 AWG-ledare. Fredrik vill inte ha skruvplintar: dongeln ska kunna pluggas in i skarven utan verktyg. De är borttagna ur design.py, biblioteket och BOM:en.
 
 ### (c) USB-C: **TYPE-C-31-M-12 (C165948)**, 16 pin, Extended, 438 077 i lager, 0,19 $
 - **6-pinnars USB-C går inte.** 6P-uttagen (t.ex. C456012) har bara VBUS, GND och CC1/CC2, inga D+/D−. Native USB kräver D+/D−. Därför 16-pinnars.
@@ -144,8 +144,21 @@ Avvikelser från uppdraget: inga i värdena. Utöver uppdraget: `sim/run_sim.py`
 | Ändring | Varför | Effekt |
 |---|---|---|
 | **K1-stiftning rättad:** 2 = VIT_PANEL (NC_A), 4 = TX_DRV (NO_A), 5 = TX_OE_N (NO_B), 7 = oansluten (NC_B) | `reviews/k1-verify.md` och Omrons datablad s. 6 (G6K-2F-Y TOP VIEW): bladet från 3 vilar mot 2, från 6 mot 7. Tidigare var 4/5 NC, så bypassen var inverterad: strömlöst var panelen bortkopplad och 74AHCT aktiv mot aggregatet. | Schema, PCB, CSV, check_netlist och simuleringen rättade. Oberoende kontroll mot `sim/datasheet_relay_pins.json`. SIM 3e: strömlöst/reset når panelramen aggregatet och 74AHCT är av (OE# 4,36 V); draget relä kopplar bort panelen. |
-| **D3/D4/D5 vid plintpaddarna** (J1.3, J1.4, J2.3), K1 1,7 mm åt vänster, SW1/SW2 1,3 mm åt höger | Granskningspunkt 10: D3 satt ≈ 25 mm och D5 ≈ 8 mm från plinten. | Stubb 4,41 mm c–c / 3,06 mm kant–kant, GND-via 0,7–1,7 mm (`logs/esd_stubs.json`). Ny Freerouting, DRC 0. Känslighetskörning med 10 nH/mm i SIM.md. |
+| **D3/D4/D5 vid plintpaddarna** (J1.3, J1.4, J2.3; plintarna ersatta i steg 11), K1 1,7 mm åt vänster, SW1/SW2 1,3 mm åt höger | Granskningspunkt 10: D3 satt ≈ 25 mm och D5 ≈ 8 mm från plinten. | Stubb 4,41 mm c–c / 3,06 mm kant–kant, GND-via 0,7–1,7 mm (`logs/esd_stubs.json`). Ny Freerouting, DRC 0. Känslighetskörning med 10 nH/mm i SIM.md. |
 | TX-hörnet förroutat (TX_5V, TX_OE_N längs U2:s vänstersida, +5V U2.5/C11 → R8 via B.Cu) | Freerouting lämnade annars +5V eller TX_DRV oanslutna. | DRC 0, 0 oanslutna. |
 | **D2 SMAJ15A → SMAJ18A** (C173513, MDD, 22 729 i lager live) | Granskningspunkt 8: oreglerad 12 V kan vara 14–17 V på tomgång. | Varaktigt ≤ 18 V tillåtet (förut 15 V). Varaktig 18 V och hot-plug på 24 V godkända. Surge 100 A 8/20 µs: VIN 54 V (förut 45 V), fortfarande dokumenterad begränsning. |
 
 Kvar: K1:s rotation i JLC:s CPL (90°) och den fysiska delens märkning är inte kontrollerade. Ett relä vridet 180° byter NC och NO. Se ORDER.md: kontrollera i preview och mät ett löst relä.
+
+## Steg 11 – riktiga kontakter i stället för skruvplintar (2026-11-25)
+
+| Ändring | Varför | Effekt |
+|---|---|---|
+| J1/J2: skruvplint DB125-3.5 → **JST S4P-VH** (C160356), vinklad, mot kortkanten | Fredrik: inga skruvplintar, inkoppling utan verktyg. | Kortet 48 × 34 → **50 × 34 mm** (listan kräver ≥ 5,7 mm från hålrad till kortkant, plintens rad satt 3,7 mm in). Allt övrigt flyttat 1,0 mm åt höger. |
+| Kontaktvarianter i `design.py` (`CONNECTORS`, `CONN=`), `build.sh`, `scripts/check_variants.py` | Kontakten ska kunna bytas när Fredrik har mätt. | VH396 full kedja; KK396/MINIFIT42/MICROFIT30/XH25 schema + ERC 0. |
+| D3/D4/D5 direkt bakom listans signalpaddar (J1.3, J1.4, J2.3) | Behålla ESD-placeringen från steg 10. | Stubb 3,12 mm c–c / 1,47 mm kant–kant (var 4,41 / 3,06), GND-via 0,70–0,95 mm. |
+| F1/C1/C2 lite åt höger, R11–R13 0,4 mm upp, silk omflyttad (PANEL/AGGREGAT ovanför listorna) | Plats för listornas courtyard (16,8 mm hög). | DRC 0 (courtyard, silk). |
+| Ny Freerouting med 300 pass (100 lämnade BOOT och TX_DRV oanslutna). Sy-vior som bara band ihop två öar som tas bort tas nu bort automatiskt. | | DRC 0 med schematic parity, 0 oanslutna. Nätlista PASS. |
+| Lådan: väggfönster + öppna stiftkåpor i stället för trådslitsar och buntbandsklackar | VHR-huset ska in utifrån. | 54,6 × 38,4 × 19,2 mm (66,6 med kåpor). 0 kollisioner mot kortets STEP och mot en schablonkloss för inkopplat hus. |
+
+Simuleringen påverkas inte av kontakttypen (samma nät och värden). Omkörd: 133 kontroller, samma utfall som steg 10. ESD-känslighetskörningen använder de nya, kortare stubbarna.

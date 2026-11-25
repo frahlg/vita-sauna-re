@@ -1,0 +1,54 @@
+1
+00:00:01,000 --> 00:00:02,765
+Gör din bastu smart.
+
+2
+00:00:02,665 --> 00:00:09,211
+Ett litet kort mellan panelen och aggregatet,
+så är bastun med i Home Assistant.
+
+3
+00:00:09,411 --> 00:00:16,949
+Slå på, välj temperatur och timer från telefonen,
+väggplattan eller vredet på en M5Stack Dial.
+
+4
+00:00:17,149 --> 00:00:20,925
+Lägg till ljus med en RGB-list.
+
+5
+00:00:20,825 --> 00:00:28,181
+Och spela musik i bastun via en förstärkare,
+en högtalare och Music Assistant.
+
+6
+00:00:28,381 --> 00:00:29,911
+Och panelen?
+
+7
+00:00:29,811 --> 00:00:31,915
+Den fungerar som vanligt.
+
+8
+00:00:31,815 --> 00:00:36,976
+Ett relä kopplar panelen rakt till aggregatet
+när kortet inte styr.
+
+9
+00:00:37,176 --> 00:00:39,516
+Allt är öppen hårdvara.
+
+10
+00:00:39,416 --> 00:00:42,592
+Skriv ut lådan själv och beställ kortet.
+
+11
+00:00:42,492 --> 00:00:46,921
+Det är ritat och simulerat, men inte provat på
+bastun än.
+
+12
+00:00:46,821 --> 00:00:50,729
+Allt finns på GitHub, under frahlg,
+vita-sauna-re.
+

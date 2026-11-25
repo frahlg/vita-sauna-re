@@ -1,0 +1,56 @@
+== CONN=VH396
+CONN=VH396 JST VH 3,96 mm, S4P-VH (vinklad, med stopp): footprint Connector_JST:JST_VH_S4P-VH_1x04_P3.96mm_Horizontal, LCSC C160356, JLC ja, PCB placement ja -> ok
+ERC 0 (VH396)
+CONN=KK396 Molex KK 396, 41792-0004 (26-60-5040, vinklad): footprint Connector_Molex:Molex_KK-396_A-41792-0004_1x04_P3.96mm_Horizontal, LCSC C587094, JLC nej, PCB placement nej (bara schema/ERC) -> ok
+ERC 0 (KK396)
+CONN=MINIFIT42 Molex Mini-Fit Jr 5569-04A2 (39-30-1040, vinklad 2x2): footprint Connector_Molex:Molex_Mini-Fit_Jr_5569-04A2_2x02_P4.20mm_Horizontal, LCSC C293510, JLC ja, PCB placement nej (bara schema/ERC) -> ok
+ERC 0 (MINIFIT42)
+CONN=MICROFIT30 Molex Micro-Fit 3.0 43045-0400 (vinklad 2x2): footprint Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal, LCSC C122413, JLC ja, PCB placement nej (bara schema/ERC) -> ok
+ERC 0 (MICROFIT30)
+CONN=XH25 JST XH 2,5 mm S4B-XH-A (vinklad): footprint Connector_JST:JST_XH_S4B-XH-A_1x04_P2.50mm_Horizontal, LCSC C157925, JLC ja, PCB placement nej (bara schema/ERC) -> ok
+ERC 0 (XH25)
+CONN=VH396 JST VH 3,96 mm, S4P-VH (vinklad, med stopp): footprint Connector_JST:JST_VH_S4P-VH_1x04_P3.96mm_Horizontal, LCSC C160356, JLC ja, PCB placement ja -> ok
+ok
+ERC 0 (VH396)
+GND stitching vias: 78
+removed 2 dangling stitching vias
+ESD stub D3 -> J1.3: 1.47 mm edge-to-edge (3.12 mm centre), GND via 0.79 mm, circuit taps at kontaktdon
+ESD stub D4 -> J1.4: 1.47 mm edge-to-edge (3.12 mm centre), GND via 0.95 mm, circuit taps at kontaktdon
+ESD stub D5 -> J2.3: 1.47 mm edge-to-edge (3.12 mm centre), GND via 0.70 mm, circuit taps at diod
+saved /home/box/work/vita-sauna-re/hardware/dongle/vita-sauna-dongle.kicad_pcb
+DRC 0
+PASS
++ kicad-cli pcb export gerbers --output /home/box/work/vita-sauna-re/hardware/dongle/jlcpcb/gerber/ --layers F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts --subtract-soldermask --no-netlist /home/box/work/vita-sauna-re/hardware/dongle/vita-sauna-dongle.kicad_pcb
++ kicad-cli pcb export drill --output /home/box/work/vita-sauna-re/hardware/dongle/jlcpcb/gerber/ --format excellon --excellon-units mm --excellon-zeros-format decimal --excellon-separate-th /home/box/work/vita-sauna-re/hardware/dongle/vita-sauna-dongle.kicad_pcb
+/home/box/work/vita-sauna-re/hardware/dongle/jlcpcb/gerber-vita-sauna-dongle.zip
+CONN=VH396
+placed parts per board: 53
+SMT pads per board: 195
+THT pads per board: 12
+
+**Komponentsumma, 5 kort: 42.60 USD**
+PASS
+/home/box/cqvenv/lib/python3.13/site-packages/cadquery/utils.py:82: FutureWarning: save will be removed in the next release.
+  warn(f"{f.__name__} will be removed in the next release.", FutureWarning)
+outer [54.63, 38.4, 19.15] with hoods [66.63, 38.4, 19.15]
+collisions {} housing dummies {}
+board bounds in case [[-5.2  2.2  3. ]
+ [59.6 36.2 15.1]]
+wrote case-assembly.png
+wrote case-parts.png
+wrote case-with-board.png
+wrote case-with-board-lid.png
+wrote case-mated.png
+wrote case-connector.png
+wrote closed-east.png
+wrote closed-west.png
+wrote closed-top.png
+wrote closed-xray-top.png
+wrote exploded.png
+wrote bottom-underside.png
+wrote with-board-south.png
+wrote with-board-north.png
+INFO      [7 Tolerans] Monte Carlo 20 000 (R ±1 % likformig): min/max vid 4,75 / 5,25 V 3.004 / 3.368 V (gräns –) analytiskt, samma ekvation som ngspice-hörnen
+
+133 kontroller, 4 FALLERADE, 5 DOKUMENTERAD BEGRÄNSNING, 40 INFO
+== done (CONN=VH396)
