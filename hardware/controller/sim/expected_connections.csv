@@ -1,0 +1,248 @@
+# Hand-written expected connection table. Written from the datasheet pinouts and the
+# block diagram, NOT generated from scripts/design.py. check_netlist.py compares it with
+# the netlist that kicad-cli exports from the schematic, and with the pads in the PCB.
+# ref,pin,net,why  (net "NC" = pin must be unconnected)
+ref,pin,net,why
+J1,1,12V_IN,panel terminal 12V
+J1,2,GND,panel terminal GND
+J1,3,VIT_PANEL,panel white line (panel->box) - goes to relay NC
+J1,4,GRON,panel green line (box->panel)
+J2,1,12V_IN,aggregate terminal 12V (passes straight through)
+J2,2,GND,aggregate terminal GND
+J2,3,VIT_AGG,aggregate white line - relay COM A
+J2,4,GRON,green line passes straight through J1.4-J2.4
+J3,1,VIN,external 12V aux after polarity diode
+J3,2,GND,aux GND
+F1,1,12V_IN,PTC input
+F1,2,12V_FUSED,PTC output
+D1,2,12V_FUSED,SS34 anode (SMA pad 2 = A)
+D1,1,VIN,SS34 cathode -> VIN (reverse polarity)
+D2,1,VIN,SMAJ15A cathode on VIN
+D2,2,GND,SMAJ15A anode GND
+C1,1,VIN,bulk 50V
+C1,2,GND,
+C2,1,VIN,HF bypass
+C2,2,GND,
+U1,1,+5V,AP63205 FB (fixed 5V version senses output)
+U1,2,VIN,AP63205 EN tied to VIN
+U1,3,VIN,AP63205 VIN
+U1,4,GND,AP63205 GND
+U1,5,SW,AP63205 SW
+U1,6,BST,AP63205 BST
+C3,1,BST,bootstrap 100nF BST-SW
+C3,2,SW,
+L1,1,SW,4.7uH
+L1,2,+5V,
+C4,1,+5V,buck output 22uF
+C4,2,GND,
+C5,1,+5V,buck output 22uF
+C5,2,GND,
+U4,1,GND,AMS1117 GND/ADJ
+U4,2,+3V3,AMS1117 VOUT (tab)
+U4,3,+5V,AMS1117 VIN
+C6,1,+5V,LDO input
+C6,2,GND,
+C7,1,+3V3,LDO output 22uF
+C7,2,GND,
+J4,A1,GND,USB-C GND
+J4,A12,GND,
+J4,B1,GND,
+J4,B12,GND,
+J4,S1,GND,shield
+J4,A4,VBUS,
+J4,A9,VBUS,
+J4,B4,VBUS,
+J4,B9,VBUS,
+J4,A5,CC1,
+J4,B5,CC2,
+J4,A6,USB_DP,
+J4,B6,USB_DP,
+J4,A7,USB_DN,
+J4,B7,USB_DN,
+J4,A8,NC,SBU1
+J4,B8,NC,SBU2
+R21,1,CC1,5.1k Rd (UFP sink)
+R21,2,GND,
+R22,1,CC2,5.1k Rd
+R22,2,GND,
+U5,1,USB_DP,USBLC6 I/O1
+U5,6,USB_DP,USBLC6 I/O1
+U5,3,USB_DN,USBLC6 I/O2
+U5,4,USB_DN,USBLC6 I/O2
+U5,2,GND,
+U5,5,VBUS,
+D6,2,VBUS,B5819W anode on VBUS
+D6,1,+5V,cathode -> +5V (USB-only power)
+U3,1,GND,WROOM-1 pin1 GND
+U3,2,+3V3,3V3
+U3,3,EN,EN/CHIP_PU
+U3,4,RELAY_EN,IO4
+U3,5,IR_RX,IO5
+U3,6,IR_TX,IO6
+U3,7,RELAY_FB,IO7
+U3,8,I2S_BCLK,IO15
+U3,9,I2S_LRCLK,IO16
+U3,10,TX_3V3,IO17 UART1 TX
+U3,11,RX_W_3V3,IO18 UART1 RX
+U3,12,RX_G_3V3,IO8 UART2 RX
+U3,13,USB_DN,IO19 USB D-
+U3,14,USB_DP,IO20 USB D+
+U3,15,NC,IO3 strapping - unused
+U3,16,NC,IO46 strapping - unused
+U3,17,I2S_DOUT,IO9
+U3,18,AMP_SD,IO10
+U3,19,NC,IO11
+U3,20,NC,IO12
+U3,21,NC,IO13
+U3,22,NC,IO14
+U3,23,STATUS_LED,IO21
+U3,24,NC,IO47
+U3,25,NC,IO48
+U3,26,NC,IO45 strapping - unused
+U3,27,BOOT,IO0
+U3,28,NC,IO35
+U3,29,NC,IO36
+U3,30,NC,IO37
+U3,31,NC,IO38
+U3,32,NC,IO39
+U3,33,NC,IO40
+U3,34,NC,IO41
+U3,35,NC,IO42
+U3,36,NC,RXD0
+U3,37,NC,TXD0
+U3,38,I2C_SCL,IO2
+U3,39,I2C_SDA,IO1
+U3,40,GND,GND
+U3,41,GND,EPAD
+C8,1,+3V3,module bulk
+C8,2,GND,
+C9,1,+3V3,module bypass
+C9,2,GND,
+R23,1,+3V3,EN pull-up 10k
+R23,2,EN,
+C10,1,EN,EN delay 1uF
+C10,2,GND,
+SW1,1,BOOT,BOOT button
+SW1,2,BOOT,
+SW1,3,GND,
+SW1,4,GND,
+SW2,1,EN,RESET button
+SW2,2,EN,
+SW2,3,GND,
+SW2,4,GND,
+R24,1,+3V3,IO0 pull-up
+R24,2,BOOT,
+R25,1,STATUS_LED,LED series 1k
+R25,2,LED_A,
+D8,2,LED_A,LED anode
+D8,1,GND,LED cathode
+R26,1,I2C_SDA,4.7k pull-up
+R26,2,+3V3,
+R27,1,I2C_SCL,4.7k pull-up
+R27,2,+3V3,
+J8,1,I2C_SCL,Grove pin1 SCL
+J8,2,I2C_SDA,Grove pin2 SDA
+J8,3,+3V3,Grove pin3 VCC
+J8,4,GND,Grove pin4 GND
+J8,5,GND,mounting pad
+J8,6,GND,mounting pad
+R3,1,VIT_PANEL,white RX divider top 10k
+R3,2,RX_W_3V3,
+R4,1,RX_W_3V3,divider bottom 18k (5V -> 3.21V)
+R4,2,GND,
+D3,1,VIT_PANEL,ESD at panel terminal
+D3,2,GND,
+R5,1,GRON,green RX divider top 10k
+R5,2,RX_G_3V3,
+R6,1,RX_G_3V3,divider bottom 18k
+R6,2,GND,
+D4,1,GRON,ESD green
+D4,2,GND,
+D5,1,VIT_AGG,ESD at aggregate terminal
+D5,2,GND,
+U2,1,TX_OE_N,AHCT1G125 OE# (active low)
+U2,2,TX_3V3,A input from GPIO17
+U2,3,GND,
+U2,4,TX_5V,Y output
+U2,5,+5V,VCC 5V
+C11,1,+5V,U2 bypass
+C11,2,GND,
+R1,1,TX_5V,100R series out
+R1,2,TX_DRV,-> relay NO A
+R7,1,TX_3V3,F4 TX input idles high (UART idle) when GPIO floats
+R7,2,+3V3,
+R8,1,TX_OE_N,F4 buffer disabled unless relay contact B pulls OE# low
+R8,2,+5V,
+R9,1,TX_OE_N,divider to feedback
+R9,2,RELAY_FB,
+R10,1,RELAY_FB,22k bottom (5V -> 3.4V)
+R10,2,GND,
+R11,1,VIT_AGG,47k keeps aggregate line high during changeover
+R11,2,+5V,
+K1,1,+5V,coil +
+K1,8,RELAY_COIL,coil - to Q1 drain
+K1,3,VIT_AGG,pole A COM
+K1,4,VIT_PANEL,pole A NC - panel direct when unpowered (F5)
+K1,2,TX_DRV,pole A NO - ESP TX when energised
+K1,6,GND,pole B COM
+K1,7,TX_OE_N,pole B NO - enables buffer only when armature has moved
+K1,5,NC,pole B NC unused
+Q1,1,RELAY_G,AO3400A gate
+Q1,2,GND,source
+Q1,3,RELAY_COIL,drain
+R12,1,RELAY_EN,gate series 1k
+R12,2,RELAY_G,
+R13,1,RELAY_G,100k pull-down (relay off in reset)
+R13,2,GND,
+D7,1,+5V,flyback cathode
+D7,2,RELAY_COIL,flyback anode
+U7,1,GND,IRM-H638T GND
+U7,2,GND,IRM-H638T GND
+U7,3,IR_RX,OUT
+U7,4,IR_VCC,VCC
+R17,1,+3V3,IR supply filter 100R
+R17,2,IR_VCC,
+C12,1,IR_VCC,4.7uF
+C12,2,GND,
+Q2,1,IR_G,IR LED driver gate
+Q2,2,GND,
+Q2,3,IR_LED_K,
+R14,1,IR_TX,gate series
+R14,2,IR_G,
+R15,1,IR_G,gate pull-down
+R15,2,GND,
+R16,1,+5V,LED current 100R
+R16,2,IR_LED_A,
+R20,1,+5V,LED current 100R (parallel)
+R20,2,IR_LED_A,
+J7,1,IR_LED_A,IR LED anode terminal
+J7,2,IR_LED_K,IR LED cathode terminal
+U6,1,I2S_DOUT,MAX98357A DIN
+U6,2,AMP_GAIN,GAIN_SLOT
+U6,3,GND,
+U6,4,AMP_SDM,SD_MODE
+U6,5,NC,
+U6,6,NC,
+U6,7,+5V,VDD
+U6,8,+5V,VDD
+U6,9,SPK_P,OUTP
+U6,10,SPK_N,OUTN
+U6,11,GND,
+U6,12,NC,
+U6,13,NC,
+U6,14,I2S_LRCLK,LRCLK
+U6,15,GND,
+U6,16,I2S_BCLK,BCLK
+U6,17,GND,EP
+R18,1,AMP_SD,680k SD_MODE from GPIO10
+R18,2,AMP_SDM,
+R19,1,AMP_GAIN,0R to GND = 12 dB
+R19,2,GND,
+R28,1,AMP_GAIN,DNP 100k option to VDD
+R28,2,+5V,
+C13,1,+5V,amp bulk
+C13,2,GND,
+C14,1,+5V,amp bypass
+C14,2,GND,
+J6,1,SPK_P,speaker +
+J6,2,SPK_N,speaker -

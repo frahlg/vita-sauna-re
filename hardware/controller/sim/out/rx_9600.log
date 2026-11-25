@@ -1,0 +1,29 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * rx white + green at 9600 bd
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+srcw                                         5
+vit_panel                              4.96102
+rx_w                                   3.18923
+srcg                                         5
+gron                                   4.96185
+rx_g                                   3.18976
+vpp                                          5
+vpp#branch                        -3.81468e-06
+vpg#branch                        -0.000173394
+vpw#branch                        -0.000177179
+
+
+No. of Data Rows : 34681
+Note: Simulation executed from .control section 

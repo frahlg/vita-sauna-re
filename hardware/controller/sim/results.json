@@ -1,0 +1,257 @@
+{
+  "checks": [
+    {
+      "name": "RX vit: hognivå vid ESP",
+      "ok": true,
+      "value": "3.193 V",
+      "limit": ">= 2.475 och <= 3.60 V",
+      "note": ""
+    },
+    {
+      "name": "RX vit: lågnivå vid ESP",
+      "ok": true,
+      "value": "-0.000 V",
+      "limit": "<= 0.825 V",
+      "note": ""
+    },
+    {
+      "name": "RX vit: flanktid 10-90 %",
+      "ok": true,
+      "value": "0.25 us",
+      "limit": "< 5.2 us",
+      "note": ""
+    },
+    {
+      "name": "RX vit: avkodade byte",
+      "ok": true,
+      "value": "41 0F 00 08 00 58",
+      "limit": "41 0F 00 08 00 58",
+      "note": ""
+    },
+    {
+      "name": "RX gron: hognivå vid ESP",
+      "ok": true,
+      "value": "3.193 V",
+      "limit": ">= 2.475 och <= 3.60 V",
+      "note": ""
+    },
+    {
+      "name": "RX gron: lågnivå vid ESP",
+      "ok": true,
+      "value": "0.069 V",
+      "limit": "<= 0.825 V",
+      "note": ""
+    },
+    {
+      "name": "RX gron: flanktid 10-90 %",
+      "ok": true,
+      "value": "0.25 us",
+      "limit": "< 5.2 us",
+      "note": ""
+    },
+    {
+      "name": "RX gron: avkodade byte",
+      "ok": true,
+      "value": "00 00 1D 00 55 72",
+      "limit": "00 00 1D 00 55 72",
+      "note": ""
+    },
+    {
+      "name": "RX: delare vid 5,25 V (statisk)",
+      "ok": true,
+      "value": "3.375 V",
+      "limit": "<= 3.6 V",
+      "note": ""
+    },
+    {
+      "name": "TX: hognivå vid aggregatet",
+      "ok": true,
+      "value": "5.000 V",
+      "limit": ">= 3.5 V",
+      "note": "(ASSUMPTION last)"
+    },
+    {
+      "name": "TX: lågnivå vid aggregatet",
+      "ok": true,
+      "value": "0.090 V",
+      "limit": "<= 1.5 V",
+      "note": ""
+    },
+    {
+      "name": "TX: flanktid 10-90 %",
+      "ok": true,
+      "value": "0.10 us",
+      "limit": "< 5.2 us",
+      "note": ""
+    },
+    {
+      "name": "TX: avkodade byte vid aggregatet",
+      "ok": true,
+      "value": "41 0F 80 08 00 D8",
+      "limit": "41 0F 80 08 00 D8",
+      "note": ""
+    },
+    {
+      "name": "F5: NC_A och NO_A aldrig slutna samtidigt",
+      "ok": true,
+      "value": "max overlapp 0",
+      "limit": "0",
+      "note": ""
+    },
+    {
+      "name": "F4: 74AHCT-utgång av (OE# hög) när panelen är kopplad",
+      "ok": true,
+      "value": "min OE# 4.36 V när NC sluten",
+      "limit": ">= 2.0 V (VIH)",
+      "note": ""
+    },
+    {
+      "name": "F5: reset/oprogrammerad -> VIT_AGG följer panelen",
+      "ok": true,
+      "value": "max avvikelse 0.001 V",
+      "limit": "< 0.1 V",
+      "note": ""
+    },
+    {
+      "name": "F4: vilonivå VIT_AGG, ESP-läge utan sändning",
+      "ok": true,
+      "value": "min 5.000 V",
+      "limit": "> 3.5 V",
+      "note": ""
+    },
+    {
+      "name": "F4: ingen falsk startbit under omslaget 60-70 ms",
+      "ok": true,
+      "value": "min 4.962 V",
+      "limit": "> 3.5 V",
+      "note": ""
+    },
+    {
+      "name": "ESP-ram når aggregatet i ESP-läge",
+      "ok": true,
+      "value": "41 0F 80 08 00 D8",
+      "limit": "41 0F 80 08 00 D8",
+      "note": ""
+    },
+    {
+      "name": "F5: ESP hänger/reset (140 ms) -> tillbaka till panel",
+      "ok": true,
+      "value": "max avvikelse 0.001 V",
+      "limit": "< 0.1 V",
+      "note": ""
+    },
+    {
+      "name": "RELAY_FB: kontakt öppen -> hög",
+      "ok": true,
+      "value": "3.00 V",
+      "limit": "2.475..3.6 V",
+      "note": ""
+    },
+    {
+      "name": "RELAY_FB: kontakt sluten -> låg",
+      "ok": true,
+      "value": "0.00 V",
+      "limit": "<= 0.825 V",
+      "note": ""
+    },
+    {
+      "name": "Relä: spolström i drag",
+      "ok": true,
+      "value": "21.1 mA",
+      "limit": ">= 15.8 mA",
+      "note": ""
+    },
+    {
+      "name": "Relä: drainspik vid frånslag (frihjulsdiod)",
+      "ok": true,
+      "value": "5.74 V",
+      "limit": "< 30 V",
+      "note": ""
+    },
+    {
+      "name": "Relä: Vgs i drag",
+      "ok": true,
+      "value": "3.27 V",
+      "limit": "> 2.5 V (AO3400A Rds spec @2.5 V)",
+      "note": ""
+    },
+    {
+      "name": "Regulator: VIN max under 24 V-transient",
+      "ok": true,
+      "value": "19.20 V",
+      "limit": "< 32 V (AP63205)",
+      "note": ""
+    },
+    {
+      "name": "Regulator: +5 V inom tolerans (12 V och 24 V)",
+      "ok": true,
+      "value": "4.943..4.997 V",
+      "limit": "4.75..5.25 V",
+      "note": "(medelvärdesmodell, ingen rippel)"
+    },
+    {
+      "name": "Regulator: +3V3 inom tolerans med 500 mA-toppar",
+      "ok": true,
+      "value": "3.275..3.296 V",
+      "limit": "3.0..3.6 V",
+      "note": ""
+    }
+  ],
+  "input_current_12v_A": 0.547,
+  "tvs_note": "VIN klämd till 19.2 V; källa 1 Ohm antagen",
+  "all_pass": true,
+  "limits": {
+    "esp_vih": {
+      "value": 2.475,
+      "source": "ESP32-S3 VIH = 0.75 x VDD (datasheet, VDD 3.3 V)"
+    },
+    "esp_vil": {
+      "value": 0.825,
+      "source": "ESP32-S3 VIL = 0.25 x VDD"
+    },
+    "esp_vmax": {
+      "value": 3.6,
+      "source": "ESP32-S3 abs. max pin voltage VDD + 0.3 V"
+    },
+    "agg_vih": {
+      "value": 3.5,
+      "source": "ASSUMPTION: aggregatet har 5 V CMOS-ingang, VIH = 0.7 x 5 V"
+    },
+    "agg_vil": {
+      "value": 1.5,
+      "source": "ASSUMPTION: VIL = 0.3 x 5 V"
+    },
+    "edge_frac": {
+      "value": 0.05,
+      "source": "10-90 % flank < 5 % av bittiden"
+    },
+    "v5_min": {
+      "value": 4.75,
+      "source": "+5 V -5 % (74AHCT VCC min 4.5 V, MAX98357A 2.5-5.5 V)"
+    },
+    "v5_max": {
+      "value": 5.25,
+      "source": "+5 V +5 %"
+    },
+    "v33_min": {
+      "value": 3.0,
+      "source": "ESP32-S3-WROOM-1 VDD min 3.0 V"
+    },
+    "v33_max": {
+      "value": 3.6,
+      "source": "ESP32-S3-WROOM-1 VDD max 3.6 V"
+    },
+    "vin_max": {
+      "value": 32.0,
+      "source": "AP63205 VIN max 32 V"
+    },
+    "relay_on_ma": {
+      "value": 15.8,
+      "source": "G6K-2F-Y 5 V: must-operate 75 % av 5 V -> 15.8 mA genom 237 Ohm"
+    },
+    "drain_max": {
+      "value": 30.0,
+      "source": "AO3400A VDS max 30 V"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * power path: averaged (non-switching) models of ap63205 and ams1117-3.3
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+src                                          0
+a                                 -6.73183e-25
+b                                 -8.07819e-25
+vin                               -2.34801e-13
+ss                                           0
+b5                                           0
+p5i                                   -0.00318
+p5                                    -0.00318
+b3                                           0
+p3i                                     -0.004
+p3                                      -0.004
+vi3#branch                                0.08
+bldo#branch                              -0.08
+vi5#branch                               0.106
+bbuck#branch                            -0.106
+vss#branch                                   0
+vs#branch                         -6.73183e-25
+
+
+No. of Data Rows : 42887
+Note: Simulation executed from .control section 

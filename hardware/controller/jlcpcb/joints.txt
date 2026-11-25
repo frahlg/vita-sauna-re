@@ -1,0 +1,3 @@
+placed parts per board: 69
+SMT pads per board: 236
+THT pads per board: 18

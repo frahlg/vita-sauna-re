@@ -1,0 +1,8 @@
+# regenerable / large
+3d/*.step
+sim/out/*.dat
+jlcpcb/gerber/
+__pycache__/
+*.kicad_prl
+fp-info-cache
+*-backups/

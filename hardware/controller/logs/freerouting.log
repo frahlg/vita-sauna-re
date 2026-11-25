@@ -1,0 +1,77 @@
+2026-11-25 09:51:21.195 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-11-25 09:51:21.233 [main] ERROR 
+No X11 DISPLAY variable was set,
+or no headful library support was found,
+but this program performed an operation which requires it.
+java.awt.HeadlessException: 
+No X11 DISPLAY variable was set,
+or no headful library support was found,
+but this program performed an operation which requires it.
+	at sun.awt.HeadlessToolkit.getScreenSize(HeadlessToolkit.java:186) ~[?:?]
+	at app.freerouting.gui.MainApplication.main(MainApplication.java:269) ~[freerouting-1.9.0.jar:unspecified]
+2026-11-25 09:51:21.243 [main] ERROR Exception in FRAnalytics.trackAnonymousAction: Cannot invoke "app.freerouting.management.SegmentClient.track(String, String, String, app.freerouting.management.segment.Properties)" because "app.freerouting.management.FRAnalytics.analytics" is null
+java.lang.NullPointerException: Cannot invoke "app.freerouting.management.SegmentClient.track(String, String, String, app.freerouting.management.segment.Properties)" because "app.freerouting.management.FRAnalytics.analytics" is null
+	at app.freerouting.management.FRAnalytics.trackAnonymousAction(FRAnalytics.java:139) [freerouting-1.9.0.jar:unspecified]
+	at app.freerouting.management.FRAnalytics.exceptionThrown(FRAnalytics.java:323) [freerouting-1.9.0.jar:unspecified]
+	at app.freerouting.gui.DefaultExceptionHandler.handleException(DefaultExceptionHandler.java:15) [freerouting-1.9.0.jar:unspecified]
+	at app.freerouting.gui.DefaultExceptionHandler.uncaughtException(DefaultExceptionHandler.java:29) [freerouting-1.9.0.jar:unspecified]
+	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:695) [?:?]
+	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:690) [?:?]
+	at java.lang.Thread.dispatchUncaughtException(Thread.java:2902) [?:?]
+2026-11-25 09:51:32.058 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-11-25 09:51:32.091 [main] INFO  Settings were loaded from freerouting.json
+2026-11-25 09:51:32.092 [main] ERROR 
+No X11 DISPLAY variable was set,
+or no headful library support was found,
+but this program performed an operation which requires it.
+java.awt.HeadlessException: 
+No X11 DISPLAY variable was set,
+or no headful library support was found,
+but this program performed an operation which requires it.
+	at sun.awt.HeadlessToolkit.getScreenSize(HeadlessToolkit.java:186) ~[?:?]
+	at app.freerouting.gui.MainApplication.main(MainApplication.java:269) ~[freerouting-1.9.0.jar:unspecified]
+2026-11-25 09:51:32.101 [main] ERROR Exception in FRAnalytics.trackAnonymousAction: Cannot invoke "app.freerouting.management.SegmentClient.track(String, String, String, app.freerouting.management.segment.Properties)" because "app.freerouting.management.FRAnalytics.analytics" is null
+java.lang.NullPointerException: Cannot invoke "app.freerouting.management.SegmentClient.track(String, String, String, app.freerouting.management.segment.Properties)" because "app.freerouting.management.FRAnalytics.analytics" is null
+	at app.freerouting.management.FRAnalytics.trackAnonymousAction(FRAnalytics.java:139) [freerouting-1.9.0.jar:unspecified]
+	at app.freerouting.management.FRAnalytics.exceptionThrown(FRAnalytics.java:323) [freerouting-1.9.0.jar:unspecified]
+	at app.freerouting.gui.DefaultExceptionHandler.handleException(DefaultExceptionHandler.java:15) [freerouting-1.9.0.jar:unspecified]
+	at app.freerouting.gui.DefaultExceptionHandler.uncaughtException(DefaultExceptionHandler.java:29) [freerouting-1.9.0.jar:unspecified]
+	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:695) [?:?]
+	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:690) [?:?]
+	at java.lang.Thread.dispatchUncaughtException(Thread.java:2902) [?:?]
+2026-11-25 09:51:43.869 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-11-25 09:51:43.903 [main] INFO  Settings were loaded from freerouting.json
+2026-11-25 09:51:44.920 [main] INFO  Opening '/tmp/vita-sauna-controller.dsn'...
+2026-11-25 09:52:05.928 [Thread-22] INFO  Starting auto-routing...
+2026-11-25 09:52:20.561 [Thread-22] INFO  Auto-routing was completed in 14.63 seconds.
+2026-11-25 09:52:20.662 [Thread-22] INFO  Starting route optimization on 1 thread...
+2026-11-25 09:52:25.126 [Thread-22] INFO  Route optimization was completed in 4.46 seconds.
+2026-11-25 09:52:25.135 [Thread-22] INFO  Saving '/home/box/work/vita-sauna-re/hardware/controller/routing/vita-sauna-controller.ses'...
+2026-11-25 09:52:46.079 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-11-25 09:52:46.116 [main] INFO  Settings were loaded from freerouting.json
+2026-11-25 09:52:47.131 [main] INFO  Opening '/tmp/vita-sauna-controller.dsn'...
+2026-11-25 09:53:08.143 [Thread-22] INFO  Starting auto-routing...
+2026-11-25 09:53:22.772 [Thread-22] INFO  Auto-routing was completed in 14.63 seconds.
+2026-11-25 09:53:22.873 [Thread-22] INFO  Starting route optimization on 1 thread...
+2026-11-25 09:53:27.753 [Thread-22] INFO  Route optimization was completed in 4.88 seconds.
+2026-11-25 09:53:27.765 [Thread-22] INFO  Saving '/home/box/work/vita-sauna-re/hardware/controller/routing/vita-sauna-controller.ses'...
+2026-11-25 09:53:55.848 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-11-25 09:53:55.885 [main] INFO  Settings were loaded from freerouting.json
+2026-11-25 09:53:56.902 [main] INFO  Opening '/tmp/vita-sauna-controller.dsn'...
+2026-11-25 09:53:57.292 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.5.0
+2026-11-25 09:54:18.322 [Thread-22] INFO  Starting auto-routing...
+2026-11-25 09:54:28.667 [Thread-22] INFO  Auto-routing was completed in 10.34 seconds.
+2026-11-25 09:54:28.770 [Thread-22] INFO  Starting route optimization on 1 thread...
+2026-11-25 09:54:33.595 [Thread-22] INFO  Route optimization was completed in 4.82 seconds.
+2026-11-25 09:54:33.608 [Thread-22] INFO  Saving '/home/box/work/vita-sauna-re/hardware/controller/routing/vita-sauna-controller.ses'...
+2026-11-25 09:55:11.034 [main] INFO  Freerouting v1.9.0 (build-date: 2023-10-30)
+2026-11-25 09:55:11.070 [main] INFO  Settings were loaded from freerouting.json
+2026-11-25 09:55:12.088 [main] INFO  Opening '/tmp/vita-sauna-controller.dsn'...
+2026-11-25 09:55:12.489 [ForkJoinPool.commonPool-worker-1] INFO  New version available: v2.5.0
+2026-11-25 09:55:33.044 [Thread-22] INFO  Starting auto-routing...
+2026-11-25 09:55:46.390 [Thread-22] WARN  There were only 17.35 changes in the last 20 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-11-25 09:55:51.075 [Thread-22] WARN  There were only 7.00 changes in the last 40 passes, so it's very likely that autorouter can't improve the result much further. It is recommended to stop it and finish the board manually.
+2026-11-25 09:55:55.252 [Thread-22] INFO  Auto-routing was completed in 22.21 seconds.
+2026-11-25 09:55:55.354 [Thread-22] INFO  Starting route optimization on 1 thread...
+2026-11-25 09:56:00.376 [Thread-22] INFO  Route optimization was completed in 5.02 seconds.
+2026-11-25 09:56:00.387 [Thread-22] INFO  Saving '/home/box/work/vita-sauna-re/hardware/controller/routing/vita-sauna-controller.ses'...

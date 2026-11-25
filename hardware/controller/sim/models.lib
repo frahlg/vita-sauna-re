@@ -1,0 +1,27 @@
+* Shared models for the Vita sauna controller simulations (ngspice 44).
+* Values from datasheets where available; otherwise marked ASSUMPTION.
+
+* AO3400A (Vth 0.65..1.45 V, Rds(on) 48 mOhm @2.5 V) - level-1 fit, not vendor model
+.model AO3400A NMOS (LEVEL=1 VTO=1.05 KP=12 LAMBDA=0.01 RD=0.02 RS=0.02 CGSO=6e-10 CGDO=8e-11 CBD=7.5e-11)
+* 1N4148W
+.model D1N4148 D (IS=2.52n RS=0.568 N=1.752 BV=100 IBV=100u CJO=4p TT=20n)
+* SS34 / B5819W Schottky (approx: 0.5 V @ 3 A)
+.model DSS34 D (IS=3u RS=0.04 N=1.1 CJO=200p BV=40 IBV=1m)
+* SMAJ15A: VBR 16.7..18.5 V, VC 24.4 V @ 16.4 A -> RS ~ (24.4-17.6)/16.4 = 0.41 Ohm
+.model DSMAJ15A D (IS=1p RS=0.41 N=1 BV=17.6 IBV=1m CJO=1n)
+* PESD5V0S1BA (bidirectional, 35 pF) - only its capacitance matters at 9600 Bd
+* (modelled as 35 pF to GND in the netlists)
+
+* 74AHCT1G125: TTL input threshold 1.4 V (VIH 2.0 / VIL 0.8 V), push-pull out, OE# active low.
+* Output resistance ASSUMPTION 50 Ohm (datasheet: VOH 3.8 V @ -8 mA, VCC 4.5 V -> <= 87 Ohm).
+.subckt AHCT125 A OEN Y VCC GND
+Blog n1 GND V = V(VCC) * (0.5 + 0.5*tanh((V(A,GND)-1.4)*20))
+Rdrv n1 n2 50
+Sen n2 Y en GND SWEN
+Ben en GND V = 0.5 - 0.5*tanh((V(OEN,GND)-1.4)*20)
+.model SWEN SW (VT=0.5 VH=0.05 RON=0.5 ROFF=1e9)
+Cy Y GND 4p
+.ends AHCT125
+
+* Voltage-controlled switch used for relay contacts (G6K: 100 mOhm contact)
+.model SWC SW (VT=0.5 VH=0.01 RON=0.1 ROFF=1e10)

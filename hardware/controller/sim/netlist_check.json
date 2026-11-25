@@ -1,0 +1,18 @@
+{
+ "expected_pins": 243,
+ "schematic_pins": 243,
+ "pcb_pins": 243,
+ "nets": 47,
+ "invariants": {
+  "panel and TX never share a node": true,
+  "aggregate white is relay COM A": true,
+  "NC contact goes to panel white": true,
+  "buffer OE# pulled up to 5V": true,
+  "OE# only pulled low by contact B NO": true,
+  "relay gate pulled down": true,
+  "flyback across coil": true,
+  "green line straight through": true
+ },
+ "errors": [],
+ "passed": true
+}

@@ -1,0 +1,43 @@
+* Power path: averaged (non-switching) models of AP63205 and AMS1117-3.3
+.include models.lib
+* source: 12 V, 24 V for 1 ms at 30 ms (rise 10 us), ASSUMPTION source+cable 1 Ohm
+Vs src 0 PWL(0 0 1m 12 30m 12 30.01m 24 31m 24 31.5m 12 60m 12)
+Rsrc src a 1
+* PTC 1812L110/33MR cold resistance 0.2 Ohm (datasheet max)
+Rptc a b 0.2
+D1 b vin DSS34
+D2 0 vin DSMAJ15A
+C1 vin 0 10u
+C2 vin 0 100n
+* --- AP63205 averaged: Vout = min(5, VIN - drop) with 4 ms soft start, UVLO 3.8 V, eta 88 %
+Vss ss 0 PWL(0 0 1.2m 0 5.2m 1)
+Bbuck b5 0 V = (v(vin) > 3.8) ? min(5*v(ss), v(vin)-0.4) : 0
+Rbo b5 p5i 0.03
+Vi5 p5i p5 0
+Bin vin 0 I = (v(vin) > 3.8) ? max(i(Vi5),0)*v(p5)/(0.88*max(v(vin),3.8)) : 0
+C4 p5 0 22u
+C5 p5 0 22u
+C6 p5 0 10u
+* --- AMS1117-3.3 averaged: dropout 1.1 V, 5 mA quiescent
+Bldo b3 0 V = min(3.3, max(v(p5)-1.1, 0))
+Rlo b3 p3i 0.05
+Vi3 p3i p3 0
+Bq p5 0 I = max(i(Vi3),0) + 5m
+C7 p3 0 22u
+C8 p3 0 10u
+* --- loads: ESP 80 mA + Wi-Fi bursts 500 mA (2 ms every 10 ms) on 3V3;
+*     5 V: relay 21 mA, amp 0.4 A from 20 ms with 0.9 A peaks, IR LED 75 mA bursts
+Iesp p3 0 PULSE(0.08 0.5 8m 10u 10u 2m 10m)
+Irel p5 0 21m
+Iamp p5 0 PULSE(0 0.9 20m 50u 50u 0.5m 1m)
+Iamp0 p5 0 PWL(0 0 20m 0 20.1m 0.4)
+Iir p5 0 PULSE(0 75m 40m 1u 1u 13u 26u)
+
+.control
+set filetype=ascii
+set wr_singlescale
+set wr_vecnames
+tran 2e-06 0.06
+wrdata /home/box/work/vita-sauna-re/hardware/controller/sim/out/power_12v_24v.dat v(src) v(vin) v(p5) v(p3) i(Vs)
+.endc
+.end

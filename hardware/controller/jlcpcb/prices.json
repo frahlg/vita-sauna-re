@@ -1,0 +1,752 @@
+{
+ "fetched": "2026-11-25 10:02 Europe/Stockholm",
+ "boards": 5,
+ "rows": [
+  {
+   "lcsc": "C13585",
+   "mpn": "CL31A106KBHNNNE",
+   "refs": [
+    "C1"
+   ],
+   "qty": 1,
+   "cls": "base",
+   "pref": false,
+   "stock": 3808396,
+   "order": 9,
+   "least": 5,
+   "loss": 4,
+   "unit": 0.1165,
+   "line": 1.0485,
+   "desc": "10uF 50V X5R ±10% 1206 Multilayer Ceramic Capacitors MLCC - SMD/SMT RO"
+  },
+  {
+   "lcsc": "C15849",
+   "mpn": "CL10A105KB8NNNC",
+   "refs": [
+    "C10"
+   ],
+   "qty": 1,
+   "cls": "base",
+   "pref": false,
+   "stock": 11597228,
+   "order": 20,
+   "least": 20,
+   "loss": 10,
+   "unit": 0.0141,
+   "line": 0.282,
+   "desc": "1uF 50V X5R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROH"
+  },
+  {
+   "lcsc": "C19666",
+   "mpn": "CL10A475KO8NNNC",
+   "refs": [
+    "C12"
+   ],
+   "qty": 1,
+   "cls": "base",
+   "pref": false,
+   "stock": 2724340,
+   "order": 20,
+   "least": 20,
+   "loss": 10,
+   "unit": 0.0169,
+   "line": 0.33799999999999997,
+   "desc": "16V 4.7uF X5R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT R"
+  },
+  {
+   "lcsc": "C14663",
+   "mpn": "CC0603KRX7R9BB104",
+   "refs": [
+    "C2",
+    "C3",
+    "C9",
+    "C11",
+    "C14"
+   ],
+   "qty": 5,
+   "cls": "base",
+   "pref": false,
+   "stock": 50187618,
+   "order": 40,
+   "least": 20,
+   "loss": 15,
+   "unit": 0.0052,
+   "line": 0.208,
+   "desc": "100nF 50V X7R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT R"
+  },
+  {
+   "lcsc": "C12891",
+   "mpn": "CL31A226KAHNNNE",
+   "refs": [
+    "C4",
+    "C5"
+   ],
+   "qty": 2,
+   "cls": "base",
+   "pref": false,
+   "stock": 2503203,
+   "order": 14,
+   "least": 5,
+   "loss": 4,
+   "unit": 0.1029,
+   "line": 1.4406,
+   "desc": "22uF 25V X5R ±10% 1206 Multilayer Ceramic Capacitors MLCC - SMD/SMT RO"
+  },
+  {
+   "lcsc": "C15850",
+   "mpn": "CL21A106KAYNNNE",
+   "refs": [
+    "C6",
+    "C8",
+    "C13"
+   ],
+   "qty": 3,
+   "cls": "base",
+   "pref": false,
+   "stock": 9171411,
+   "order": 25,
+   "least": 20,
+   "loss": 10,
+   "unit": 0.031,
+   "line": 0.775,
+   "desc": "10uF 25V X5R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT RO"
+  },
+  {
+   "lcsc": "C45783",
+   "mpn": "CL21A226MAQNNNE",
+   "refs": [
+    "C7"
+   ],
+   "qty": 1,
+   "cls": "base",
+   "pref": false,
+   "stock": 4562054,
+   "order": 9,
+   "least": 5,
+   "loss": 4,
+   "unit": 0.1085,
+   "line": 0.9765,
+   "desc": "22uF 25V X5R ±20% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT RO"
+  },
+  {
+   "lcsc": "C8678",
+   "mpn": "SS34",
+   "refs": [
+    "D1"
+   ],
+   "qty": 1,
+   "cls": "base",
+   "pref": false,
+   "stock": 2280092,
+   "order": 13,
+   "least": 5,
+   "loss": 8,
+   "unit": 0.0345,
+   "line": 0.4485,
+   "desc": "-55℃~+125℃ 3A 40V 500uA@40V 550mV@3A Independent SMA(DO-214AC) Schottk"
+  },
+  {
+   "lcsc": "C113958",
+   "mpn": "SMAJ15A",
+   "refs": [
+    "D2"
+   ],
+   "qty": 1,
+   "cls": "expand",
+   "pref": false,
+   "stock": 54767,
+   "order": 9,
+   "least": 5,
+   "loss": 4,
+   "unit": 0.0423,
+   "line": 0.3807,
+   "desc": "-65℃~+150℃ 15V 16.4A@10/1000us 18.5V 1uA 24.4V 400W@10/1000us TVS Unid"
+  },
+  {
+   "lcsc": "C19224",
+   "mpn": "PESD5V0S1BA,115",
+   "refs": [
+    "D3",
+    "D4",
+    "D5"
+   ],
+   "qty": 3,
+   "cls": "expand",
+   "pref": false,
+   "stock": 126381,
+   "order": 21,
+   "least": 20,
+   "loss": 6,
+   "unit": 0.0695,
+   "line": 1.4595000000000002,
+   "desc": "-55℃~+150℃ 12A@8/20us 130W@8/20us 14V 35pF 5V 5nA 9.5V Bidirectional E"
+  },
+  {
+   "lcsc": "C8598",
+   "mpn": "B5819W SL",
+   "refs": [
+    "D6"
+   ],
+   "qty": 1,
+   "cls": "base",
+   "pref": false,
+   "stock": 905163,
+   "order": 20,
+   "least": 20,
+   "loss": 8,
+   "unit": 0.0245,
+   "line": 0.49,
+   "desc": "1A 40V 600mV@1A 9A Independent SOD-123 Schottky Diodes ROHS"
+  },
+  {
+   "lcsc": "C81598",
+   "mpn": "1N4148W",
+   "refs": [
+    "D7"
+   ],
+   "qty": 1,
+   "cls": "base",
+   "pref": false,
+   "stock": 4284460,
+   "order": 19,
+   "least": 15,
+   "loss": 14,
+   "unit": 0.0123,
+   "line": 0.2337,
+   "desc": "150mA 1A 1V@50mA 1uA@75V 400mW 4ns 75V Independent SOD-123 Switching D"
+  },
+  {
+   "lcsc": "C2286",
+   "mpn": "KT-0603R",
+   "refs": [
+    "D8"
+   ],
+   "qty": 1,
+   "cls": "base",
+   "pref": false,
+   "stock": 8104531,
+   "order": 20,
+   "least": 20,
+   "loss": 10,
+   "unit": 0.0077,
+   "line": 0.154,
+   "desc": "-40℃~+85℃ 1.6mm x 0.8mm square LED 1.8V~2.4V 120° 20mA 300mcd 40mW 615"
+  },
+  {
+   "lcsc": "C142747",
+   "mpn": "1812L110/33MR",
+   "refs": [
+    "F1"
+   ],
+   "qty": 1,
+   "cls": "expand",
+   "pref": false,
+   "stock": 34976,
+   "order": 7,
+   "least": 5,
+   "loss": 2,
+   "unit": 0.1403,
+   "line": 0.9821000000000001,
+   "desc": "-40℃~+85℃ 1.1A 1.95A 200mΩ 20A 2mm 3.41mm 33V 4.73mm 500ms 60mΩ 800mW "
+  },
+  {
+   "lcsc": "C2827883",
+   "mpn": "DB128L-5.08-4P-GN-S",
+   "refs": [
+    "J1",
+    "J2"
+   ],
+   "qty": 2,
+   "cls": "expand",
+   "pref": false,
+   "stock": 17267,
+   "order": 10,
+   "least": 2,
+   "loss": 0,
+   "unit": 0.3873,
+   "line": 3.8729999999999998,
+   "desc": "-40℃~+105℃ 1 12~22 14.1mm 16A 1x4P 2.5 300V 4 4P 5.08mm Green M2 Throu"
+  },
+  {
+   "lcsc": "C395868",
+   "mpn": "DB128L-5.08-2P-GN-S",
+   "refs": [
+    "J3"
+   ],
+   "qty": 1,
+   "cls": "expand",
+   "pref": false,
+   "stock": 37369,
+   "order": 5,
+   "least": 2,
+   "loss": 0,
+   "unit": 0.2065,
+   "line": 1.0325,
+   "desc": "-40℃~+105℃ 1 12~22 14.1mm 16A 1x2P 2 2.5 2P 300V 5.08mm Green M2 Throu"
+  },
+  {
+   "lcsc": "C165948",
+   "mpn": "TYPE-C-31-M-12",
+   "refs": [
+    "J4"
+   ],
+   "qty": 1,
+   "cls": "expand",
+   "pref": false,
+   "stock": 438526,
+   "order": 5,
+   "least": 2,
+   "loss": 0,
+   "unit": 0.1871,
+   "line": 0.9355,
+   "desc": "-30℃~+80℃ 1 10,000 cycles 16P 20V 5A 7.35mm Female Surface Mount, Righ"
+  },
+  {
+   "lcsc": "C466970",
+   "mpn": "DB125-3.5-2P-GN-S",
+   "refs": [
+    "J7",
+    "J6"
+   ],
+   "qty": 2,
+   "cls": "expand",
+   "pref": false,
+   "stock": 17570,
+   "order": 10,
+   "least": 2,
+   "loss": 0,
+   "unit": 0.1832,
+   "line": 1.832,
+   "desc": "-40℃~+105℃ 1 1 10A 16~28 1x2P 2 2P 3.5mm 300V 8.6mm Green M2 Through H"
+  },
+  {
+   "lcsc": "C46533591",
+   "mpn": "ZX-PH2.0-4PWT",
+   "refs": [
+    "J8"
+   ],
+   "qty": 1,
+   "cls": "expand",
+   "pref": false,
+   "stock": 10539,
+   "order": 5,
+   "least": 2,
+   "loss": 0,
+   "unit": 0.0618,
+   "line": 0.309,
+   "desc": "SMD,P=2mm,卧贴 Wire To Board Connector ROHS"
+  },
+  {
+   "lcsc": "C2982926",
+   "mpn": "G6K-2F-Y-5V",
+   "refs": [
+    "K1"
+   ],
+   "qty": 1,
+   "cls": "expand",
+   "pref": false,
+   "stock": 14607,
+   "order": 5,
+   "least": 1,
+   "loss": 0,
+   "unit": 1.1238,
+   "line": 5.619,
+   "desc": "-40℃~+70℃ 100mW 100mΩ 1A 237Ω 300mA@125VAC、1A@30VDC 3ms 3ms 5V 60V@DC、"
+  },
+  {
+   "lcsc": "C57269",
+   "mpn": "SWPA4030S4R7MT",
+   "refs": [
+    "L1"
+   ],
+   "qty": 1,
+   "cls": "expand",
+   "pref": false,
+   "stock": 46623,
+   "order": 10,
+   "least": 5,
+   "loss": 5,
+   "unit": 0.0531,
+   "line": 0.531,
+   "desc": "2A 3.2A 4.7uH 78mΩ ±20% SMD,4x4mm Power Inductors ROHS"
+  },
+  {
+   "lcsc": "C20917",
+   "mpn": "AO3400A",
+   "refs": [
+    "Q1",
+    "Q2"
+   ],
+   "qty": 2,
+   "cls": "base",
+   "pref": false,
+   "stock": 1356129,
+   "order": 14,
+   "least": 5,
+   "loss": 4,
+   "unit": 0.0787,
+   "line": 1.1018000000000001,
+   "desc": "-55℃~+150℃ 1 N-channel 1.45V 1.4W 30V 48mΩ@2.5V 5.7A 50pF 630pF 75pF 7"
+  },
+  {
+   "lcsc": "C22775",
+   "mpn": "0603WAF1000T5E",
+   "refs": [
+    "R1",
+    "R17",
+    "R14",
+    "R16",
+    "R20"
+   ],
+   "qty": 5,
+   "cls": "base",
+   "pref": false,
+   "stock": 12359665,
+   "order": 35,
+   "least": 20,
+   "loss": 10,
+   "unit": 0.0017,
+   "line": 0.0595,
+   "desc": "-55℃~+155℃ 100mW 100Ω 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip "
+  },
+  {
+   "lcsc": "C31850",
+   "mpn": "0603WAF2202T5E",
+   "refs": [
+    "R10"
+   ],
+   "qty": 1,
+   "cls": "base",
+   "pref": false,
+   "stock": 2104037,
+   "order": 20,
+   "least": 20,
+   "loss": 10,
+   "unit": 0.0042,
+   "line": 0.08399999999999999,
+   "desc": "-55℃~+155℃ 100mW 22kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip "
+  },
+  {
+   "lcsc": "C25819",
+   "mpn": "0603WAF4702T5E",
+   "refs": [
+    "R11"
+   ],
+   "qty": 1,
+   "cls": "base",
+   "pref": false,
+   "stock": 2760156,
+   "order": 20,
+   "least": 20,
+   "loss": 10,
+   "unit": 0.0036,
+   "line": 0.072,
+   "desc": "-55℃~+155℃ 100mW 47kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip "
+  },
+  {
+   "lcsc": "C25803",
+   "mpn": "0603WAF1003T5E",
+   "refs": [
+    "R13",
+    "R15"
+   ],
+   "qty": 2,
+   "cls": "base",
+   "pref": false,
+   "stock": 12310465,
+   "order": 20,
+   "least": 20,
+   "loss": 10,
+   "unit": 0.0026,
+   "line": 0.052,
+   "desc": "-55℃~+155℃ 100kΩ 100mW 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip"
+  },
+  {
+   "lcsc": "C25822",
+   "mpn": "0603WAF6803T5E",
+   "refs": [
+    "R18"
+   ],
+   "qty": 1,
+   "cls": "expand",
+   "pref": true,
+   "stock": 929487,
+   "order": 20,
+   "least": 20,
+   "loss": 10,
+   "unit": 0.0015,
+   "line": 0.03,
+   "desc": "-55℃~+155℃ 100mW 680kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip"
+  },
+  {
+   "lcsc": "C21189",
+   "mpn": "0603WAF0000T5E",
+   "refs": [
+    "R19"
+   ],
+   "qty": 1,
+   "cls": "base",
+   "pref": false,
+   "stock": 14727952,
+   "order": 20,
+   "least": 20,
+   "loss": 10,
+   "unit": 0.002,
+   "line": 0.04,
+   "desc": "-55℃~+155℃ 0Ω 100mW 75V Thick Film Resistor ±1% 0603 Chip Resistor - S"
+  },
+  {
+   "lcsc": "C23186",
+   "mpn": "0603WAF5101T5E",
+   "refs": [
+    "R21",
+    "R22"
+   ],
+   "qty": 2,
+   "cls": "base",
+   "pref": false,
+   "stock": 17565830,
+   "order": 20,
+   "least": 20,
+   "loss": 10,
+   "unit": 0.0015,
+   "line": 0.03,
+   "desc": "-55℃~+155℃ 100mW 5.1kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip"
+  },
+  {
+   "lcsc": "C25804",
+   "mpn": "0603WAF1002T5E",
+   "refs": [
+    "R23",
+    "R24",
+    "R3",
+    "R5",
+    "R7",
+    "R9"
+   ],
+   "qty": 6,
+   "cls": "base",
+   "pref": false,
+   "stock": 40555391,
+   "order": 40,
+   "least": 20,
+   "loss": 10,
+   "unit": 0.0017,
+   "line": 0.06799999999999999,
+   "desc": "-55℃~+155℃ 100mW 10kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip "
+  },
+  {
+   "lcsc": "C21190",
+   "mpn": "0603WAF1001T5E",
+   "refs": [
+    "R25",
+    "R12"
+   ],
+   "qty": 2,
+   "cls": "base",
+   "pref": false,
+   "stock": 38344973,
+   "order": 20,
+   "least": 20,
+   "loss": 10,
+   "unit": 0.0015,
+   "line": 0.03,
+   "desc": "-55℃~+155℃ 100mW 1kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip R"
+  },
+  {
+   "lcsc": "C23162",
+   "mpn": "0603WAF4701T5E",
+   "refs": [
+    "R26",
+    "R27",
+    "R8"
+   ],
+   "qty": 3,
+   "cls": "base",
+   "pref": false,
+   "stock": 18376914,
+   "order": 25,
+   "least": 20,
+   "loss": 10,
+   "unit": 0.0018,
+   "line": 0.045,
+   "desc": "-55℃~+155℃ 100mW 4.7kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip"
+  },
+  {
+   "lcsc": "C25810",
+   "mpn": "0603WAF1802T5E",
+   "refs": [
+    "R4",
+    "R6"
+   ],
+   "qty": 2,
+   "cls": "base",
+   "pref": false,
+   "stock": 677513,
+   "order": 20,
+   "least": 20,
+   "loss": 10,
+   "unit": 0.0022,
+   "line": 0.044000000000000004,
+   "desc": "-55℃~+155℃ 100mW 18kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip "
+  },
+  {
+   "lcsc": "C318884",
+   "mpn": "TS-1187A-B-A-B",
+   "refs": [
+    "SW1",
+    "SW2"
+   ],
+   "qty": 2,
+   "cls": "base",
+   "pref": false,
+   "stock": 664351,
+   "order": 18,
+   "least": 5,
+   "loss": 8,
+   "unit": 0.0197,
+   "line": 0.35459999999999997,
+   "desc": "-30℃~+85℃ 1.5mm 1.6N 100,000 cycles 12V 5.1mm 5.1mm 50mA Gold No Round"
+  },
+  {
+   "lcsc": "C2071056",
+   "mpn": "AP63205WU-7",
+   "refs": [
+    "U1"
+   ],
+   "qty": 1,
+   "cls": "expand",
+   "pref": false,
+   "stock": 33614,
+   "order": 5,
+   "least": 2,
+   "loss": 0,
+   "unit": 0.4636,
+   "line": 2.318,
+   "desc": "-40℃~+85℃@(TA) 1 1.1MHz 22uA 2A 3.8V~32V 5V Buck Built-in Fixed Overcu"
+  },
+  {
+   "lcsc": "C7484",
+   "mpn": "SN74AHCT1G125DBVR",
+   "refs": [
+    "U2"
+   ],
+   "qty": 1,
+   "cls": "expand",
+   "pref": false,
+   "stock": 22182,
+   "order": 7,
+   "least": 5,
+   "loss": 2,
+   "unit": 0.11,
+   "line": 0.77,
+   "desc": "-40℃~+125℃ 1 1 10uA 4.5V~5.5V 6.5ns@5V,15pF 74AHCT 8mA 8mA Output enab"
+  },
+  {
+   "lcsc": "C2913204",
+   "mpn": "ESP32-S3-WROOM-1-N8R2",
+   "refs": [
+    "U3"
+   ],
+   "qty": 1,
+   "cls": "expand",
+   "pref": false,
+   "stock": 9113,
+   "order": 5,
+   "least": 1,
+   "loss": 0,
+   "unit": 4.6704,
+   "line": 23.352,
+   "desc": "-40℃~+85℃ -98.2dBm 2.4GHz 20.5dBm 355mA 3V~3.6V 97mA Bluetooth5.0 ESP3"
+  },
+  {
+   "lcsc": "C6186",
+   "mpn": "AMS1117-3.3",
+   "refs": [
+    "U4"
+   ],
+   "qty": 1,
+   "cls": "base",
+   "pref": false,
+   "stock": 1216041,
+   "order": 5,
+   "least": 2,
+   "loss": 0,
+   "unit": 0.2015,
+   "line": 1.0075,
+   "desc": "-40℃~+125℃ 0.003%Vout 1 1.1V@(800mA) 15V 1A 3.3V 5mA 72dB@(120Hz) Fixe"
+  },
+  {
+   "lcsc": "C7519",
+   "mpn": "USBLC6-2SC6",
+   "refs": [
+    "U5"
+   ],
+   "qty": 1,
+   "cls": "expand",
+   "pref": false,
+   "stock": 42568,
+   "order": 7,
+   "least": 5,
+   "loss": 2,
+   "unit": 0.1531,
+   "line": 1.0717,
+   "desc": "-40℃~+125℃ 150nA 17V 2 3.5pF 5.25V 5A 6V ESD IEC 61000-4-2 Unidirectio"
+  },
+  {
+   "lcsc": "C910544",
+   "mpn": "MAX98357AETE+T",
+   "refs": [
+    "U6"
+   ],
+   "qty": 1,
+   "cls": "expand",
+   "pref": false,
+   "stock": 21992,
+   "order": 5,
+   "least": 1,
+   "loss": 0,
+   "unit": 1.2467,
+   "line": 6.233499999999999,
+   "desc": "-40℃~+85℃ 2.4mA 2.5V~5.5V 3.2Wx1@4Ω 77dB 92% Automatic mute/no-noise s"
+  },
+  {
+   "lcsc": "C91447",
+   "mpn": "IRM-H638T/TR2",
+   "refs": [
+    "U7"
+   ],
+   "qty": 1,
+   "cls": "expand",
+   "pref": false,
+   "stock": 144956,
+   "order": 7,
+   "least": 5,
+   "loss": 2,
+   "unit": 0.2551,
+   "line": 1.7856999999999998,
+   "desc": "-25℃~+85℃ 1.2mA 2.7V~5.5V 38kHz 45°、45° SMD-4P,5x4mm Infrared Remote R"
+  }
+ ],
+ "components_usd": 61.9,
+ "extended": 17,
+ "extended_feeder": [
+  "C113958",
+  "C19224",
+  "C142747",
+  "C2827883",
+  "C395868",
+  "C165948",
+  "C466970",
+  "C46533591",
+  "C2982926",
+  "C57269",
+  "C2071056",
+  "C7484",
+  "C2913204",
+  "C7519",
+  "C910544",
+  "C91447"
+ ],
+ "unknown": []
+}

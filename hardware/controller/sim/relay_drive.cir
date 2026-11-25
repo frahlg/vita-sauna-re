@@ -1,0 +1,20 @@
+* Relay coil drive with flyback diode
+.include models.lib
+Vcc5 v5 0 5
+Vg gpio 0 PWL(0 0 1m 0 1.00001m 3.3 21m 3.3 21.00001m 0)
+R12 gpio g 1k
+R13 g 0 100k
+M1 coil g 0 0 AO3400A
+Lk v5 cl 100m
+Rk cl coil 237
+D7 coil v5 D1N4148
+Cds coil 0 75p
+
+.control
+set filetype=ascii
+set wr_singlescale
+set wr_vecnames
+tran 1e-06 0.04
+wrdata /home/box/work/vita-sauna-re/hardware/controller/sim/out/relay_drive.dat v(coil) v(g) i(Vcc5)
+.endc
+.end
