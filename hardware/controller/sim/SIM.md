@@ -31,7 +31,7 @@ kicad-cli pcb drc --severity-all --schematic-parity vita-sauna-controller.kicad_
 | RX gron: flanktid 10-90 % | 0.25 us | < 5.2 us | GODKÄND |
 | RX gron: avkodade byte | 00 00 1D 00 55 72 | 00 00 1D 00 55 72 | GODKÄND |
 | RX: delare vid 5,25 V (statisk) | 3.375 V | <= 3.6 V | GODKÄND |
-| TX: hognivå vid aggregatet | 5.000 V | >= 3.5 V | GODKÄND | ((ASSUMPTION last))
+| TX: hognivå vid aggregatet | 5.000 V | >= 3.5 V | GODKÄND | (ASSUMPTION last)
 | TX: lågnivå vid aggregatet | 0.090 V | <= 1.5 V | GODKÄND |
 | TX: flanktid 10-90 % | 0.10 us | < 5.2 us | GODKÄND |
 | TX: avkodade byte vid aggregatet | 41 0F 80 08 00 D8 | 41 0F 80 08 00 D8 | GODKÄND |
@@ -48,11 +48,11 @@ kicad-cli pcb drc --severity-all --schematic-parity vita-sauna-controller.kicad_
 | Relä: drainspik vid frånslag (frihjulsdiod) | 5.74 V | < 30 V | GODKÄND |
 | Relä: Vgs i drag | 3.27 V | > 2.5 V (AO3400A Rds spec @2.5 V) | GODKÄND |
 | Regulator: VIN max under 24 V-transient | 19.20 V | < 32 V (AP63205) | GODKÄND |
-| Regulator: +5 V inom tolerans (12 V och 24 V) | 4.943..4.997 V | 4.75..5.25 V | GODKÄND | ((medelvärdesmodell, ingen rippel))
+| Regulator: +5 V inom tolerans (12 V och 24 V) | 4.943..4.997 V | 4.75..5.25 V | GODKÄND | (medelvärdesmodell, ingen rippel)
 | Regulator: +3V3 inom tolerans med 500 mA-toppar | 3.275..3.296 V | 3.0..3.6 V | GODKÄND |
 | RGB: kanalström vid 100 % PWM | 2.05 A | >= 2.0 A | GODKÄND |
-| RGB: förlust i AO3400A vid 2 A (DC) | 0.33 W (Vds 160 mV) | <= 0.5 W | GODKÄND | ((modellen Rds ~77 mOhm, pessimistisk mot databladets <= 48 mOhm @2,5 V))
-| RGB: drainspik vid frånslag (2 µH kabel, frihjulsdiod D9) | 12.5 V | < 30 V | GODKÄND | ((ASSUMPTION 2 uH kabel))
+| RGB: förlust i AO3400A vid 2 A (DC) | 0.33 W (Vds 160 mV) | <= 0.5 W | GODKÄND | (modellen Rds ~77 mOhm, pessimistisk mot databladets <= 48 mOhm @2,5 V)
+| RGB: drainspik vid frånslag (2 µH kabel, frihjulsdiod D9) | 12.5 V | < 30 V | GODKÄND | (ASSUMPTION 2 uH kabel)
 | RGB: flanktid drain vid 4 kHz | 4 ns | < 12.5 us (5 % av perioden) | GODKÄND |
 
 Ström in vid 12 V (ESP + relä + IR + ljudtopp, medelvärde; RGB-listan ej inräknad, den matas via F2 från samma 12 V): 0.547 A. VIN klämd till 19.2 V; källa 1 Ohm antagen.
