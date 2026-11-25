@@ -6,18 +6,22 @@ netlist exported from the schematic against sim/expected_connections.csv,
 which is written by hand and does NOT import this file.
 
 The dongle sits in the existing 4-wire panel cable splice:
-  J1 PANEL  <-> J2 AGGREGAT, pin order on both: 1 gul +12V, 2 brun GND, 3 vit, 4 gron.
+  J1 PANEL  <-> J2 AGGREGAT, signal order on both: 1 gul +12V, 2 brun GND, 3 vit, 4 gron.
+  J1/J2 are two identical board-mounted pin headers (steg 11; were screw terminals until steg 10),
+  chosen from CONNECTORS below with the environment variable CONN (default VH396 = JST S4P-VH).
+  Two short pigtails (CONNECTORS.md) adapt the headers to the sauna's existing cable splice.
   12 V, GND and green pass straight through; white goes through the NC bypass relay K1.
 The circuit blocks are reused from ../controller (simulated there, not built). Changes:
   ESP32-S3-WROOM-1 -> ESP32-C3-MINI-1-N4, 5.1 mm buttons -> TS-1088 (3.9 x 3 mm),
-  5.08 mm terminals -> 3.5 mm, + C12 47 uF electrolytic (hot-plug damping),
+  terminals -> pin headers (steg 11), + C12 47 uF electrolytic (hot-plug damping),
   + R2 DNP pull-up on VIT_PANEL, + strapping pull-ups (GPIO2, GPIO8).
 Steg 7 (after the ngspice run): RX dividers 10k/18k -> 22k/39k, R1 100R -> 470R.
-Steg 9b/10 (review): D2 SMAJ15A -> SMAJ18A; ESD diodes D3-D5 moved next to the terminal pads (gen_pcb.py);
+Steg 9b/10 (review): D2 SMAJ15A -> SMAJ18A; ESD diodes D3-D5 moved next to the connector pads (gen_pcb.py);
   K1 NC/NO fixed to the Omron datasheet (was swapped until steg 9).
   No audio, RGB, IR, Grove, 12 V aux.
 """
 from __future__ import annotations
+import os
 
 PROJ = "vita-sauna-dongle"
 
@@ -42,7 +46,6 @@ FP = dict(
     IND="lcsc:IND-SMD_L4.0-W4.0",
     RELAY="lcsc:RELAY-SMD_G6K-2F-Y",
     BTN="lcsc:SW-SMD_L3.9-W3.0-P4.45",
-    TB4S="lcsc:CONN-TH_DB125-3.5-4P-GN",
     MH="MountingHole:MountingHole_2.2mm_M2",
 )
 
@@ -64,16 +67,79 @@ L = dict(
     BUCK=("C2071056", "AP63205WU-7"),
     ESP=("C2838502", "ESP32-C3-MINI-1-N4"), RELAY=("C2982926", "G6K-2F-Y-5V"),
     USBC=("C165948", "TYPE-C-31-M-12"), USBLC=("C7519", "USBLC6-2SC6"),
-    BTN=("C720477", "TS-1088-AR02016"), TB4S=("C2757925", "DB125-3.5-4P-GN-S"),
+    BTN=("C720477", "TS-1088-AR02016"),
     IND=("C57269", "SWPA4030S4R7MT"), PTC=("C142747", "1812L110/33MR"),
 )
+
+# ---------------------------------------------------------------- J1/J2 connector variants (steg 11)
+# Select with CONN=<key> (default VH396) for gen_sch.py, gen_pcb.py, export_jlcpcb.py, make_bom.py,
+# make_case.py (build.sh passes it through). Only VH396 is placed, routed and DRC-checked; the
+# others are table entries whose footprint exists and whose schematic passes ERC.
+#   pads:     footprint pad -> signal number (1 gul +12V, 2 brun GND, 3 vit, 4 gron)
+#   lcsc:     (LCSC, MPN) checked live 2026-11-25 with scripts/jlc_parts.py, or None
+#   jlc:      True = JLC lists it as an assemblable THT part (assemblyProcess THT) AND has stock;
+#             False -> not in the JLC BOM/CPL, hand-soldered (listed in ORDER.md)
+#   model:    3D model (path, offset x/y/z mm in KiCad 3D-offset convention)
+#   setback:  pin row -> board edge, mm (connector maker's PCB layout); body_out: pin row -> front
+#   mate:     what the pigtail must carry on its board end
+CONNECTORS = {
+    "VH396": dict(
+        name="JST VH 3,96 mm, S4P-VH (vinklad, med stopp)", pitch=3.96, rows=1, sym="CONN1x4",
+        fp="Connector_JST:JST_VH_S4P-VH_1x04_P3.96mm_Horizontal",
+        pads={"1": 1, "2": 2, "3": 3, "4": 4},
+        lcsc=("C160356", "S4P-VH(LF)(SN)"), jlc=True,
+        # easyeda2kicad C160356; its origin is the pin-row centre, KiCad's footprint origin is pad 1
+        model=("${KIPRJMOD}/lib/lcsc.3dshapes/CONN-TH_S4P-VH-LF-SN.step", (5.94, 0, 0)),
+        # JST eVH.pdf p.4 "Side entry type with stopper": PCB edge >= 5.7 mm from the hole row,
+        # holes 1.65 +0.1/0 (KiCad footprint: 1.7). Body/pins reach 13.4 mm out (footprint, STEP).
+        setback=6.0, body_out=13.4, body_back=2.5, width=15.78, height=8.5, pin_z=4.8,
+        housing=dict(w=15.78, h=10.5, depth=13.3, front=4.5),     # VHR-4N (eVH.pdf p.2), front = from pin row
+        mate="VHR-4N + SVH-21T-P1.1 (AWG 22-18) / SVH-41T-P1.1 (AWG 20-16)"),
+    "KK396": dict(
+        name="Molex KK 396, 41792-0004 (26-60-5040, vinklad)", pitch=3.96, rows=1, sym="CONN1x4",
+        fp="Connector_Molex:Molex_KK-396_A-41792-0004_1x04_P3.96mm_Horizontal",
+        pads={"1": 1, "2": 2, "3": 3, "4": 4},
+        lcsc=("C587094", "26605040"), jlc=False,   # live: 0 in stock
+        model=None, setback=None,
+        mate="Molex KK 396 hus 09-50-8043 / 09-50-3041 + 08-50-0106 (ej kontrollerat)"),
+    "MINIFIT42": dict(
+        name="Molex Mini-Fit Jr 5569-04A2 (39-30-1040, vinklad 2x2)", pitch=4.2, rows=2, sym="CONN2x2",
+        fp="Connector_Molex:Molex_Mini-Fit_Jr_5569-04A2_2x02_P4.20mm_Horizontal",
+        # 2x2: pads 1,2 = one row, 3,4 = the other (KiCad/Molex numbering); signal n on pad n.
+        # The pigtail is crimped to match, so the dongle-side order is free.
+        pads={"1": 1, "2": 2, "3": 3, "4": 4},
+        lcsc=("C293510", "39301040"), jlc=True, model=None, setback=None,
+        mate="Mini-Fit Jr 5557-04R (39-01-2040) + 5556-kontakter"),
+    "MICROFIT30": dict(
+        name="Molex Micro-Fit 3.0 43045-0400 (vinklad 2x2)", pitch=3.0, rows=2, sym="CONN2x2",
+        fp="Connector_Molex:Molex_Micro-Fit_3.0_43045-0400_2x02_P3.00mm_Horizontal",
+        pads={"1": 1, "2": 2, "3": 3, "4": 4},
+        lcsc=("C122413", "430450400"), jlc=True, model=None, setback=None,
+        mate="Micro-Fit 43025-0400 + 43030-kontakter"),
+    "XH25": dict(
+        name="JST XH 2,5 mm S4B-XH-A (vinklad)", pitch=2.5, rows=1, sym="CONN1x4",
+        fp="Connector_JST:JST_XH_S4B-XH-A_1x04_P2.50mm_Horizontal",
+        pads={"1": 1, "2": 2, "3": 3, "4": 4},
+        lcsc=("C157925", "S4B-XH-A(LF)(SN)"), jlc=True,
+        model=("${KICAD9_3DMODEL_DIR}/Connector_JST.3dshapes/JST_XH_S4B-XH-A_1x04_P2.50mm_Horizontal.step", (0, 0, 0)),
+        setback=None, mate="XHP-4 + SXH-001T-P0.6 (AWG 28-22). JST SM (2,5 mm) har ingen kortlista: "
+                         "SM-skarv -> XH-lista + pigtail XHP-4 <-> SM-halva"),
+}
+CONN = os.environ.get("CONN", "VH396")
+if CONN not in CONNECTORS:
+    raise SystemExit("CONN=%s unknown, choose one of %s" % (CONN, ", ".join(CONNECTORS)))
+CONNECTOR = CONNECTORS[CONN]
+FP["CONN"] = CONNECTOR["fp"]
+if CONNECTOR["lcsc"]:
+    L["CONN"] = CONNECTOR["lcsc"]
+SIGNALS = {1: "12V_IN", 2: "GND", 3: "VIT", 4: "GRON"}
 
 PARTS: dict[str, dict] = {}
 
 
-def part(ref, sym, value, fp, lc, pins, dnp=False, group=""):
+def part(ref, sym, value, fp, lc, pins, dnp=False, group="", jlc=True):
     PARTS[ref] = dict(sym=sym, value=value, fp=FP[fp], lcsc=(L[lc] if lc else None),
-                      pins=pins, dnp=dnp, group=group)
+                      pins=pins, dnp=dnp, group=group, jlc=jlc)
 
 
 def r(ref, val, lc, a, b, fp="R0603", dnp=False, group=""):
@@ -84,11 +150,13 @@ def c(ref, val, lc, a, b="GND", fp="C0603", group=""):
     part(ref, "C", val, fp, lc, {"1": a, "2": b}, group=group)
 
 
-# ---------------------------------------------------------------- terminals
+# ---------------------------------------------------------------- connectors J1/J2 (identical headers)
 G = "io"
-# same order on both sides so a pigtail can be colour-matched: 1 gul, 2 brun, 3 vit, 4 gron
-part("J1", "TB4S", "PANEL", "TB4S", "TB4S", {"1": "12V_IN", "2": "GND", "3": "VIT_PANEL", "4": "GRON"}, group=G)
-part("J2", "TB4S", "AGGREGAT", "TB4S", "TB4S", {"1": "12V_IN", "2": "GND", "3": "VIT_AGG", "4": "GRON"}, group=G)
+# same signal order on both sides so the pigtails are identical apart from their far end
+for _ref, _val, _vit in (("J1", "PANEL", "VIT_PANEL"), ("J2", "AGGREGAT", "VIT_AGG")):
+    _sig = {**SIGNALS, 3: _vit}
+    part(_ref, CONNECTOR["sym"], _val, "CONN", "CONN" if CONNECTOR["lcsc"] else None,
+         {pad: _sig[s] for pad, s in CONNECTOR["pads"].items()}, group=G, jlc=CONNECTOR["jlc"])
 
 # ---------------------------------------------------------------- power
 G = "power"
@@ -159,7 +227,7 @@ part("D8", "LED", "LED rod", "LED0603", "LED", {"1": "GND", "2": "LED_A"}, group
 # ---------------------------------------------------------------- sauna UART
 G = "uart"
 # RX white (panel -> box): 22k/39k divider (steg 7: was 10k/18k; an open-collector line with a
-# 10k pull-up, R2 or the panel's own, must still reach VIH 2.475 V), ESD at the terminal
+# 10k pull-up, R2 or the panel's own, must still reach VIH 2.475 V), ESD at the connector
 r("R3", "22k", "R22K", "VIT_PANEL", "RX_W_3V3", group=G)
 r("R4", "39k", "R39K", "RX_W_3V3", "GND", group=G)
 part("D3", "D_TVS", "PESD5V0S1BA", "SOD323", "PESD", {"1": "VIT_PANEL", "2": "GND"}, group=G)

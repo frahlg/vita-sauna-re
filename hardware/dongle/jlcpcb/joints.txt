@@ -1,3 +1,4 @@
+CONN=VH396
 placed parts per board: 53
 SMT pads per board: 195
 THT pads per board: 12

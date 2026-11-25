@@ -1248,7 +1248,7 @@ def sim_esd():
         q = float(np.trapezoid(np.abs(d["i(Vie)"]), t))
         if key in ("vit", "gron"):
             vr = float(np.max(d["v(rx)"]))
-            check("6 ESD", "8 kV kontakt på %s: klämspänning vid plinten" % lab, vpk < 30, "%.1f V (TVS %.1f A)" % (vpk, itv), "< 30 V (ANTAGET, se not)",
+            check("6 ESD", "8 kV kontakt på %s: klämspänning vid kontaktdonet" % lab, vpk < 30, "%.1f V (TVS %.1f A)" % (vpk, itv), "< 30 V (ANTAGET, se not)",
                   "30 A > datablad 12 A @ 8/20 µs; IEC-tålighet ej omläst")
             check("6 ESD", "8 kV på %s: ström in i ESP-pinnens diod" % lab, ie < 5e-3, "%.2f mA topp, %.2f nC, pinne %.2f V" % (ie * 1e3, q * 1e9, vr),
                   "< 5 mA (ANTAGET, ingen injektionsgräns i ESP-datablad)")
@@ -1268,7 +1268,7 @@ def sim_esd():
         lab, d, node = runs[key]
         ax[0].plot(d["time"] * 1e9, d["v(%s)" % node], color=SER[i], label=lab.split(" (")[0])
         ax[1].plot(d["time"] * 1e9, np.abs(d["i(Vie)"]) * 1e3, color=SER[i], label=lab.split(" (")[0])
-    ax[0].set_ylabel("V vid plint/TVS"); ax[0].legend(loc="upper right"); ax[0].set_title("IEC 61000-4-2-liknande 8 kV kontakt (30 A, 1 ns, 60 ns)", loc="left")
+    ax[0].set_ylabel("V vid kontaktdon/TVS"); ax[0].legend(loc="upper right"); ax[0].set_title("IEC 61000-4-2-liknande 8 kV kontakt (30 A, 1 ns, 60 ns)", loc="left")
     limline(ax[1], 20, "IOK 20 mA (74AHCT)"); ax[1].set_yscale("log"); ax[1].set_ylim(1e-2, 500)
     ax[1].set_ylabel("mA in i ESP-diod / 74AHCT"); ax[1].set_xlabel("ns"); ax[1].legend(loc="upper right")
     save(fig, "esd_signal.png")
@@ -1316,9 +1316,9 @@ L_VIA = 0.5e-9     # ANTAGET: one 0.6/0.3 mm via through 1.6 mm
 
 def sim_esd_l():
     """Steg 10 (review point 10): ESD sensitivity with the PCB inductance of the ESD stub. Stub lengths
-    come from the PCB (logs/esd_stubs.json, written by gen_pcb.py): terminal pad -> diode pad (centre
+    come from the PCB (logs/esd_stubs.json, written by gen_pcb.py): connector pad -> diode pad (centre
     to centre) and diode GND pad -> nearest GND via. Two topologies, because the router decides where
-    the protected circuit taps the net: 'plint' = circuit tapped at the terminal pad (worst: stub L is
+    the protected circuit taps the net: 'kontaktdon' = circuit tapped at the connector pad (worst: stub L is
     only in the diode branch), 'diod' = tapped at the diode pad (stub L in series, filters).
     For comparison the old placement from the review (D3 ~25 mm, D5 ~8 mm, D4 assumed like D3)."""
     stubs = json.loads((ROOT / "logs" / "esd_stubs.json").read_text())
@@ -1329,12 +1329,12 @@ def sim_esd_l():
     for d, key, node in (("D3", "vit", "vit_panel"), ("D4", "gron", "gron"), ("D5", "agg", "vit_agg")):
         st = stubs[d]
         for place, lmm, gmm in (("ny", st["centre_mm"], st["gnd_via_mm"]), ("granskning", old[d], 2.0)):
-            for tap in ("plint", "diod"):
+            for tap in ("kontaktdon", "diod"):
                 if place == "granskning" and tap == "diod":
                     continue
                 actual = place == "ny" and tap == st.get("tap")
                 ls, lg = L_PER_MM * lmm, L_PER_MM * gmm + L_VIA
-                tp = node if tap == "plint" else "tvn"
+                tp = node if tap == "kontaktdon" else "tvn"
                 net = header("ESD L %s %s %s" % (d, place, tap)) + "Vp3 p3s 0 3.3\nRp3 p3s p3 0.05\nCp3 p3 0 10u\nVp5 p5s 0 5\nRp5 p5s p5 0.05\nCp5 p5 0 10u\n"
                 net += "Besd 0 %s I = time > 0 ? %s : 0\nRgun %s 0 330\n" % (node, expr, node)
                 net += "Vtv %s tvl 0\nLstub tvl tvn %g\nXD tvn tg PESD\nLgnd tg 0 %g\n" % (node, ls, lg)
@@ -1356,7 +1356,7 @@ def sim_esd_l():
                          q_prot_nC=float(np.trapezoid(ie, t)) * 1e9, over20_ns=over * 1e9)
                 rows.append(r)
                 prot = "74AHCT" if key == "agg" else "ESP-pinne"
-                info("6 ESD känslighet", "%s %s, %s placering (stubb %.1f mm = %.0f nH, GND %.0f nH), krets ansluten vid %s%s: topp plint / ström in i %s" % (
+                info("6 ESD känslighet", "%s %s, %s placering (stubb %.1f mm = %.0f nH, GND %.0f nH), krets ansluten vid %s%s: topp kontaktdon / ström in i %s" % (
                      d, r["net"], place, lmm, ls * 1e9, lg * 1e9, tap, " (= kortet)" if actual else "", prot),
                      "%.0f V / %.1f mA%s" % (r["v_term"], r["i_prot_mA"], (" (> 20 mA i %.1f ns, %.2f nC)" % (r["over20_ns"], r["q_prot_nC"])) if key == "agg" else ""),
                      "10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans")
@@ -1619,12 +1619,12 @@ def steg10_text():
         return min(x["v"] for x in oc if x["agg_pu"] == agg_pu and x["rp"] == rp) if oc else float("nan")
     thr = {k: _val("Största panel-upp-pull som ger VIH vid aggregatet, strömlös dongel, aggregatets upp-pull %s" % k) for k in ("ingen", "10k (ANTAGET)")}
     STEG10_MD = (
-        "### Steg 10: K1-stiftningen rättad, ESD-dioder vid plintarna, SMAJ18A\n\n"
+        "### Steg 10: K1-stiftningen rättad, ESD-dioder vid kontaktdonen, SMAJ18A\n\n"
         "1. **K1 NC/NO var omkastade** i design.py, i `expected_connections.csv`, i `check_netlist.py`-invarianterna och i den här simuleringen (SIM_RELAY_PINS) fram till steg 9. "
         "Omron G6K-datablad s. 6 (G6K-2F-Y, TOP VIEW): COM_A %s, NC_A %s, NO_A %s; COM_B %s, NC_B %s, NO_B %s; spole + %s, − %s. "
         "Tidigare simulering bekräftade bara samma fel. Nu: reläkontakterna byggs ur design.py-stiften via databladsfilen, och 3e kontrollerar vilotillståndet direkt: %s av %s godkända. "
         "Med den gamla stiftningen fallerar alla 8 (negativtest, `logs/k1_negtest.log`).\n"
-        "2. **D3/D4/D5 sitter nu vid plintpaddarna** (granskningspunkt 10). Stubb plint → diod %s mm c–c (%s mm kant–kant), diodens GND-pad → via %s mm. "
+        "2. **D3/D4/D5 sitter nu vid kontaktdonets paddar** (granskningspunkt 10). Stubb kontaktdon → diod %s mm c–c (%s mm kant–kant), diodens GND-pad → via %s mm. "
         "Kretsen ansluter enligt PCB:n vid %s. Se känslighetskörningen nedan.\n"
         "3. **D2 SMAJ15A → SMAJ18A** (MDD C173513, live hos JLC 2026-11-25 med %s st i lager). Varaktigt ≤ 18 V tillåtet (tidigare ≤ 15 V). "
         "Kontroller 5b: varaktig 18 V från 1 Ω och 0,05 Ω, hot-plug på 24 V: %s.\n\n"
@@ -1632,7 +1632,7 @@ def steg10_text():
            sum(1 for c in k1 if c["status"] == "GODKÄND"), len(k1),
            "/".join("%.2f" % st[d]["centre_mm"] for d in ("D3", "D4", "D5")), "/".join("%.2f" % st[d]["edge_mm"] for d in ("D3", "D4", "D5")),
            "/".join("%.2f" % st[d]["gnd_via_mm"] for d in ("D3", "D4", "D5")),
-           ", ".join("%s: %s" % (d, "plinten" if st[d]["tap"] == "plint" else "dioden") for d in ("D3", "D4", "D5")),
+           ", ".join("%s: %s" % (d, "kontaktdonet" if st[d]["tap"] == "kontaktdon" else "dioden") for d in ("D3", "D4", "D5")),
            JLC_STOCK.get("SMAJ18A", "?"),
            "; ".join("%s: %s %s" % (c["name"].split(":")[0], c["value"], c["status"]) for c in ch
                      if c["module"] == "5b Kraft" and c["name"].startswith(("Varaktig 18 V", "Hot-plug direkt på 24 V")) and c["status"] != "INFO")))
@@ -1641,8 +1641,8 @@ def steg10_text():
         "hot-plug på 24 V ger %s (SMAJ15A %s).\n\n" % (
             _val("8/20 µs 100 A in i VIN: VIN max").split(" (")[0], _val("8/20 µs 100 A in i VIN med tidigare SMAJ15A").split(" (")[0],
             _val("Hot-plug direkt på 24 V, 0,3 Ω: VIN max (SMAJ18A)"), _val("Hot-plug direkt på 24 V, 0,3 Ω: VIN max med tidigare SMAJ15A")))
-    d5 = e("D5", "ny", st["D5"]["tap"]); d5w = e("D5", "ny", "plint"); d5o = e("D5", "granskning", "plint")
-    d3 = e("D3", "ny", st["D3"]["tap"]); d3o = e("D3", "granskning", "plint"); d4 = e("D4", "ny", st["D4"]["tap"])
+    d5 = e("D5", "ny", st["D5"]["tap"]); d5w = e("D5", "ny", "kontaktdon"); d5o = e("D5", "granskning", "kontaktdon")
+    d3 = e("D3", "ny", st["D3"]["tap"]); d3o = e("D3", "granskning", "kontaktdon"); d4 = e("D4", "ny", st["D4"]["tap"])
     SIM_LIMITS_MD = (
         "\n## Begränsningar i simuleringen\n\n"
         "### Omslagskontrollerna bevisar inte break-before-make\n\n"
@@ -1653,16 +1653,16 @@ def steg10_text():
         "bufferten aktiv mot en öppen NO_A (ofarligt). Om B öppnar lite efter A vid släpp driver bufferten en öppen kontakt (ofarligt). Det som simuleringen däremot bevisar "
         "sedan steg 10 är **stiftningen**: 3e använder K1 så som den sitter på kortet.\n\n"
         "### ESD med ledningsinduktans (känslighetskörning)\n\n"
-        "Huvudkörningen 6 ESD saknar induktans mellan plint och TVS. Känslighetskörningen lägger in 10 nH/mm × stubblängden ur PCB:n (`logs/esd_stubs.json`, mätt av gen_pcb.py) "
+        "Huvudkörningen 6 ESD saknar induktans mellan kontaktdon och TVS. Känslighetskörningen lägger in 10 nH/mm × stubblängden ur PCB:n (`logs/esd_stubs.json`, mätt av gen_pcb.py) "
         "i diodgrenen, plus 10 nH/mm × avståndet till GND-vian + 0,5 nH (båda ANTAGET). Två topologier, eftersom routern bestämmer var resten av nätet ansluter: "
-        "vid plintpaden (induktansen bara i diodgrenen, sämst) eller vid diodens pad (induktansen i serie före kretsen).\n\n"
-        "| Diod | Placering | Stubb | Krets vid | Topp vid plint | Ström in i skyddad krets |\n|---|---|---|---|---|---|\n"
+        "vid kontaktdonets pad (induktansen bara i diodgrenen, sämst) eller vid diodens pad (induktansen i serie före kretsen).\n\n"
+        "| Diod | Placering | Stubb | Krets vid | Topp vid kontaktdon | Ström in i skyddad krets |\n|---|---|---|---|---|---|\n"
         + "\n".join("| %s %s | %s | %.1f mm (%.0f nH) | %s%s | %.0f V | %.1f mA%s |" % (
             r["diode"], r["net"], "ny" if r["placement"] == "ny" else "granskningens (≈)", r["stub_mm"], r["L_stub_nH"], r["tap"], " (= kortet)" if r["actual"] else "",
             r["v_term"], r["i_prot_mA"], (", > 20 mA i %.0f ns, %.1f nC" % (r["over20_ns"], r["q_prot_nC"])) if r["diode"] == "D5" else "") for r in el)
         + "\n\nSlutsats: med induktans blir strömmen in i den skyddade kretsen mycket större än i huvudkörningen. Den flyttade placeringen hjälper: "
         "D3 %.0f → %.0f mA in i ESP-pinnen, D5 %.0f → %.0f mA in i 74AHCT. "
-        "**74AHCT1G125 i ESP-läge är fortfarande svagaste punkten:** %.0f mA topp på kortet (%.0f mA om kretsen satt vid plinten), långt över IOK 20 mA. "
+        "**74AHCT1G125 i ESP-läge är fortfarande svagaste punkten:** %.0f mA topp på kortet (%.0f mA om kretsen satt vid kontaktdonet), långt över IOK 20 mA. "
         "Det gäller bara när reläet är draget. I bypass når pulsen inte 74AHCT. Verklig tålighet beror på 74AHCT:s egna ESD-strukturer (inte simulerade). "
         "Möjliga förbättringar, inte gjorda: R1 1 kΩ (kräver att aggregatets upp-pull är svagare än ≈ 3 kΩ), eller en andra PESD direkt vid U2.4. "
         "ESP-pinnarna (%.0f/%.0f mA på kortet, D3/D4) skyddas av R3/R5 22k. ESP-databladet anger ingen injektionsgräns.\n\n"

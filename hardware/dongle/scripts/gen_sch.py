@@ -4,7 +4,7 @@ from __future__ import annotations
 import uuid as uuidlib
 from pathlib import Path
 from gen_lib import SYM_DIR, extract_symbol, pin_coords
-from design import PARTS, PROJ
+from design import PARTS, PROJ, CONN, CONNECTOR
 
 ROOT = Path(__file__).resolve().parents[1]
 GRID = 1.27
@@ -54,7 +54,8 @@ STD = {
     "R": ("Device", "R"), "C": ("Device", "C"), "L": ("Device", "L"), "LED": ("Device", "LED"),
     "D": ("Device", "D"), "D_Schottky": ("Device", "D_Schottky"), "D_TVS": ("Device", "D_TVS"),
     "Polyfuse": ("Device", "Polyfuse"), "CP": ("Device", "C_Polarized"),
-    "TB4S": ("Connector_Generic", "Conn_01x04"), "BTN": ("Switch", "SW_Push"),
+    "CONN1x4": ("Connector_Generic", "Conn_01x04"), "CONN2x2": ("Connector_Generic", "Conn_02x02_Odd_Even"),
+    "BTN": ("Switch", "SW_Push"),
     "MH": ("Mechanical", "MountingHole"),
 }
 
@@ -118,7 +119,7 @@ GROUP_ORIGIN = {  # top-left of each functional block on an A3 sheet (mm)
     "uart": (20, 150), "relay": (150, 150), "mech": (250, 150),
 }
 GROUP_TITLE = {
-    "io": "Plintar: J1 PANEL, J2 AGGREGAT (1 gul 12V, 2 brun GND, 3 vit, 4 gron)",
+    "io": "Kontakter J1 PANEL, J2 AGGREGAT (CONN=%s): 1 gul 12V, 2 brun GND, 3 vit, 4 gron" % CONN,
     "power": "12 V -> PTC -> SS34 -> SMAJ18A + 47uF elyt -> AP63205 (5 V) -> AP2114H-3.3 (3,3 V)",
     "usb": "USB-C (native USB, programmering), ESD, VBUS -> B5819W -> +5V",
     "mcu": "ESP32-C3-MINI-1-N4, BOOT/RESET, strapping, status-LED",
@@ -214,6 +215,7 @@ def write_schematic():
         "F4: R7 haller TX-ingangen hog (UART idle) nar GPIO4 flyter; R11 47k haller VIT_AGG hog under kontaktomslaget; R13 haller Q1 av i reset (GPIO3 har ingen pull vid reset).",
         "RELAY_FB (GPIO10): 3,0 V = kontakt B oppen, 0 V = sluten. Laser bara kontakt B, inte A. Ingen hardvaruwatchdog.",
         "R2 (10k VIT_PANEL -> +5V) ar DNP: monteras bara om panelens vita utgang visar sig vara open-collector.",
+        "J1/J2: tva identiska stiftlister, %s (%s). Pigtails mot bastuns skarv: se CONNECTORS.md." % (CONNECTOR["name"], CONN),
         "C12 47uF elyt: dampar hot-plug-ringning (kabelns L mot keramiska C1). Strapping: GPIO2/GPIO8 10k upp, GPIO9 = BOOT.",
     ]
     for i, s in enumerate(notes):

@@ -10,7 +10,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from design import PARTS, PROJ
+from design import PARTS, PROJ, CONN, CONNECTOR
 import jlc_parts
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,9 +20,10 @@ N = 5
 def main():
     groups = defaultdict(list)
     dnp = sorted(r for r, p in PARTS.items() if p["lcsc"] and p["dnp"])
-    holes = sorted(r for r, p in PARTS.items() if not p["lcsc"])
+    holes = sorted(r for r, p in PARTS.items() if not p["lcsc"] and p["sym"] == "MH")
+    hand = sorted(r for r, p in PARTS.items() if not p["dnp"] and p["sym"] != "MH" and (not p["lcsc"] or not p.get("jlc", True)))
     for ref, p in PARTS.items():
-        if p["lcsc"] and not p["dnp"]:
+        if p["lcsc"] and not p["dnp"] and p.get("jlc", True):
             groups[p["lcsc"]].append(ref)
     rows, total, unknown, errors = [], 0.0, [], {}
     for (lc, mpn), refs in sorted(groups.items(), key=lambda kv: kv[1][0]):
@@ -61,11 +62,12 @@ def main():
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     data = dict(fetched=now + " Europe/Stockholm", boards=N, rows=rows, components_usd=round(total, 2),
                 extended=len(ext), extended_feeder=[r["lcsc"] for r in ext_fee], unknown=unknown, errors=errors,
-                dnp=dnp, not_placed=holes, source="cart.jlcpcb.com getComponentDetail + jlcpcb.com selectSmtComponentList")
+                dnp=dnp, not_placed=holes, hand_soldered=hand, conn=CONN, source="cart.jlcpcb.com getComponentDetail + jlcpcb.com selectSmtComponentList")
     (ROOT / "jlcpcb" / "prices.json").write_text(json.dumps(data, indent=1, ensure_ascii=False))
     cname = {"base": "Basic", "expand": "Extended"}
     lines = ["# BOM – %s" % PROJ, "",
              "Hämtat live från JLCPCB (`cart.jlcpcb.com` `getComponentDetail`) %s (Europe/Stockholm) av `scripts/make_bom.py`. USD." % now, "",
+             "Kontaktvariant J1/J2: `CONN=%s` (%s)." % (CONN, CONNECTOR["name"]), "",
              "Antal JLC = beställningsantal för %d kort: `max(leastNumber, %d × antal/kort + lossNumber)`. Inte monterade: %s (DNP), %s (monteringshål). Kortet har inga fiducials." % (N, N, ", ".join(dnp), ", ".join(holes)), "",
              "| Ref | Antal/kort | LCSC | MPN | Klass | Preferred | Lager | Antal JLC | Styck | Rad |",
              "|---|---:|---|---|---|---|---:|---:|---:|---:|"]
@@ -79,6 +81,10 @@ def main():
               "Extended-delar: %d. Av dem utan Preferred-flagga (feeder-avgift kan tas ut): %d – %s." % (
                   len(ext), len(ext_fee), ", ".join(r["lcsc"] for r in ext_fee)), "",
               "Lägsta lager i listan: %s st." % min((r["stock"] for r in rows if r["stock"] is not None), default="okänt"), ""]
+    if hand:
+        lines += ["**Ingår inte i JLC-ordern (handlöds, inte prissatt här):** %s – %s. JLC kan inte montera den här varianten "
+                  "(se `CONNECTORS.md`)." % (", ".join(hand), CONNECTOR["lcsc"][1] if CONNECTOR["lcsc"] else "ingen LCSC-del"), ""]
+    lines += ["Pigtails (2 per dongel) ingår inte: väntar på Fredriks mätning, se `CONNECTORS.md` och `ORDER.md`.", ""]
     (ROOT / "BOM.md").write_text("\n".join(lines))
     print("\n".join(lines))
 

@@ -3,16 +3,19 @@
 # 74AHCT1G125 SOT-23-5, USBLC6-2SC6, HRO TYPE-C-31-M-12) and the block diagram in BRIEF.md,
 # NOT generated from scripts/design.py. check_netlist.py compares it with the netlist that
 # kicad-cli exports from the schematic (and, from step 2, with the PCB pads).
+# Steg 11: J1/J2 are two identical JST VH pin headers S4P-VH (eVH.pdf p.3/4, circuit No.1 marked
+# on the header), pins 1-4 = 1 gul +12V, 2 brun GND, 3 vit, 4 gron on both. Written by hand again
+# for the header pins (same numbers as the earlier terminals, which had the same order).
 # ref,pin,net,why  (net "NC" = pin must be unconnected)
 ref,pin,net,why
-J1,1,12V_IN,PANEL gul +12V
-J1,2,GND,PANEL brun GND
-J1,3,VIT_PANEL,PANEL vit (panel->box) - only to relay NC_A + RX divider + ESD + DNP pull-up
-J1,4,GRON,PANEL gron (box->panel)
-J2,1,12V_IN,AGGREGAT gul +12V - straight through from J1.1
-J2,2,GND,AGGREGAT brun GND - straight through
-J2,3,VIT_AGG,AGGREGAT vit - relay COM_A
-J2,4,GRON,AGGREGAT gron - straight through from J1.4
+J1,1,12V_IN,PANEL header pin 1 gul +12V
+J1,2,GND,PANEL header pin 2 brun GND
+J1,3,VIT_PANEL,PANEL header pin 3 vit (panel->box) - only to relay NC_A + RX divider + ESD + DNP pull-up
+J1,4,GRON,PANEL header pin 4 gron (box->panel)
+J2,1,12V_IN,AGGREGAT header pin 1 gul +12V - straight through from J1.1
+J2,2,GND,AGGREGAT header pin 2 brun GND - straight through
+J2,3,VIT_AGG,AGGREGAT header pin 3 vit - relay COM_A
+J2,4,GRON,AGGREGAT header pin 4 gron - straight through from J1.4
 F1,1,12V_IN,PTC 1.1A in
 F1,2,12V_FUSED,PTC out
 D1,2,12V_FUSED,SS34 anode (SMA pad 2 = A)
