@@ -1,0 +1,41 @@
+{
+  "_comment": "Handskrivna databladsfakta for K1. Laggs av scripts/check_netlist.py och sim/run_sim.py och jamfors mot K1:s nat; avvikelse => FAIL. Importerar inte design.py. Andra bara efter ny lasning av databladet.",
+  "ref": "K1",
+  "part": "Omron G6K-2F-Y 5 VDC (LCSC C2982926)",
+  "source": {
+    "document": "Omron G6K Surface Mounting Relay, K106-E1-11",
+    "url": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g6k.pdf",
+    "sha256": "25d2046127b3ffa7e7a2047b7467c67587559e8e05111347260d5a892c0bec57",
+    "page": 6,
+    "figure": "G6K-2F-Y, 'Terminal Arrangement/Internal Connections (TOP VIEW)'",
+    "read": "2026-11-25: kontaktbladet fran 3 vilar mot pilen fran 2, bladet fran 6 mot pilen fran 7; '+' vid 1, '-' vid 8. Orientation mark vid 1/8-anden. Se reviews/k1-verify.md."
+  },
+  "rest_state_note": "Single-side stable: ritningen visar strömlöst läge (Omron-konvention, samma i KiCad- och LCSC-symbolen). Inte uttryckligen skrivet i texten.",
+  "pins": {
+    "COIL_PLUS": "1",
+    "COIL_MINUS": "8",
+    "COM_A": "3",
+    "NC_A": "2",
+    "NO_A": "4",
+    "COM_B": "6",
+    "NC_B": "7",
+    "NO_B": "5"
+  },
+  "design_intent": {
+    "_comment": "Funktion (BRIEF F5): strömlöst => panelens vita linje direkt till aggregatet (NC_A), TX-bufferten av (OE# hög, NO_B öppen). Roll -> nät. null = oansluten.",
+    "COIL_PLUS": "+5V",
+    "COIL_MINUS": "RELAY_COIL",
+    "COM_A": "VIT_AGG",
+    "NC_A": "VIT_PANEL",
+    "NO_A": "TX_DRV",
+    "COM_B": "GND",
+    "NC_B": null,
+    "NO_B": "TX_OE_N"
+  },
+  "footprint": {
+    "file": "lib/lcsc.pretty/RELAY-SMD_G6K-2F-Y.kicad_mod",
+    "_comment": "Padlage sett ovanifran (KiCad, y nedat): rad y>0 = 1,2,3,4 vanster->hoger, rad y<0 = 8,7,6,5. Samma bild som databladets TOP VIEW (1 under 8). check_netlist.py kontrollerar detta.",
+    "bottom_row_left_to_right": ["1", "2", "3", "4"],
+    "top_row_left_to_right": ["8", "7", "6", "5"]
+  }
+}

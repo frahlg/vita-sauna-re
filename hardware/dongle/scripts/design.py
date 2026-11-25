@@ -13,6 +13,7 @@ The circuit blocks are reused from ../controller (simulated there, not built). C
   5.08 mm terminals -> 3.5 mm, + C12 47 uF electrolytic (hot-plug damping),
   + R2 DNP pull-up on VIT_PANEL, + strapping pull-ups (GPIO2, GPIO8).
 Steg 7 (after the ngspice run): RX dividers 10k/18k -> 22k/39k, R1 100R -> 470R.
+Steg 9b (review): D2 SMAJ15A -> SMAJ18A; ESD diodes D3-D5 moved next to the terminal pads (gen_pcb.py).
   No audio, RGB, IR, Grove, 12 V aux.
 """
 from __future__ import annotations
@@ -56,7 +57,7 @@ L = dict(
     C22U=("C45783", "CL21A226MAQNNNE"), C1U=("C15849", "CL10A105KB8NNNC"),
     C10U50=("C13585", "CL31A106KBHNNNE"), C22U25=("C12891", "CL31A226KAHNNNE"),
     C47U35=("C2836440", "RVT47UF35V67RV0039"),
-    LED=("C2286", "KT-0603R"), SS34=("C8678", "SS34"), SMAJ15A=("C113958", "SMAJ15A"),
+    LED=("C2286", "KT-0603R"), SS34=("C8678", "SS34"), SMAJ18A=("C173513", "SMAJ18A"),
     PESD=("C19224", "PESD5V0S1BA,115"), D4148=("C81598", "1N4148W"), B5819=("C8598", "B5819W SL"),
     AO3400=("C20917", "AO3400A"), AHCT=("C7484", "SN74AHCT1G125DBVR"), LDO=("C150716", "AP2114H-3.3TRG1"),
     BUCK=("C2071056", "AP63205WU-7"),
@@ -92,7 +93,9 @@ part("J2", "TB4S", "AGGREGAT", "TB4S", "TB4S", {"1": "12V_IN", "2": "GND", "3": 
 G = "power"
 part("F1", "Polyfuse", "1.1A/33V PTC", "F1812", "PTC", {"1": "12V_IN", "2": "12V_FUSED"}, group=G)
 part("D1", "D_Schottky", "SS34", "SMA", "SS34", {"1": "VIN", "2": "12V_FUSED"}, group=G)      # 1=K
-part("D2", "D_TVS", "SMAJ15A", "SMA", "SMAJ15A", {"1": "VIN", "2": "GND"}, group=G)          # 1=K
+# steg 9b (review point 8): SMAJ15A -> SMAJ18A (MDD, same maker/package). VRWM 18 V, VBR 20.0-22.1 V,
+# VC 29.2 V @ 13.7 A (MDD SMAJ datasheet, read 2026-11-25). Tolerates an unregulated 12 V up to 18 V.
+part("D2", "D_TVS", "SMAJ18A", "SMA", "SMAJ18A", {"1": "VIN", "2": "GND"}, group=G)          # 1=K
 c("C1", "10uF 50V", "C10U50", "VIN", fp="C1206", group=G)
 c("C2", "100nF", "C100N", "VIN", group=G)
 # hot-plug damping: electrolytic ESR across the long cable's L and C1 (value checked in sim, step 2)
@@ -180,10 +183,14 @@ r("R11", "47k", "R47K", "VIT_AGG", "+5V", group=G)      # F4: aggregate side idl
 
 # ---------------------------------------------------------------- bypass relay (F5)
 G = "relay"
-# G6K-2F-Y top view: 1 coil+, 8 coil-, pole A: 3 COM, 4 NC, 2 NO; pole B: 6 COM, 5 NC, 7 NO
+# G6K-2F-Y, Omron datasheet K106-E1-11 page 6, "Terminal Arrangement/Internal Connections (TOP VIEW)":
+#   1 coil+, 8 coil-, pole A: 3 COM, 2 NC, 4 NO; pole B: 6 COM, 7 NC, 5 NO.
+# Steg 10: until steg 9 NC and NO were swapped here (4/5 as NC) -> bypass inverted. Fixed; the
+# datasheet facts live separately in sim/datasheet_relay_pins.json and are checked by
+# check_netlist.py and run_sim.py (reviews/k1-verify.md).
 part("K1", "RELAY", "G6K-2F-Y 5V", "RELAY", "RELAY",
-     {"1": "+5V", "8": "RELAY_COIL", "3": "VIT_AGG", "4": "VIT_PANEL", "2": "TX_DRV",
-      "6": "GND", "5": None, "7": "TX_OE_N"}, group=G)
+     {"1": "+5V", "8": "RELAY_COIL", "3": "VIT_AGG", "2": "VIT_PANEL", "4": "TX_DRV",
+      "6": "GND", "7": None, "5": "TX_OE_N"}, group=G)
 part("Q1", "NMOS", "AO3400A", "SOT23", "AO3400", {"1": "RELAY_G", "2": "GND", "3": "RELAY_COIL"}, group=G)
 r("R12", "1k", "R1K", "RELAY_EN", "RELAY_G", group=G)
 r("R13", "100k", "R100K", "RELAY_G", "GND", group=G)

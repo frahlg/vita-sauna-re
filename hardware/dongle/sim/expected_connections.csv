@@ -17,8 +17,8 @@ F1,1,12V_IN,PTC 1.1A in
 F1,2,12V_FUSED,PTC out
 D1,2,12V_FUSED,SS34 anode (SMA pad 2 = A)
 D1,1,VIN,SS34 cathode -> VIN (reverse polarity protection)
-D2,1,VIN,SMAJ15A cathode
-D2,2,GND,SMAJ15A anode
+D2,1,VIN,SMAJ18A cathode
+D2,2,GND,SMAJ18A anode
 C1,1,VIN,10uF 50V ceramic
 C1,2,GND,
 C2,1,VIN,100nF HF bypass
@@ -188,11 +188,11 @@ R11,2,+5V,
 K1,1,+5V,coil +
 K1,8,RELAY_COIL,coil - (low side Q1)
 K1,3,VIT_AGG,COM_A
-K1,4,VIT_PANEL,NC_A: rest = panel direct to aggregate
-K1,2,TX_DRV,NO_A: TX only when energised
+K1,2,VIT_PANEL,NC_A (Omron p.6 top view: blade 3 rests on 2): rest = panel direct to aggregate
+K1,4,TX_DRV,NO_A: TX only when energised
 K1,6,GND,COM_B
-K1,5,NC,NC_B unused
-K1,7,TX_OE_N,NO_B pulls OE# low only when energised
+K1,7,NC,NC_B (blade 6 rests on 7) unused
+K1,5,TX_OE_N,NO_B pulls OE# low only when energised
 Q1,1,RELAY_G,AO3400A gate
 Q1,2,GND,source
 Q1,3,RELAY_COIL,drain

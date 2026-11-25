@@ -40,8 +40,9 @@ CUSTOM = {
     "AP63205": (12.7, [("3", "VIN"), ("2", "EN"), ("4", "GND")], [("6", "BST"), ("5", "SW"), ("1", "FB")]),
     "AP2114": (10.16, [("3", "VIN"), ("1", "GND")], [("2", "VOUT")]),
     "AHCT125": (12.7, [("2", "A"), ("1", "~{OE}"), ("3", "GND")], [("4", "Y"), ("5", "VCC")]),
-    "RELAY": (15.24, [("1", "COIL+"), ("8", "COIL-"), ("3", "COM_A"), ("4", "NC_A"), ("2", "NO_A")],
-              [("6", "COM_B"), ("5", "NC_B"), ("7", "NO_B")]),
+    # pin names from Omron G6K datasheet p.6 (G6K-2F-Y top view): 2 = NC_A, 4 = NO_A, 7 = NC_B, 5 = NO_B
+    "RELAY": (15.24, [("1", "COIL+"), ("8", "COIL-"), ("3", "COM_A"), ("2", "NC_A"), ("4", "NO_A")],
+              [("6", "COM_B"), ("7", "NC_B"), ("5", "NO_B")]),
     "NMOS": (7.62, [("1", "G")], [("3", "D"), ("2", "S")]),
     "USBC": (15.24, [("A4", "VBUS"), ("A9", "VBUS"), ("B4", "VBUS"), ("B9", "VBUS"), ("A5", "CC1"), ("B5", "CC2"),
                      ("A8", "SBU1"), ("B8", "SBU2")],
@@ -118,7 +119,7 @@ GROUP_ORIGIN = {  # top-left of each functional block on an A3 sheet (mm)
 }
 GROUP_TITLE = {
     "io": "Plintar: J1 PANEL, J2 AGGREGAT (1 gul 12V, 2 brun GND, 3 vit, 4 gron)",
-    "power": "12 V -> PTC -> SS34 -> SMAJ15A + 47uF elyt -> AP63205 (5 V) -> AP2114H-3.3 (3,3 V)",
+    "power": "12 V -> PTC -> SS34 -> SMAJ18A + 47uF elyt -> AP63205 (5 V) -> AP2114H-3.3 (3,3 V)",
     "usb": "USB-C (native USB, programmering), ESD, VBUS -> B5819W -> +5V",
     "mcu": "ESP32-C3-MINI-1-N4, BOOT/RESET, strapping, status-LED",
     "uart": "Bastu-UART: RX-delare 22k/39k, TX 74AHCT1G125 + 470R (OE via relakontakt B), R2 DNP",
@@ -206,9 +207,10 @@ def write_schematic():
     notes = [
         "Vita 1 bastu-dongel: ESP32-C3 i panelkabelns skarv, J1 PANEL <-> J2 AGGREGAT. frahlg/vita-sauna-re. Bestall ingenting automatiskt.",
         "12 V (1), GND (2) och gron (4) gar rakt igenom J1 <-> J2. ESP lyssnar pa gron via R5/R6 (GPIO6).",
-        "F5: K1 i vila (stromlost, ESP i reset/oprogrammerad/kraschad) kopplar VIT_PANEL -> VIT_AGG via NC_A. Drar K1: VIT_AGG -> NO_A -> R1 -> 74AHCT1G125.",
+        "F5: K1 i vila (stromlost, ESP i reset/oprogrammerad/kraschad) kopplar VIT_PANEL -> VIT_AGG via NC_A (K1.2). Drar K1: VIT_AGG -> NO_A (K1.4) -> R1 -> 74AHCT1G125.",
+        "K1-stiftning enligt Omron G6K-datablad s. 6 (G6K-2F-Y TOP VIEW): 1 spole+, 8 spole-, A: 3 COM/2 NC/4 NO, B: 6 COM/7 NC/5 NO. Rattad steg 10 (NC/NO var omkastade).",
         "Vaxlingskontakt = break-before-make: panelen och TX-drivaren kan aldrig vara kopplade till VIT_AGG samtidigt.",
-        "F4: OE# halls hog (R8 4,7k till 5 V) = TX-utgang hogimpediv. Bara kontakt B (NO_B -> GND) aktiverar drivaren, dvs bara nar K1 faktiskt dragit.",
+        "F4: OE# halls hog (R8 4,7k till 5 V) = TX-utgang hogimpediv. Bara kontakt B (NO_B = K1.5 -> GND) aktiverar drivaren, dvs bara nar K1 faktiskt dragit.",
         "F4: R7 haller TX-ingangen hog (UART idle) nar GPIO4 flyter; R11 47k haller VIT_AGG hog under kontaktomslaget; R13 haller Q1 av i reset (GPIO3 har ingen pull vid reset).",
         "RELAY_FB (GPIO10): 3,0 V = kontakt B oppen, 0 V = sluten. Laser bara kontakt B, inte A. Ingen hardvaruwatchdog.",
         "R2 (10k VIT_PANEL -> +5V) ar DNP: monteras bara om panelens vita utgang visar sig vara open-collector.",
