@@ -220,7 +220,7 @@ def write_schematic():
         "F4: R7 haller TX-ingangen hog (UART idle) nar GPIO17 flyter; R11 47k haller VIT_AGG hog under kontaktomslaget.",
         "RELAY_FB (GPIO7): 3,0 V = kontakt B oppen, 0 V = sluten. Firmware jamfor med RELAY_EN.",
         "Gron linje passerar J1.4 <-> J2.4 rakt; ESP lyssnar via R5/R6.",
-        "RGB: J9.1 = +12 V via F2 (3 A hold, total for the strip), J9.2-4 = R/G/B low side via AO3400A (5,7 A, 3,3 V gate), GPIO11/12/13 LEDC-PWM.",
+        "RGB: J9.1 = +12 V via F2 (3 A hold, total for the strip), J9.2/3/4 = R/G/B low side via AO3400A (5,7 A, 3,3 V gate), GPIO38/39/40 LEDC-PWM.",
         "MAX98357A gain: R19=0R -> 12 dB (standard), R19=100k -> 15 dB, R19+R28 tomma -> 9 dB, R28=0R -> 6 dB, R28=100k -> 3 dB.",
     ]
     for i, s in enumerate(notes):

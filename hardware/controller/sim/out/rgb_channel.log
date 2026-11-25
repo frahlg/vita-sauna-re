@@ -1,0 +1,33 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * one rgb channel: 12 v -> f2 (ptc) -> strip (2 a load) -> 2 m cable -> ao3400a low side, 1n5819ws freewheel
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+v12                                         12
+led12                                       12
+s1                                          12
+s2                                          12
+drain                                       12
+gpio                                         0
+gdc                                          0
+gsrc                                         0
+g                                            0
+bsel#branch                                  0
+lcab#branch                        2.40443e-11
+vdc#branch                                   0
+vg#branch                                    0
+v12#branch                        -2.40732e-11
+
+ Reference value :  1.25241e-03
+No. of Data Rows : 125274
+Note: Simulation executed from .control section 

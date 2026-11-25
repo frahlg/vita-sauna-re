@@ -33,6 +33,8 @@ LIMITS = {
     "vin_max": (32.0, "AP63205 VIN max 32 V"),
     "relay_on_ma": (15.8, "G6K-2F-Y 5 V: must-operate 75 % av 5 V -> 15.8 mA genom 237 Ohm"),
     "drain_max": (30.0, "AO3400A VDS max 30 V"),
+    "rgb_i_min": (2.0, "krav: minst 2 A per RGB-kanal"),
+    "rgb_p_max": (0.5, "AO3400A SOT-23: RthJA 125 C/W (steady state, datablad) -> 0,5 W ger Tj = 50 C + 63 C < 150 C"),
 }
 
 
@@ -435,8 +437,57 @@ Iir p5 0 PULSE(0 75m 40m 1u 1u 13u 26u)
     fig.tight_layout(); fig.savefig(PLOTS / "power_12v_24v.png", dpi=110); plt.close(fig)
 
 
+# ------------------------------------------------------------------ 6. RGB strip channel (low side)
+def sim_rgb():
+    tstop = 2.5e-3
+    net = """* One RGB channel: 12 V -> F2 (PTC) -> strip (2 A load) -> 2 m cable -> AO3400A low side, 1N5819WS freewheel
+.include models.lib
+V12 v12 0 12
+* F2 BSMD2920-300-30V: R 12..48 mOhm -> worst 48 mOhm
+Rptc v12 led12 0.048
+* strip channel drawing 2 A at 12 V: ASSUMPTION modelled as 5.6 Ohm + 2 m cable each way
+* (ASSUMPTION 1 uH/m loop inductance, 2x 2 m of 0.5 mm2 = 0.14 Ohm)
+Rstrip led12 s1 5.6
+Lcab s1 s2 2u
+Rcab s2 drain 0.14
+* gate: GPIO 3.3 V, 4 kHz PWM, 50 % then 100 % (DC) from 1.25 ms, through 100R with 100k pull-down
+Vg gpio 0 PULSE(0 3.3 0 20n 20n 125u 250u 5)
+Vdc gdc 0 PWL(0 0 1.25m 0 1.2501m 3.3)
+Bsel gsrc 0 V = max(v(gpio), v(gdc))
+R29 gsrc g 100
+R32 g 0 100k
+M3 drain g 0 0 AO3400A
+* D9: 1N5819WS freewheel diode drain -> LED_12V (Schottky model as SS34, ASSUMPTION)
+D9 drain led12 DSS34
+* AO3400A body diode clamps in avalanche: model with a 33 V zener-ish diode (ASSUMPTION, VDS(BR) min 30 V)
+Dav 0 drain DAV
+.model DAV D (BV=33 IBV=1m RS=0.5)
+"""
+    d = ngspice("rgb_channel", net, ["v(drain)", "v(g)", "i(V12)"], 20e-9, tstop)
+    t = d["time"]; vd = d["v(drain)"]; i = -d["i(V12)"]
+    on = (t > 2.0e-3)
+    i_on = float(np.median(i[on])); vds_on = float(np.median(vd[on]))
+    p_on = i_on * vds_on
+    check("RGB: kanalström vid 100 % PWM", i_on >= LIMITS["rgb_i_min"][0], "%.2f A" % i_on, ">= 2.0 A")
+    check("RGB: förlust i AO3400A vid 2 A (DC)", p_on <= LIMITS["rgb_p_max"][0], "%.2f W (Vds %.0f mV)" % (p_on, vds_on * 1e3),
+          "<= 0.5 W", "(modellen Rds ~77 mOhm, pessimistisk mot databladets <= 48 mOhm @2,5 V)")
+    vpk = float(np.max(vd))
+    check("RGB: drainspik vid frånslag (2 µH kabel, frihjulsdiod D9)", vpk < LIMITS["drain_max"][0],
+          "%.1f V" % vpk, "< 30 V", "(ASSUMPTION 2 uH kabel)")
+    pw = (t > 0.25e-3) & (t < 1.0e-3)
+    et = edge_time(t[pw], vd[pw], float(np.min(vd[pw])), 12.0)
+    check("RGB: flanktid drain vid 4 kHz", et < 0.05 * 250e-6, "%.0f ns" % (et * 1e9),
+          "< 12.5 us (5 % av perioden)")
+    fig, ax = plt.subplots(2, 1, figsize=(10, 5), sharex=True)
+    ax[0].plot(t * 1e3, d["v(g)"], label="Gate"); ax[0].plot(t * 1e3, vd, label="Drain (LED_x)"); ax[0].legend(loc="upper right"); ax[0].set_ylabel("V")
+    ax[1].plot(t * 1e3, i, label="Kanalström"); ax[1].axhline(2.0, ls=":", c="gray"); ax[1].legend(loc="upper left")
+    ax[1].set_xlabel("ms"); ax[1].set_ylabel("A")
+    ax[0].set_title("RGB-kanal: AO3400A low side, 4 kHz 50 % och sedan 100 %, 2 A last, 2 m kabel, frihjulsdiod")
+    fig.tight_layout(); fig.savefig(PLOTS / "rgb_channel.png", dpi=110); plt.close(fig)
+
+
 if __name__ == "__main__":
-    sim_rx(); sim_tx(); sim_idle(); sim_relay(); sim_power()
+    sim_rx(); sim_tx(); sim_idle(); sim_relay(); sim_power(); sim_rgb()
     ok = all(c["ok"] for c in RESULTS["checks"])
     RESULTS["all_pass"] = ok
     RESULTS["limits"] = {k: dict(value=v[0], source=v[1]) for k, v in LIMITS.items()}

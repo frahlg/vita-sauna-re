@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FDM two-part enclosure for the Vita sauna controller (CadQuery 2.8, run with /tmp/cqvenv).
+"""FDM two-part enclosure for the Vita sauna controller (CadQuery 2.8, run with /home/box/cqvenv).
 
 Print (no supports): PETG/PLA, 0.4 mm nozzle, 0.2 mm layers, ~2 mm walls, 0.2 mm fit clearance.
   bottom: open side up (standoffs up), wall ears flat on the bed
@@ -12,7 +12,7 @@ from __future__ import annotations
 import json, sys
 from pathlib import Path
 
-sys.path.insert(0, "/tmp/cqvenv/lib/python3.13/site-packages")
+sys.path.insert(0, "/home/box/cqvenv/lib/python3.13/site-packages")
 import cadquery as cq
 
 ROOT = Path(__file__).resolve().parents[1]

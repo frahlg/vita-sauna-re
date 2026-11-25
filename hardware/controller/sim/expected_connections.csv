@@ -103,9 +103,9 @@ U3,27,BOOT,IO0
 U3,28,NC,IO35
 U3,29,NC,IO36
 U3,30,NC,IO37
-U3,31,NC,IO38
-U3,32,NC,IO39
-U3,33,NC,IO40
+U3,31,RGB_R,IO38 LEDC PWM red
+U3,32,RGB_G,IO39 LEDC PWM green
+U3,33,RGB_B,IO40 LEDC PWM blue
 U3,34,NC,IO41
 U3,35,NC,IO42
 U3,36,NC,RXD0
@@ -246,3 +246,36 @@ C14,1,+5V,amp bypass
 C14,2,GND,
 J6,1,SPK_P,speaker +
 J6,2,SPK_N,speaker -
+J9,1,LED_12V,RGB strip common + (via F2)
+J9,2,LED_R,RGB strip red cathode side
+J9,3,LED_G,RGB strip green
+J9,4,LED_B,RGB strip blue
+F2,1,12V_IN,3A PTC from the 12 V input (before F1)
+F2,2,LED_12V,
+Q3,1,RGB_R_GATE,red low-side FET gate
+Q3,2,GND,source
+Q3,3,LED_R,drain to strip red
+Q4,1,RGB_G_GATE,green FET gate
+Q4,2,GND,
+Q4,3,LED_G,
+Q5,1,RGB_B_GATE,blue FET gate
+Q5,2,GND,
+Q5,3,LED_B,
+R29,1,RGB_R,gate series 100R
+R29,2,RGB_R_GATE,
+R30,1,RGB_G,
+R30,2,RGB_G_GATE,
+R31,1,RGB_B,
+R31,2,RGB_B_GATE,
+R32,1,RGB_R_GATE,100k gate pull-down (strip off in reset)
+R32,2,GND,
+R33,1,RGB_G_GATE,
+R33,2,GND,
+R34,1,RGB_B_GATE,
+R34,2,GND,
+D9,1,LED_12V,1N5819WS cathode to strip +
+D9,2,LED_R,anode at red drain (freewheel)
+D10,1,LED_12V,
+D10,2,LED_G,
+D11,1,LED_12V,
+D11,2,LED_B,

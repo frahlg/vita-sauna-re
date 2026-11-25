@@ -1,0 +1,362 @@
+# Vita 1 sauna controller – ESPHome DRAFT for hardware/controller (ESP32-S3-WROOM-1-N8R2).
+# NOT TESTED ON HARDWARE. Read hardware/controller/README.md first.
+#
+# Safety model:
+#  - K1 (bypass relay) at rest connects the panel straight to the box. The ESP only takes over the
+#    white line when ALL of: switch "Styrning via ESP" on, fresh valid panel frames (< 2 s old),
+#    and RELAY_FB confirms the contact within 100 ms. Any failure -> relay off -> panel direct.
+#  - Setpoint is clamped 25..65 C (the panel's own range); the box keeps its thermal cut-off and 65 C cap.
+#  - Timer is clamped 5..60 min here (manual: 5–90, upper limit not verified on the bus).
+#  - A session watchdog drops the relay if the sauna has been on longer than timer + 5 min.
+#  - Watchdog/crash: GPIOs go Hi-Z, R13 pulls the relay gate low, panel takes over (hardware).
+#    A firmware hang with GPIO4 stuck high is only covered by the ESP task watchdog.
+substitutions:
+  name: vita-sauna-controller
+  # bus pins (see hardware/controller/README.md GPIO map)
+  tx_agg: GPIO17       # UART1 TX -> 74AHCT1G125 -> K1 NO -> aggregate white
+  rx_white: GPIO18     # UART1 RX <- panel white (10k/18k)
+  rx_green: GPIO8      # UART2 RX <- green (box -> panel), listen only
+  relay_en: GPIO4
+  relay_fb: GPIO7      # low = contact B closed (relay really pulled)
+
+esphome:
+  name: ${name}
+  on_boot:
+    priority: 800
+    then:
+      - switch.turn_off: relay_out          # never boot in ESP mode
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 8MB
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_ESP_TASK_WDT_TIMEOUT_S: "5"
+      CONFIG_ESP_TASK_WDT_PANIC: "y"      # hang -> reset -> pins Hi-Z -> relay releases
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  level: DEBUG
+
+api:
+  encryption:
+    key: !secret api_key
+  reboot_timeout: 0s       # losing HA must not reboot-loop; the panel still works via K1
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${name}"
+    password: !secret ap_password
+
+status_led:
+  pin: GPIO21
+
+i2c:
+  sda: GPIO1
+  scl: GPIO2
+  scan: true
+
+globals:
+  - id: panel_frame          # last valid panel frame (white line)
+    type: std::array<uint8_t, 6>
+    initial_value: '{0x41, 0x0F, 0x00, 0x08, 0x00, 0x58}'
+  - id: panel_ms             # millis() of last valid panel frame
+    type: uint32_t
+    initial_value: '0'
+  - id: box_frame
+    type: std::array<uint8_t, 6>
+    initial_value: '{0x00, 0x00, 0x1D, 0x00, 0x55, 0x72}'
+  - id: wbuf
+    type: std::vector<uint8_t>
+  - id: gbuf
+    type: std::vector<uint8_t>
+  - id: ovr_setpoint
+    type: int
+    initial_value: '-1'        # -1 = pass the panel's value
+  - id: ovr_timer
+    type: int
+    initial_value: '-1'
+  - id: ovr_on
+    type: int
+    initial_value: '-1'        # -1 pass, 0 off, 1 on
+  - id: ovr_light
+    type: int
+    initial_value: '-1'
+  - id: relay_since
+    type: uint32_t
+    initial_value: '0'
+  - id: on_since
+    type: uint32_t
+    initial_value: '0'
+
+uart:
+  - id: uart_w
+    tx_pin: ${tx_agg}
+    rx_pin: ${rx_white}
+    baud_rate: 9600
+    data_bits: 8
+    parity: NONE
+    stop_bits: 1
+    rx_buffer_size: 256
+  - id: uart_g
+    rx_pin: ${rx_green}
+    baud_rate: 9600
+    data_bits: 8
+    parity: NONE
+    stop_bits: 1
+    rx_buffer_size: 256
+
+output:
+  - platform: gpio
+    id: amp_sd
+    pin: GPIO10                  # MAX98357A SD_MODE via 680k: high = on (L+R)/2, low = shutdown
+  # RGB strip, low-side AO3400A on GPIO38/39/40 (alternative to IR)
+  - platform: ledc
+    id: rgb_r
+    pin: GPIO38
+    frequency: 4000Hz
+  - platform: ledc
+    id: rgb_g
+    pin: GPIO39
+    frequency: 4000Hz
+  - platform: ledc
+    id: rgb_b
+    pin: GPIO40
+    frequency: 4000Hz
+
+light:
+  - platform: rgb
+    name: "Bastu LED-list"
+    red: rgb_r
+    green: rgb_g
+    blue: rgb_b
+    restore_mode: ALWAYS_OFF
+
+binary_sensor:
+  - platform: gpio
+    id: relay_closed
+    name: "Relä K1 sluten (ESP-läge)"
+    pin:
+      number: ${relay_fb}
+      inverted: true
+  - platform: template
+    id: heating
+    name: "Bastu värmer"
+    lambda: 'return (id(box_frame)[0] & 0x20) != 0;'
+  - platform: template
+    id: panel_alive
+    name: "Panelram färsk"
+    lambda: 'return millis() - id(panel_ms) < 2000;'
+
+sensor:
+  - platform: template
+    id: sauna_temp
+    name: "Bastu ärvärde"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    accuracy_decimals: 0
+    update_interval: 5s
+    # grön byte 3 = ärvärde (GISSNING, se PROTOCOL.md)
+    lambda: 'return (float) id(box_frame)[2];'
+
+switch:
+  - platform: gpio
+    id: relay_out
+    pin: ${relay_en}
+    internal: true
+    restore_mode: ALWAYS_OFF
+  - platform: template
+    id: esp_mode
+    name: "Styrning via ESP"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_off_action:
+      - switch.turn_off: relay_out
+  - platform: template
+    id: sauna_on
+    name: "Bastu på"
+    lambda: 'return (id(box_frame)[0] & 0x80) != 0;'
+    turn_on_action:
+      - lambda: 'id(ovr_on) = 1;'
+    turn_off_action:
+      - lambda: 'id(ovr_on) = 0;'
+  - platform: template
+    id: sauna_light
+    name: "Bastu lampa"
+    # vit byte 3 bit 0-2 = lampa (på/av eller nivå – okänt, se PROTOCOL.md)
+    lambda: 'return (id(box_frame)[0] & 0x07) != 0;'
+    turn_on_action:
+      - lambda: 'id(ovr_light) = 1;'
+    turn_off_action:
+      - lambda: 'id(ovr_light) = 0;'
+  - platform: output
+    id: amp_enable
+    output: amp_sd
+    restore_mode: ALWAYS_OFF
+
+number:
+  - platform: template
+    id: timer_min
+    name: "Bastu timer"
+    unit_of_measurement: min
+    min_value: 5
+    max_value: 60
+    step: 1
+    optimistic: true
+    initial_value: 15
+    set_action:
+      - lambda: 'id(ovr_timer) = (int) x;'
+
+climate:
+  # The box regulates the heater itself. This thermostat only carries the setpoint and on/off to
+  # the frame; its heat/idle actions do nothing.
+  - platform: thermostat
+    id: sauna_climate
+    name: "Bastu"
+    sensor: sauna_temp
+    visual:
+      min_temperature: 25
+      max_temperature: 65
+      temperature_step: 1
+    default_preset: Bastu
+    preset:
+      - name: Bastu
+        default_target_temperature_low: 60
+    min_heating_off_time: 0s
+    min_heating_run_time: 0s
+    min_idle_time: 0s
+    heat_action:
+      - logger.log: "thermostat heat (box regulates itself)"
+    idle_action:
+      - logger.log: "thermostat idle"
+    on_control:
+      - lambda: |-
+          auto mode = x.get_mode();
+          if (mode.has_value()) id(ovr_on) = (*mode == climate::CLIMATE_MODE_HEAT) ? 1 : 0;
+          auto t = x.get_target_temperature_low();
+          if (t.has_value()) id(ovr_setpoint) = (int) roundf(*t);
+
+interval:
+  # 1) parse both lines into checksum-valid 6-byte frames
+  - interval: 10ms
+    then:
+      - lambda: |-
+          auto parse = [](esphome::uart::UARTComponent *u, std::vector<uint8_t> &buf,
+                          std::array<uint8_t, 6> &out) -> bool {
+            bool got = false;
+            uint8_t c;
+            while (u->available() && u->read_byte(&c)) {
+              buf.push_back(c);
+              if (buf.size() > 64) buf.erase(buf.begin(), buf.end() - 6);
+              if (buf.size() >= 6) {
+                size_t n = buf.size();
+                uint8_t s = buf[n-6] + buf[n-5] + buf[n-4] + buf[n-3] + buf[n-2];
+                if (s == buf[n-1]) {
+                  for (int i = 0; i < 6; i++) out[i] = buf[n-6+i];
+                  buf.clear();
+                  got = true;
+                }
+              }
+            }
+            return got;
+          };
+          if (parse(id(uart_w), id(wbuf), id(panel_frame))) id(panel_ms) = millis();
+          parse(id(uart_g), id(gbuf), id(box_frame));
+
+  # 2) relay supervisor (fail-safe)
+  - interval: 20ms
+    then:
+      - lambda: |-
+          bool want = id(esp_mode).state && (millis() - id(panel_ms) < 2000);
+          // session watchdog: sauna on longer than timer + 5 min -> give control back to the panel
+          bool on = (id(box_frame)[0] & 0x80) != 0;
+          if (!on) id(on_since) = millis();
+          int tmin = id(ovr_timer) > 0 ? id(ovr_timer) : id(panel_frame)[1];
+          if (on && millis() - id(on_since) > (uint32_t)(tmin + 5) * 60000UL) {
+            ESP_LOGW("safety", "session watchdog: dropping ESP mode");
+            id(esp_mode).turn_off();
+            want = false;
+          }
+          if (want) {
+            if (!id(relay_out).state) { id(relay_out).turn_on(); id(relay_since) = millis(); }
+            if (millis() - id(relay_since) > 100 && !id(relay_closed).state) {
+              ESP_LOGE("safety", "RELAY_FB did not confirm K1 – back to panel");
+              id(relay_out).turn_off();
+              id(esp_mode).turn_off();
+            }
+          } else if (id(relay_out).state) {
+            id(relay_out).turn_off();
+            // HA overrides are dropped so the panel is authoritative again
+            id(ovr_setpoint) = id(ovr_timer) = id(ovr_on) = id(ovr_light) = -1;
+          }
+
+  # 3) in ESP mode: forward the panel frame with HA overrides, ~every 50 ms
+  - interval: 50ms
+    then:
+      - lambda: |-
+          if (!id(relay_out).state || !id(relay_closed).state) return;   // TX only via confirmed contact
+          std::array<uint8_t, 6> f = id(panel_frame);
+          if (id(ovr_setpoint) >= 0) f[0] = (uint8_t) std::min(65, std::max(25, id(ovr_setpoint)));
+          f[0] = (uint8_t) std::min<int>(65, f[0]);                               // never above 65 C
+          if (id(ovr_timer) >= 0) f[1] = (uint8_t) std::min(60, std::max(5, id(ovr_timer)));
+          if (id(ovr_on) == 1) f[2] |= 0x80;
+          if (id(ovr_on) == 0) f[2] &= ~0x80;
+          if (id(ovr_light) == 1) f[2] |= 0x07;
+          if (id(ovr_light) == 0) f[2] &= ~0x07;
+          f[5] = (uint8_t)(f[0] + f[1] + f[2] + f[3] + f[4]);
+          id(uart_w).write_array(f.data(), 6);
+
+# ---- audio: MAX98357A on I2S (BCLK GPIO15, LRCLK GPIO16, DOUT GPIO9)
+i2s_audio:
+  - id: i2s_out
+    i2s_lrclk_pin: GPIO16
+    i2s_bclk_pin: GPIO15
+
+speaker:
+  - platform: i2s_audio
+    id: amp
+    i2s_audio_id: i2s_out
+    dac_type: external
+    i2s_dout_pin: GPIO9
+    channel: mono
+
+media_player:
+  - platform: speaker
+    name: "Bastu högtalare"
+    announcement_pipeline:
+      speaker: amp
+      format: FLAC
+    on_play:
+      - switch.turn_on: amp_enable
+    on_idle:
+      - switch.turn_off: amp_enable
+
+# ---- IR: receiver fitted (IRM-H638T on GPIO5). Transmitter is a DNP option (Q2, R14-R16, R20, J7).
+remote_receiver:
+  pin:
+    number: GPIO5
+    inverted: true
+  dump: all
+  tolerance: 25%
+
+remote_transmitter:
+  pin: GPIO6             # only useful if the DNP IR driver is fitted
+  carrier_duty_percent: 50%
+
+text_sensor:
+  - platform: template
+    name: "Senaste panelram"
+    update_interval: 2s
+    lambda: 'return format_hex_pretty(id(panel_frame).data(), 6);'
+  - platform: template
+    name: "Senaste boxram"
+    update_interval: 2s
+    lambda: 'return format_hex_pretty(id(box_frame).data(), 6);'

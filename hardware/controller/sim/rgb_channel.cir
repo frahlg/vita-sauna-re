@@ -1,0 +1,31 @@
+* One RGB channel: 12 V -> F2 (PTC) -> strip (2 A load) -> 2 m cable -> AO3400A low side, 1N5819WS freewheel
+.include models.lib
+V12 v12 0 12
+* F2 BSMD2920-300-30V: R 12..48 mOhm -> worst 48 mOhm
+Rptc v12 led12 0.048
+* strip channel drawing 2 A at 12 V: ASSUMPTION modelled as 5.6 Ohm + 2 m cable each way
+* (ASSUMPTION 1 uH/m loop inductance, 2x 2 m of 0.5 mm2 = 0.14 Ohm)
+Rstrip led12 s1 5.6
+Lcab s1 s2 2u
+Rcab s2 drain 0.14
+* gate: GPIO 3.3 V, 4 kHz PWM, 50 % then 100 % (DC) from 1.25 ms, through 100R with 100k pull-down
+Vg gpio 0 PULSE(0 3.3 0 20n 20n 125u 250u 5)
+Vdc gdc 0 PWL(0 0 1.25m 0 1.2501m 3.3)
+Bsel gsrc 0 V = max(v(gpio), v(gdc))
+R29 gsrc g 100
+R32 g 0 100k
+M3 drain g 0 0 AO3400A
+* D9: 1N5819WS freewheel diode drain -> LED_12V (Schottky model as SS34, ASSUMPTION)
+D9 drain led12 DSS34
+* AO3400A body diode clamps in avalanche: model with a 33 V zener-ish diode (ASSUMPTION, VDS(BR) min 30 V)
+Dav 0 drain DAV
+.model DAV D (BV=33 IBV=1m RS=0.5)
+
+.control
+set filetype=ascii
+set wr_singlescale
+set wr_vecnames
+tran 2e-08 0.0025
+wrdata /home/box/work/vita-sauna-re/hardware/controller/sim/out/rgb_channel.dat v(drain) v(g) i(V12)
+.endc
+.end

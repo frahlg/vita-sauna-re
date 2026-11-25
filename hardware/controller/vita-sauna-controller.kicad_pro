@@ -495,6 +495,24 @@
       },
       {
         "bus_width": 12,
+        "clearance": 0.25,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Led3A",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 1.2,
+        "via_diameter": 1.0,
+        "via_drill": 0.5,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
         "clearance": 0.2,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
@@ -555,7 +573,7 @@
     "netclass_assignments": null,
     "netclass_patterns": [
       {
-        "netclass": "Power",
+        "netclass": "Led3A",
         "pattern": "12V_IN"
       },
       {
@@ -601,6 +619,22 @@
       {
         "netclass": "Power",
         "pattern": "+3V3"
+      },
+      {
+        "netclass": "Led3A",
+        "pattern": "LED_12V"
+      },
+      {
+        "netclass": "Led3A",
+        "pattern": "LED_R"
+      },
+      {
+        "netclass": "Led3A",
+        "pattern": "LED_G"
+      },
+      {
+        "netclass": "Led3A",
+        "pattern": "LED_B"
       }
     ]
   },

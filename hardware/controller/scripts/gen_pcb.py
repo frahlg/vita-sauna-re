@@ -45,7 +45,7 @@ PLACE = {
     "D4": (13.0, 49.5, 90), "R5": (16.0, 49.5, 90), "R6": (18.5, 49.5, 90),
     "D5": (72.5, 44.0, 90), "R11": (72.5, 48.5, 90),
     "U2": (62.0, 35.0, 0), "C11": (62.0, 31.5, 0), "R7": (57.5, 33.5, 90), "R1": (66.5, 35.0, 0),
-    "R8": (66.5, 31.5, 0), "R9": (57.5, 37.5, 90), "R10": (55.0, 37.5, 90),
+    "R8": (67.5, 32.5, 0), "R9": (57.5, 37.5, 90), "R10": (55.0, 37.5, 90),
     # relay
     "K1": (64.0, 42.0, 0), "Q1": (55.5, 45.0, 0), "R12": (55.5, 41.5, 0), "R13": (52.0, 45.0, 90),
     "D7": (52.5, 48.5, 0),
@@ -55,12 +55,19 @@ PLACE = {
     # audio next to J6
     "U6": (46.0, 45.0, 180), "R18": (42.0, 42.5, 0), "R19": (42.0, 47.0, 0), "R28": (42.0, 49.0, 0),
     "C13": (46.0, 40.0, 0), "C14": (49.5, 42.0, 90),
-    "R26": (70.5, 23.0, 90), "R27": (72.5, 23.0, 90),
+    "R26": (56.5, 7.5, 0), "R27": (59.7, 7.5, 0),
+    # RGB strip: J9 on the east edge above J2, F2 between them, low-side FETs next to J9
+    "J9": (82.0, 21.0, 90), "F2": (70.2, 28.4, 0),
+    "Q5": (75.0, 16.0, 0), "Q4": (75.0, 19.75, 0), "Q3": (75.0, 23.5, 0),
+    "R31": (71.2, 17.0, 0), "R30": (71.2, 20.75, 0), "R29": (71.2, 24.5, 0),
+    "D11": (70.9, 15.1, 0), "D10": (70.9, 18.85, 0), "D9": (70.9, 22.6, 0),
+    "R34": (67.8, 16.0, 90), "R33": (67.8, 19.75, 90), "R32": (67.8, 23.5, 90),
 }
 PLACE.update({k: (x, y, 0) for k, (x, y) in HOLES.items()})
 FIDS = ((10.0, 58.0), (76.0, 3.0), (5.0, 20.0))
 
-POWER_NETS = ["12V_IN", "12V_FUSED", "VIN", "+5V", "SW", "IR_LED_A", "IR_LED_K",
+LED_NETS = ["12V_IN", "LED_12V", "LED_R", "LED_G", "LED_B"]   # up to 3 A (F2 hold)
+POWER_NETS = ["12V_FUSED", "VIN", "+5V", "SW", "IR_LED_A", "IR_LED_K",
               "RELAY_COIL", "+3V3"]
 
 
@@ -119,6 +126,12 @@ def build():
     usb.SetViaDiameter(FromMM(0.8)); usb.SetViaDrill(FromMM(0.4))
     ns.SetNetclass("UsbPower", usb)
     ns.SetNetclassPatternAssignment("VBUS", "UsbPower")
+    led = pcbnew.NETCLASS("Led3A")      # IPC-2221 outer 1 oz: 3 A at ~10 C rise needs ~1.2 mm
+    led.SetTrackWidth(FromMM(1.2)); led.SetClearance(FromMM(0.25))
+    led.SetViaDiameter(FromMM(1.0)); led.SetViaDrill(FromMM(0.5))
+    ns.SetNetclass("Led3A", led)
+    for n in LED_NETS:
+        ns.SetNetclassPatternAssignment(n, "Led3A")
     aud = pcbnew.NETCLASS("Speaker")    # 0.35 mm: fits the 0.5 mm-pitch TQFN pins, ~1 A peak for a few cm
     aud.SetTrackWidth(FromMM(0.35)); aud.SetClearance(FromMM(0.15))
     aud.SetViaDiameter(FromMM(0.8)); aud.SetViaDrill(FromMM(0.4))
@@ -149,6 +162,8 @@ def build():
         fp.SetOrientation(EDA_ANGLE(rot, DEGREES_T))
         if p["dnp"]:
             fp.SetDNP(True)
+        if not any(pd.HasHole() for pd in fp.Pads()):
+            fp.SetAttributes((fp.GetAttributes() & ~pcbnew.FP_THROUGH_HOLE) | pcbnew.FP_SMD)
         if p["lcsc"]:
             for k, v in (("LCSC", p["lcsc"][0]), ("MPN", p["lcsc"][1])):
                 fp.SetField(k, v)
@@ -241,22 +256,26 @@ def build():
     # Terminal pin labels. Top: short names above each terminal; back: full pinout beside each pad.
     B = pcbnew.B_SilkS
     silk("PANEL", 5.6, 27.6, 1.0)
-    silk("AGGREGAT", 80.0, 27.6, 1.0)
+    silk("AGGREGAT", 80.4, 52.4, 0.8)
     for y, t in ((47.62, "12V"), (42.54, "GND"), (37.46, "VIT"), (32.38, "GRON")):
         silk(t, 9.4, y, 0.9, layer=B)
     for y, t in ((32.38, "12V"), (37.46, "GND"), (42.54, "VIT"), (47.62, "GRON")):
         silk(t, 76.6, y, 0.9, layer=B)
     silk("PANEL", 5.6, 27.6, 1.0, layer=B)
-    silk("AGGREGAT", 80.0, 27.6, 1.0, layer=B)
+    silk("AGGREGAT", 80.4, 52.4, 0.8, layer=B)
     silk("12V  GND", 16.5, 52.6, 0.9, layer=B)
     silk("SPK+ SPK-", 48.0, 53.4, 0.8, layer=B)
-    silk("IR+  IR-", 57.5, 53.4, 0.8, layer=B)
+    silk("IR (DNP)", 57.5, 53.4, 0.8, layer=B)
+    silk("RGB", 82.0, 12.6, 1.0)
+    silk("RGB", 82.0, 12.6, 1.0, layer=B)
+    for y, t in ((26.25, "+12V"), (22.75, "R"), (19.25, "G"), (15.75, "B")):
+        silk(t, 77.8, y, 0.9, layer=B)
     silk("SCL SDA 3V3 GND", 72.0, 50.8, 0.8, layer=B)
     silk("GAIN R19: 0R=12dB  100k->GND=15dB", 43.0, 31.5, 0.8, layer=B)
     silk("open=9dB  0R->5V=6dB  100k->5V=3dB", 43.0, 33.3, 0.8, layer=B)
     silk("IR RX", 11.0, 9.8, 0.8)
-    silk("BOOT", 68.2, 22.5, 0.8)
-    silk("RST", 68.2, 15.5, 0.8)
+    silk("BOOT", 61.5, 26.0, 0.8)
+    silk("RST", 61.5, 12.0, 0.8)
     board.Save(str(path))
     return board, path
 

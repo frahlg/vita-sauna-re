@@ -1,8 +1,8 @@
 {
- "expected_pins": 243,
- "schematic_pins": 243,
- "pcb_pins": 243,
- "nets": 47,
+ "expected_pins": 270,
+ "schematic_pins": 270,
+ "pcb_pins": 270,
+ "nets": 57,
  "invariants": {
   "panel and TX never share a node": true,
   "aggregate white is relay COM A": true,
@@ -11,8 +11,32 @@
   "OE# only pulled low by contact B NO": true,
   "relay gate pulled down": true,
   "flyback across coil": true,
+  "RGB channels are low side to GND": true,
+  "RGB gates pulled down": true,
+  "RGB common + only via F2": true,
   "green line straight through": true
  },
- "errors": [],
- "passed": true
+ "errors": [
+  "schematic U3.19: expected NC, got RGB_R",
+  "schematic U3.20: expected NC, got RGB_G",
+  "schematic U3.21: expected NC, got RGB_B",
+  "schematic U3.31: expected RGB_R, got NC",
+  "schematic U3.32: expected RGB_G, got NC",
+  "schematic U3.33: expected RGB_B, got NC",
+  "schematic J9.1: expected LED_12V, got LED_B",
+  "schematic J9.2: expected LED_R, got LED_G",
+  "schematic J9.3: expected LED_G, got LED_R",
+  "schematic J9.4: expected LED_B, got LED_12V",
+  "pcb U3.19: expected NC, got RGB_R",
+  "pcb U3.20: expected NC, got RGB_G",
+  "pcb U3.21: expected NC, got RGB_B",
+  "pcb U3.31: expected RGB_R, got NC",
+  "pcb U3.32: expected RGB_G, got NC",
+  "pcb U3.33: expected RGB_B, got NC",
+  "pcb J9.1: expected LED_12V, got LED_B",
+  "pcb J9.2: expected LED_R, got LED_G",
+  "pcb J9.3: expected LED_G, got LED_R",
+  "pcb J9.4: expected LED_B, got LED_12V"
+ ],
+ "passed": false
 }

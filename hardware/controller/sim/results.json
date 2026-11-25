@@ -195,6 +195,34 @@
       "value": "3.275..3.296 V",
       "limit": "3.0..3.6 V",
       "note": ""
+    },
+    {
+      "name": "RGB: kanalström vid 100 % PWM",
+      "ok": true,
+      "value": "2.05 A",
+      "limit": ">= 2.0 A",
+      "note": ""
+    },
+    {
+      "name": "RGB: förlust i AO3400A vid 2 A (DC)",
+      "ok": true,
+      "value": "0.33 W (Vds 160 mV)",
+      "limit": "<= 0.5 W",
+      "note": "(modellen Rds ~77 mOhm, pessimistisk mot databladets <= 48 mOhm @2,5 V)"
+    },
+    {
+      "name": "RGB: drainspik vid frånslag (2 µH kabel, frihjulsdiod D9)",
+      "ok": true,
+      "value": "12.5 V",
+      "limit": "< 30 V",
+      "note": "(ASSUMPTION 2 uH kabel)"
+    },
+    {
+      "name": "RGB: flanktid drain vid 4 kHz",
+      "ok": true,
+      "value": "4 ns",
+      "limit": "< 12.5 us (5 % av perioden)",
+      "note": ""
     }
   ],
   "input_current_12v_A": 0.547,
@@ -252,6 +280,14 @@
     "drain_max": {
       "value": 30.0,
       "source": "AO3400A VDS max 30 V"
+    },
+    "rgb_i_min": {
+      "value": 2.0,
+      "source": "krav: minst 2 A per RGB-kanal"
+    },
+    "rgb_p_max": {
+      "value": 0.5,
+      "source": "AO3400A SOT-23: RthJA 125 C/W (steady state, datablad) -> 0,5 W ger Tj = 50 C + 63 C < 150 C"
     }
   }
 }

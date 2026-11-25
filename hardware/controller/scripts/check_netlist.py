@@ -78,6 +78,9 @@ def main():
         ("OE# only pulled low by contact B NO", exp[("K1", "7")] == "TX_OE_N" and exp[("K1", "6")] == "GND"),
         ("relay gate pulled down", exp[("R13", "1")] == "RELAY_G" and exp[("R13", "2")] == "GND"),
         ("flyback across coil", {exp[("D7", "1")], exp[("D7", "2")]} == {exp[("K1", "1")], exp[("K1", "8")]}),
+        ("RGB channels are low side to GND", all(exp[(q, "2")] == "GND" for q in ("Q3", "Q4", "Q5"))),
+        ("RGB gates pulled down", all(exp[(r, "2")] == "GND" for r in ("R32", "R33", "R34"))),
+        ("RGB common + only via F2", exp[("J9", "1")] == "LED_12V" == exp[("F2", "2")] and exp[("F2", "1")] == "12V_IN"),
         ("green line straight through", exp[("J1", "4")] == exp[("J2", "4")] == "GRON"),
     ]
     for name, ok in inv:

@@ -52,7 +52,7 @@ L = dict(
     C22U=("C45783", "CL21A226MAQNNNE"), C1U=("C15849", "CL10A105KB8NNNC"),
     C4U7=("C19666", "CL10A475KO8NNNC"), C10U50=("C13585", "CL31A106KBHNNNE"),
     C22U25=("C12891", "CL31A226KAHNNNE"),
-    LED=("C2286", "KT-0603R"), SS34=("C8678", "SS34"), SMAJ15A=("C113958", "SMAJ15A"),
+    LED=("C2286", "KT-0603R"), D5819WS=("C191023", "1N5819WS"), SS34=("C8678", "SS34"), SMAJ15A=("C113958", "SMAJ15A"),
     PESD=("C19224", "PESD5V0S1BA,115"), D4148=("C81598", "1N4148W"), B5819=("C8598", "B5819W SL"),
     AO3400=("C20917", "AO3400A"), AHCT=("C7484", "SN74AHCT1G125DBVR"), LDO=("C6186", "AMS1117-3.3"),
     BUCK=("C2071056", "AP63205WU-7"), AMP=("C910544", "MAX98357AETE+T"),
@@ -120,7 +120,7 @@ esp.update({"1": "GND", "40": "GND", "41": "GND", "2": "+3V3", "3": "EN",
             "4": "RELAY_EN", "5": "IR_RX", "6": "IR_TX", "7": "RELAY_FB",
             "8": "I2S_BCLK", "9": "I2S_LRCLK", "10": "TX_3V3", "11": "RX_W_3V3",
             "12": "RX_G_3V3", "13": "USB_DN", "14": "USB_DP", "17": "I2S_DOUT",
-            "18": "AMP_SD", "19": "RGB_R", "20": "RGB_G", "21": "RGB_B", "23": "STATUS_LED", "27": "BOOT", "38": "I2C_SCL", "39": "I2C_SDA"})
+            "18": "AMP_SD", "23": "STATUS_LED", "31": "RGB_R", "32": "RGB_G", "33": "RGB_B", "27": "BOOT", "38": "I2C_SCL", "39": "I2C_SDA"})
 part("U3", "ESP32S3", "ESP32-S3-WROOM-1-N8R2", "ESP", "ESP", esp, group=G)
 c("C8", "10uF", "C10U", "+3V3", fp="C0805", group=G)
 c("C9", "100nF", "C100N", "+3V3", group=G)
@@ -184,10 +184,14 @@ part("J7", "TB2S", "IR-LED DNP", "TB2S", "TB2S", {"1": "IR_LED_A", "2": "IR_LED_
 
 # ---------------------------------------------------------------- RGB LED strip (alternative to IR)
 G = "rgb"
-# common anode strip: J9.1 = +12 V via F2 (3 A hold), J9.2-4 = low-side channels
+# common anode strip: J9.1 = +12 V via F2 (3 A hold), J9.2-4 = R/G/B low-side channels
+# pin 1 (+12 V) is the pin nearest F2/J2 on the board; silk shows the order
 part("J9", "TB4S", "RGB LED", "TB4S", "TB4S", {"1": "LED_12V", "2": "LED_R", "3": "LED_G", "4": "LED_B"}, group="io")
 part("F2", "Polyfuse", "3A/30V PTC", "F2920", "PTC3A", {"1": "12V_IN", "2": "LED_12V"}, group=G)
-for i, (ch, ref_q, rg, rp) in enumerate((("R", "Q3", "R29", "R32"), ("G", "Q4", "R30", "R33"), ("B", "Q5", "R31", "R34"))):
+for i, (ch, ref_q, rg, rp, rd) in enumerate((("R", "Q3", "R29", "R32", "D9"), ("G", "Q4", "R30", "R33", "D10"),
+                                              ("B", "Q5", "R31", "R34", "D11"))):
+    # freewheel diode: strip cable inductance would otherwise avalanche the FET at turn-off (see sim)
+    part(rd, "D_Schottky", "1N5819WS", "SOD323", "D5819WS", {"1": "LED_12V", "2": "LED_%s" % ch}, group=G)  # 1=K
     part(ref_q, "NMOS", "AO3400A", "SOT23", "AO3400", {"1": "RGB_%s_GATE" % ch, "2": "GND", "3": "LED_%s" % ch}, group=G)
     r(rg, "100R", "R100", "RGB_%s" % ch, "RGB_%s_GATE" % ch, group=G)
     r(rp, "100k", "R100K", "RGB_%s_GATE" % ch, "GND", group=G)
@@ -216,9 +220,9 @@ GPIO = [  # (GPIO, module pin, net, function)
     ("GPIO7", 7, "RELAY_FB", "Relakontakt-aterkoppling (lag = kontakt B sluten, TX aktiv)"),
     ("GPIO5", 5, "IR_RX", "IR-mottagare IRM-H638T (38 kHz), aktiv lag"),
     ("GPIO6", 6, "IR_TX", "IR-LED-drivning via AO3400A (RMT, 38 kHz) - DNP-option"),
-    ("GPIO11", 19, "RGB_R", "RGB-list rod, LEDC-PWM -> AO3400A Q3 (low side)"),
-    ("GPIO12", 20, "RGB_G", "RGB-list gron, LEDC-PWM -> AO3400A Q4"),
-    ("GPIO13", 21, "RGB_B", "RGB-list bla, LEDC-PWM -> AO3400A Q5"),
+    ("GPIO38", 31, "RGB_R", "RGB-list rod, LEDC-PWM -> AO3400A Q3 (low side)"),
+    ("GPIO39", 32, "RGB_G", "RGB-list gron, LEDC-PWM -> AO3400A Q4 (MTCK, fri med USB-JTAG)"),
+    ("GPIO40", 33, "RGB_B", "RGB-list bla, LEDC-PWM -> AO3400A Q5 (MTDO, fri med USB-JTAG)"),
     ("GPIO15", 8, "I2S_BCLK", "I2S BCLK -> MAX98357A"),
     ("GPIO16", 9, "I2S_LRCLK", "I2S LRCLK/WS -> MAX98357A"),
     ("GPIO9", 17, "I2S_DOUT", "I2S data -> MAX98357A DIN"),
