@@ -1,0 +1,17 @@
+{
+  "wall_mm": 2.0,
+  "fit_mm": 0.2,
+  "standoff_h_mm": 5.0,
+  "inner_h_mm": 21.7,
+  "outer_l_mm": 74.4,
+  "outer_w_mm": 54.4,
+  "outer_h_bottom_mm": 23.7,
+  "lid_lip_mm": 4.0,
+  "board_origin_in_case_mm": [
+    2.2,
+    2.2,
+    7.0
+  ],
+  "supports": "none required if printed as documented",
+  "print": "bottom right-side up; lid as a tray (sides up); 0.2 mm layer; ~2 mm walls"
+}

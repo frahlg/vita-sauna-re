@@ -80,6 +80,8 @@ def write_bom():
     path = OUT / "BOM-vita-sauna-adapter.csv"
     with path.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["Comment", "Designator", "Footprint", "LCSC Part #", "Class", "DNP"])
+        # JLC wants a bare C-number. Skip DNP (R2) and anything without a real LCSC.
+        rows = [r for r in rows if r["DNP"] != "Yes" and str(r["LCSC"]).startswith("C")]
         w.writeheader()
         # JLCPCB groups by LCSC; keep one row per designator (they also accept grouped)
         for r in rows:
@@ -115,7 +117,6 @@ def write_cpl():
         "--side", "front",
         "--format", "csv",
         "--units", "mm",
-        "--smd-only",
         "--exclude-dnp",
         str(PCB),
     ])

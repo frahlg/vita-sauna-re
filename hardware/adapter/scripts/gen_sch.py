@@ -104,6 +104,7 @@ def write_schematic():
         (SYM_DIR / "Device.kicad_sym", "C"),
         (SYM_DIR / "Device.kicad_sym", "D_Schottky"),
         (SYM_DIR / "Device.kicad_sym", "D_TVS"),
+        (SYM_DIR / "Device.kicad_sym", "D"),
         (SYM_DIR / "Device.kicad_sym", "Polyfuse"),
         (SYM_DIR / "Connector_Generic.kicad_sym", "Conn_01x04"),
         (SYM_DIR / "Connector_Generic.kicad_sym", "Conn_01x02"),
@@ -141,6 +142,7 @@ def write_schematic():
     cmap = pin_coords(SYM_DIR / "Device.kicad_sym", "C")
     dmap = pin_coords(SYM_DIR / "Device.kicad_sym", "D_Schottky")
     tmap = pin_coords(SYM_DIR / "Device.kicad_sym", "D_TVS")
+    duni = pin_coords(SYM_DIR / "Device.kicad_sym", "D")
     fmap = pin_coords(SYM_DIR / "Device.kicad_sym", "Polyfuse")
     lmap = pin_coords(SYM_DIR / "Regulator_Linear.kicad_sym", "AP1117-15")
     bmap = pin_coords(SYM_DIR / "74xGxx.kicad_sym", "74LVC1G125")
@@ -163,17 +165,17 @@ def write_schematic():
     LC_10K = lc("C25804", "Basic")
     LC_100R = lc("C22775", "Basic")
     LC_100N = lc("C14663", "Basic")
-    LC_10U = lc("C15850", "Check")
-    LC_22U = lc("C45783", "Check")
-    LC_SS14 = lc("C8678", "Check")
-    LC_SMAJ = lc("C13479", "Check")
-    LC_PESD = lc("C82421", "Check")
-    LC_PTC = lc("C141946", "Check")
-    LC_LDO = lc("C917153", "Extended")
-    LC_BUF = lc("C2675565", "Extended", {"MPN": "SN74AHCT1G125DBVR (SOT-23-5) or equiv."})
-    LC_TB4 = {"LCSC": "THT, handloddas ev.", "Class": "THT"}
-    LC_TB2 = {"LCSC": "THT, handloddas ev.", "Class": "THT"}
-    LC_GRV = {"LCSC": "C160402 or equiv. JST PH 4P SMD 2.0 mm", "Class": "Extended"}
+    LC_10U = lc("C15850", "Basic")
+    LC_22U = lc("C45783", "Basic")
+    LC_SS34 = lc("C8678", "Basic", {"MPN": "SS34"})
+    LC_SMAJ = lc("C113958", "Extended", {"MPN": "SMAJ15A"})
+    LC_PESD = lc("C19224", "Extended", {"MPN": "PESD5V0S1BA,115"})
+    LC_PTC = lc("C151168", "Extended", {"MPN": "1812L050/30PR"})
+    LC_LDO = lc("C6187", "Basic", {"MPN": "AMS1117-5.0"})
+    LC_BUF = lc("C7484", "Extended", {"MPN": "SN74AHCT1G125DBVR"})
+    LC_TB4 = lc("C2827883", "Extended", {"MPN": "DB128L-5.08-4P-GN-S"})
+    LC_TB2 = lc("C395868", "Extended", {"MPN": "DB128L-5.08-2P-GN-S"})
+    LC_GRV = lc("C46533591", "Extended", {"MPN": "ZX-PH2.0-4PWT"})
 
     P_JP = add("Connector_Generic:Conn_01x04", "J1", "PANEL 5.08", FP_TB4, 35, 170, 0, LC_TB4, conn4, list("1234"))
     P_JA = add("Connector_Generic:Conn_01x04", "J2", "AGG 5.08", FP_TB4, 300, 170, 0, LC_TB4, conn4, list("1234"))
@@ -181,9 +183,9 @@ def write_schematic():
     P_PA = add("Connector_Generic:Conn_01x04", "J4", "GROVE PORT.A", FP_GRV, 300, 60, 0, LC_GRV, conn4, list("1234"))
     P_PB = add("Connector_Generic:Conn_01x04", "J5", "GROVE PORT.B", FP_GRV, 300, 10, 0, LC_GRV, conn4, list("1234"))
 
-    P_F1 = add("Device:Polyfuse", "F1", "PTC 0.5A 1812", FP_PTC, 90, 220, 90, LC_PTC, fmap, list("12"))
-    P_D1 = add("Device:D_Schottky", "D1", "SS14", FP_SMA, 120, 220, 0, LC_SS14, dmap, list("12"))
-    P_D2 = add("Device:D_TVS", "D2", "SMAJ15A", FP_SMA, 150, 200, 0, LC_SMAJ, tmap, list("12"))
+    P_F1 = add("Device:Polyfuse", "F1", "PTC 0.5A 30V 1812", FP_PTC, 90, 220, 90, LC_PTC, fmap, list("12"))
+    P_D1 = add("Device:D_Schottky", "D1", "SS34", FP_SMA, 120, 220, 0, LC_SS34, dmap, list("12"))
+    P_D2 = add("Device:D", "D2", "SMAJ15A", FP_SMA, 150, 200, 0, LC_SMAJ, duni, list("12"))
     P_U1 = add("Regulator_Linear:AP1117-15", "U1", "AMS1117-5.0", FP_LDO, 190, 220, 0, LC_LDO, lmap, list("123"))
     P_C1 = add("Device:C", "C1", "10uF 25V", FP_C0805, 165, 245, 0, LC_10U, cmap, list("12"))
     P_C2 = add("Device:C", "C2", "22uF 16V", FP_C0805, 215, 245, 0, LC_22U, cmap, list("12"))
@@ -199,14 +201,14 @@ def write_schematic():
     P_R4 = add("Device:R", "R4", "10k", FP_R, 105, 140, 90, LC_10K, rmap, list("12"))
     P_R5 = add("Device:R", "R5", "10k", FP_R, 130, 140, 90, LC_10K, rmap, list("12"))
     P_R6 = add("Device:R", "R6", "10k", FP_R, 155, 140, 90, LC_10K, rmap, list("12"))
-    P_D3 = add("Device:D_TVS", "D3", "PESD5V0S1UL", FP_SOD, 55, 125, 0, LC_PESD, tmap, list("12"))
+    P_D3 = add("Device:D_TVS", "D3", "PESD5V0S1BA", FP_SOD, 55, 125, 0, LC_PESD, tmap, list("12"))
 
     P_R7 = add("Device:R", "R7", "100R", FP_R, 80, 20, 90, LC_100R, rmap, list("12"))
     P_R8 = add("Device:R", "R8", "10k", FP_R, 105, 20, 90, LC_10K, rmap, list("12"))
     P_R9 = add("Device:R", "R9", "10k", FP_R, 130, 20, 90, LC_10K, rmap, list("12"))
     P_R10 = add("Device:R", "R10", "10k", FP_R, 155, 20, 90, LC_10K, rmap, list("12"))
-    P_D4 = add("Device:D_TVS", "D4", "PESD5V0S1UL", FP_SOD, 55, 5, 0, LC_PESD, tmap, list("12"))
-    P_D5 = add("Device:D_TVS", "D5", "PESD5V0S1UL", FP_SOD, 205, 65, 0, LC_PESD, tmap, list("12"))
+    P_D4 = add("Device:D_TVS", "D4", "PESD5V0S1BA", FP_SOD, 55, 5, 0, LC_PESD, tmap, list("12"))
+    P_D5 = add("Device:D_TVS", "D5", "PESD5V0S1BA", FP_SOD, 205, 65, 0, LC_PESD, tmap, list("12"))
 
     for i, (x, y) in enumerate(((20, 15), (20, 260), (400, 15), (400, 260)), 1):
         add("Mechanical:MountingHole", "H%d" % i, "M2", FP_MH, x, y, 0, {}, {"1": (0, 0, 0)}, ["1"])
@@ -218,8 +220,8 @@ def write_schematic():
     attach("GND", P_PB["1"]); attach("RX_G_3V3", P_PB["3"]); attach("RX_W_3V3", P_PB["4"]); body.append(no_connect(*P_PB["2"]))
 
     attach("12V_IN", P_F1["1"]); attach("12V_FUSED", P_F1["2"])
-    attach("12V_FUSED", P_D1["1"]); attach("12V_SAFE", P_D1["2"])
-    attach("GND", P_D2["1"]); attach("12V_SAFE", P_D2["2"])
+    attach("12V_SAFE", P_D1["1"]); attach("12V_FUSED", P_D1["2"])
+    attach("12V_SAFE", P_D2["1"]); attach("GND", P_D2["2"])
     attach("GND", P_U1["1"]); attach("+5V", P_U1["2"]); attach("12V_SAFE", P_U1["3"])
     attach("12V_SAFE", P_C1["1"]); attach("GND", P_C1["2"])
     attach("+5V", P_C2["1"]); attach("GND", P_C2["2"])

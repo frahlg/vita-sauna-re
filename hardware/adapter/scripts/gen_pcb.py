@@ -87,9 +87,9 @@ def write_pcb(placed):
 
     # Power island, well below J3 courtyard (~13.5)
     place("F1", 22.0, 17.5, 0, {"1": "12V_IN", "2": "12V_FUSED"})
-    place("D1", 30.0, 17.5, 0, {"1": "12V_FUSED", "2": "12V_SAFE"})
+    place("D1", 30.0, 17.5, 180, {"1": "12V_SAFE", "2": "12V_FUSED"})
     place("U1", 40.5, 17.5, 0, {"1": "GND", "2": "+5V", "3": "12V_SAFE"})
-    place("D2", 30.0, 22.0, 0, {"1": "GND", "2": "12V_SAFE"})
+    place("D2", 30.0, 22.0, 180, {"1": "12V_SAFE", "2": "GND"})
     place("C1", 50.5, 22.2, 0, {"1": "12V_SAFE", "2": "GND"})
     place("C2", 46.0, 22.2, 0, {"1": "+5V", "2": "GND"})
     place("C3", 48.0, 13.5, 0, {"1": "+5V", "2": "GND"})
@@ -210,19 +210,19 @@ def write_pcb(placed):
     F, B = pcbnew.F_Cu, pcbnew.B_Cu
 
     # F1 -- D1 are in a line at y=17.5
-    stitch("F1", "2", "D1", "1", "12V_FUSED", 0.4, F)
-    stitch("D1", "2", "D2", "2", "12V_SAFE", 0.4, F)
+    stitch("F1", "2", "D1", "2", "12V_FUSED", 0.4, F)
+    stitch("D1", "1", "D2", "1", "12V_SAFE", 0.4, F)
 
     # 12V_SAFE to U1.3 and C1: back channel at y=20.4 (between U1 body ~20.1? check after)
     # U1 at 17.5, courtyard ~14-21; use y=23.6 below C1/D2 instead.
-    d1_2 = pad_xy("D1", "2")
+    d1_safe = pad_xy("D1", "1")
     u1_3 = pad_xy("U1", "3")
     c1_1 = pad_xy("C1", "1")
-    route([d1_2, (d1_2[0], 23.6)], "12V_SAFE", 0.4, F)
-    via(d1_2[0], 23.6, "12V_SAFE")
+    route([d1_safe, (d1_safe[0], 23.6)], "12V_SAFE", 0.4, F)
+    via(d1_safe[0], 23.6, "12V_SAFE")
     via(c1_1[0], 23.6, "12V_SAFE")
     via(u1_3[0], 23.6, "12V_SAFE")
-    route([(d1_2[0], 23.6), (u1_3[0], 23.6), (c1_1[0], 23.6)], "12V_SAFE", 0.4, B)
+    route([(d1_safe[0], 23.6), (u1_3[0], 23.6), (c1_1[0], 23.6)], "12V_SAFE", 0.4, B)
     route([(c1_1[0], 23.6), c1_1], "12V_SAFE", 0.4, F)
     route([(u1_3[0], 23.6), u1_3], "12V_SAFE", 0.4, F)
 
@@ -230,9 +230,9 @@ def write_pcb(placed):
     j3 = pad_xy("J3", "1")
     route([j3, (j3[0], 12.6)], "12V_SAFE", 0.4, F)
     via(j3[0], 12.6, "12V_SAFE")
-    via(d1_2[0], 12.6, "12V_SAFE")
-    route([(j3[0], 12.6), (d1_2[0], 12.6)], "12V_SAFE", 0.4, B)
-    route([(d1_2[0], 12.6), d1_2], "12V_SAFE", 0.4, F)
+    via(d1_safe[0], 12.6, "12V_SAFE")
+    route([(j3[0], 12.6), (d1_safe[0], 12.6)], "12V_SAFE", 0.4, B)
+    route([(d1_safe[0], 12.6), d1_safe], "12V_SAFE", 0.4, F)
 
     # +5V: tie SOT-223 pin 2 to the tab, then feed C2/C3 from the tab.
     u1_2a, u1_tab = pad_xy("U1", "2", 0), pad_xy("U1", "2", 1)
@@ -388,6 +388,16 @@ def write_pcb(placed):
             z.Outline().Append(FromMM(x), FromMM(y))
         board.Add(z)
 
+    # THT holes for DORABO DB128L: datasheet PWB hole 1.60 mm (MSTBA default was 1.40).
+    for ref in ("J1", "J2", "J3"):
+        fp = board.FindFootprintByReference(ref)
+        for pad in fp.Pads():
+            pad.SetDrillSize(VECTOR2I(FromMM(1.6), FromMM(1.6)))
+            sx = pad.GetSize().x
+            sy = pad.GetSize().y
+            if sx < FromMM(2.6):
+                pad.SetSize(VECTOR2I(FromMM(2.6), max(sy, FromMM(3.6))))
+
     add_zone(pcbnew.F_Cu)
     add_zone(pcbnew.B_Cu)
     # Solid zone connection on small GND caps so thermal spokes aren't starved
@@ -398,6 +408,31 @@ def write_pcb(placed):
                     pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
     filler = pcbnew.ZONE_FILLER(board)
     filler.Fill(board.Zones())
+
+
+    def set_model(ref, rel, rot=(0, 0, 0)):
+        fp = board.FindFootprintByReference(ref)
+        if fp is None:
+            return
+        models = fp.Models()
+        while len(models):
+            models.pop()
+        m = pcbnew.FP_3DMODEL()
+        m.m_Filename = "${KIPRJMOD}/3d/" + rel
+        try:
+            m.m_Offset = pcbnew.VECTOR3D(0, 0, 0)
+            m.m_Scale = pcbnew.VECTOR3D(1, 1, 1)
+            m.m_Rotation = pcbnew.VECTOR3D(*rot)
+        except Exception:
+            pass
+        models.append(m)
+
+    set_model("J1", "DB128L-5.08-4P.step")
+    set_model("J2", "DB128L-5.08-4P.step")
+    set_model("J3", "DB128L-5.08-2P.step")
+    set_model("J4", "JST_PH_S4B-PH-SM4-TB.step")
+    set_model("J5", "JST_PH_S4B-PH-SM4-TB.step")
+    set_model("F1", "Fuse_1812_4532Metric.step")
 
     board.BuildConnectivity()
     board.Save(path)

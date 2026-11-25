@@ -5,3 +5,4 @@ fp-info-cache
 *.bak
 try-erc.rpt
 min-erc.rpt
+_pos_raw.csv

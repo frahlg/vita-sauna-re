@@ -1,10 +1,1671 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-11-25T06:54:19+0100",
+    "date": "2026-11-25T08:48:21+0100",
     "kicad_version": "9.0.2",
     "schematic_parity": [],
     "source": "vita-sauna-adapter.kicad_pcb",
     "unconnected_items": [],
-    "violations": []
+    "violations": [
+        {
+            "description": "Clearance violation (zone clearance 0.2500 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [12V_SAFE] of J3",
+                    "pos": {
+                        "x": 35.0,
+                        "y": 11.0
+                    },
+                    "uuid": "47c8ac5e-29f3-468a-95c4-139b77c0f6e4"
+                },
+                {
+                    "description": "Zone [GND] on F.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "2259e9ae-25dd-4f0b-8cd8-c600b80c8f30"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (zone clearance 0.2500 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [12V_SAFE] of J3",
+                    "pos": {
+                        "x": 35.0,
+                        "y": 11.0
+                    },
+                    "uuid": "47c8ac5e-29f3-468a-95c4-139b77c0f6e4"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "0fb1f7ad-bea1-45c2-8a2c-678dbe2f5687"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (zone clearance 0.2500 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [12V_IN] of J1",
+                    "pos": {
+                        "x": 12.0,
+                        "y": 14.0
+                    },
+                    "uuid": "d8ff17b5-8866-479a-a2f5-df1883c3ed4f"
+                },
+                {
+                    "description": "Zone [GND] on F.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "2259e9ae-25dd-4f0b-8cd8-c600b80c8f30"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (zone clearance 0.2500 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [12V_IN] of J1",
+                    "pos": {
+                        "x": 12.0,
+                        "y": 14.0
+                    },
+                    "uuid": "d8ff17b5-8866-479a-a2f5-df1883c3ed4f"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "0fb1f7ad-bea1-45c2-8a2c-678dbe2f5687"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (zone clearance 0.2500 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 3 [VIT_PANEL] of J1",
+                    "pos": {
+                        "x": 12.0,
+                        "y": 24.16
+                    },
+                    "uuid": "4faf5d74-af7c-4add-b6e2-927605ad61c5"
+                },
+                {
+                    "description": "Zone [GND] on F.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "2259e9ae-25dd-4f0b-8cd8-c600b80c8f30"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (zone clearance 0.2500 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 3 [VIT_PANEL] of J1",
+                    "pos": {
+                        "x": 12.0,
+                        "y": 24.16
+                    },
+                    "uuid": "4faf5d74-af7c-4add-b6e2-927605ad61c5"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "0fb1f7ad-bea1-45c2-8a2c-678dbe2f5687"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (zone clearance 0.2500 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 4 [GRON] of J1",
+                    "pos": {
+                        "x": 12.0,
+                        "y": 29.24
+                    },
+                    "uuid": "8bd4a146-509a-4260-bf94-d35a3855103a"
+                },
+                {
+                    "description": "Zone [GND] on F.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "2259e9ae-25dd-4f0b-8cd8-c600b80c8f30"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (zone clearance 0.2500 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 4 [GRON] of J1",
+                    "pos": {
+                        "x": 12.0,
+                        "y": 29.24
+                    },
+                    "uuid": "8bd4a146-509a-4260-bf94-d35a3855103a"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "0fb1f7ad-bea1-45c2-8a2c-678dbe2f5687"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (zone clearance 0.2500 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [12V_IN] of J2",
+                    "pos": {
+                        "x": 58.0,
+                        "y": 29.24
+                    },
+                    "uuid": "31ddadcb-d3cc-4729-a082-93369cdc0ce3"
+                },
+                {
+                    "description": "Zone [GND] on F.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "2259e9ae-25dd-4f0b-8cd8-c600b80c8f30"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (zone clearance 0.2500 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 1 [12V_IN] of J2",
+                    "pos": {
+                        "x": 58.0,
+                        "y": 29.24
+                    },
+                    "uuid": "31ddadcb-d3cc-4729-a082-93369cdc0ce3"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "0fb1f7ad-bea1-45c2-8a2c-678dbe2f5687"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (zone clearance 0.2500 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 3 [VIT_AGG] of J2",
+                    "pos": {
+                        "x": 58.0,
+                        "y": 19.08
+                    },
+                    "uuid": "a8432079-6c80-46f2-aed7-5726c4734b47"
+                },
+                {
+                    "description": "Zone [GND] on F.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "2259e9ae-25dd-4f0b-8cd8-c600b80c8f30"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (zone clearance 0.2500 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 3 [VIT_AGG] of J2",
+                    "pos": {
+                        "x": 58.0,
+                        "y": 19.08
+                    },
+                    "uuid": "a8432079-6c80-46f2-aed7-5726c4734b47"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "0fb1f7ad-bea1-45c2-8a2c-678dbe2f5687"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (zone clearance 0.2500 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 4 [GRON] of J2",
+                    "pos": {
+                        "x": 58.0,
+                        "y": 14.0
+                    },
+                    "uuid": "04ba3072-6914-45e4-827f-bd9086c8276a"
+                },
+                {
+                    "description": "Zone [GND] on F.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "2259e9ae-25dd-4f0b-8cd8-c600b80c8f30"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Clearance violation (zone clearance 0.2500 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 4 [GRON] of J2",
+                    "pos": {
+                        "x": 58.0,
+                        "y": 14.0
+                    },
+                    "uuid": "04ba3072-6914-45e4-827f-bd9086c8276a"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "0fb1f7ad-bea1-45c2-8a2c-678dbe2f5687"
+                }
+            ],
+            "severity": "error",
+            "type": "clearance"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "PCB text '1=12V' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 14.0
+                    },
+                    "uuid": "227a3d8a-9954-4025-9d2d-0e492080f18d"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'VIT' on F.Silkscreen",
+                    "pos": {
+                        "x": 66.599999,
+                        "y": 19.1
+                    },
+                    "uuid": "255008f1-c0c8-418f-bf3a-83b22bfa3233"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'VIT' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 24.2
+                    },
+                    "uuid": "289fd509-8348-4882-89b0-1bb8dede004b"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'R1' on F.Silkscreen",
+                    "pos": {
+                        "x": 27.0,
+                        "y": 25.4
+                    },
+                    "uuid": "3fd9f94b-86eb-4775-87a2-8142f5f3e529"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'GND' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 19.1
+                    },
+                    "uuid": "4d2c971c-a56d-4c07-99ba-0a254ba0744a"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'GRON' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 29.2
+                    },
+                    "uuid": "702e088b-cf5c-4a1b-b366-9eeb599ded32"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)",
+            "items": [
+                {
+                    "description": "PCB text '3 GUL SIG' on F.Silkscreen",
+                    "pos": {
+                        "x": 24.0,
+                        "y": 49.4
+                    },
+                    "uuid": "7ed67c1a-ab33-464a-835a-9d504004978b"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'R2 DNP' on F.Silkscreen",
+                    "pos": {
+                        "x": 29.4,
+                        "y": 25.4
+                    },
+                    "uuid": "8f5c7bc8-95a6-4275-9041-bedd76f7845a"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'GRON' on F.Silkscreen",
+                    "pos": {
+                        "x": 66.599999,
+                        "y": 14.0
+                    },
+                    "uuid": "a8e43b45-c61c-4920-a54f-ccd439aed00c"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'GND' on F.Silkscreen",
+                    "pos": {
+                        "x": 66.599999,
+                        "y": 24.2
+                    },
+                    "uuid": "c28294b9-297c-42bc-bf2b-4f1e0a7bf03b"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)",
+            "items": [
+                {
+                    "description": "PCB text '1 SVART GND' on F.Silkscreen",
+                    "pos": {
+                        "x": 24.0,
+                        "y": 48.6
+                    },
+                    "uuid": "fb907c66-ac4b-445a-975d-aa1ebdd03d13"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "PTH pad 1 [12V_SAFE] of J3",
+                    "pos": {
+                        "x": 35.0,
+                        "y": 11.0
+                    },
+                    "uuid": "47c8ac5e-29f3-468a-95c4-139b77c0f6e4"
+                },
+                {
+                    "description": "Zone [GND] on F.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "2259e9ae-25dd-4f0b-8cd8-c600b80c8f30"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "PTH pad 1 [12V_SAFE] of J3",
+                    "pos": {
+                        "x": 35.0,
+                        "y": 11.0
+                    },
+                    "uuid": "47c8ac5e-29f3-468a-95c4-139b77c0f6e4"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "0fb1f7ad-bea1-45c2-8a2c-678dbe2f5687"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "PTH pad 1 [12V_IN] of J1",
+                    "pos": {
+                        "x": 12.0,
+                        "y": 14.0
+                    },
+                    "uuid": "d8ff17b5-8866-479a-a2f5-df1883c3ed4f"
+                },
+                {
+                    "description": "Zone [GND] on F.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "2259e9ae-25dd-4f0b-8cd8-c600b80c8f30"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "PTH pad 1 [12V_IN] of J1",
+                    "pos": {
+                        "x": 12.0,
+                        "y": 14.0
+                    },
+                    "uuid": "d8ff17b5-8866-479a-a2f5-df1883c3ed4f"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "0fb1f7ad-bea1-45c2-8a2c-678dbe2f5687"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "PTH pad 3 [VIT_PANEL] of J1",
+                    "pos": {
+                        "x": 12.0,
+                        "y": 24.16
+                    },
+                    "uuid": "4faf5d74-af7c-4add-b6e2-927605ad61c5"
+                },
+                {
+                    "description": "Zone [GND] on F.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "2259e9ae-25dd-4f0b-8cd8-c600b80c8f30"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "PTH pad 3 [VIT_PANEL] of J1",
+                    "pos": {
+                        "x": 12.0,
+                        "y": 24.16
+                    },
+                    "uuid": "4faf5d74-af7c-4add-b6e2-927605ad61c5"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "0fb1f7ad-bea1-45c2-8a2c-678dbe2f5687"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "PTH pad 4 [GRON] of J1",
+                    "pos": {
+                        "x": 12.0,
+                        "y": 29.24
+                    },
+                    "uuid": "8bd4a146-509a-4260-bf94-d35a3855103a"
+                },
+                {
+                    "description": "Zone [GND] on F.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "2259e9ae-25dd-4f0b-8cd8-c600b80c8f30"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "PTH pad 4 [GRON] of J1",
+                    "pos": {
+                        "x": 12.0,
+                        "y": 29.24
+                    },
+                    "uuid": "8bd4a146-509a-4260-bf94-d35a3855103a"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "0fb1f7ad-bea1-45c2-8a2c-678dbe2f5687"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "PTH pad 1 [12V_IN] of J2",
+                    "pos": {
+                        "x": 58.0,
+                        "y": 29.24
+                    },
+                    "uuid": "31ddadcb-d3cc-4729-a082-93369cdc0ce3"
+                },
+                {
+                    "description": "Zone [GND] on F.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "2259e9ae-25dd-4f0b-8cd8-c600b80c8f30"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "PTH pad 1 [12V_IN] of J2",
+                    "pos": {
+                        "x": 58.0,
+                        "y": 29.24
+                    },
+                    "uuid": "31ddadcb-d3cc-4729-a082-93369cdc0ce3"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "0fb1f7ad-bea1-45c2-8a2c-678dbe2f5687"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "PTH pad 3 [VIT_AGG] of J2",
+                    "pos": {
+                        "x": 58.0,
+                        "y": 19.08
+                    },
+                    "uuid": "a8432079-6c80-46f2-aed7-5726c4734b47"
+                },
+                {
+                    "description": "Zone [GND] on F.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "2259e9ae-25dd-4f0b-8cd8-c600b80c8f30"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "PTH pad 3 [VIT_AGG] of J2",
+                    "pos": {
+                        "x": 58.0,
+                        "y": 19.08
+                    },
+                    "uuid": "a8432079-6c80-46f2-aed7-5726c4734b47"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "0fb1f7ad-bea1-45c2-8a2c-678dbe2f5687"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "PTH pad 4 [GRON] of J2",
+                    "pos": {
+                        "x": 58.0,
+                        "y": 14.0
+                    },
+                    "uuid": "04ba3072-6914-45e4-827f-bd9086c8276a"
+                },
+                {
+                    "description": "Zone [GND] on F.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "2259e9ae-25dd-4f0b-8cd8-c600b80c8f30"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Rear solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "PTH pad 4 [GRON] of J2",
+                    "pos": {
+                        "x": 58.0,
+                        "y": 14.0
+                    },
+                    "uuid": "04ba3072-6914-45e4-827f-bd9086c8276a"
+                },
+                {
+                    "description": "Zone [GND] on B.Cu",
+                    "pos": {
+                        "x": 0.5,
+                        "y": 0.5
+                    },
+                    "uuid": "0fb1f7ad-bea1-45c2-8a2c-678dbe2f5687"
+                }
+            ],
+            "severity": "error",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0800 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'R1' on F.Silkscreen",
+                    "pos": {
+                        "x": 27.0,
+                        "y": 25.4
+                    },
+                    "uuid": "3fd9f94b-86eb-4775-87a2-8142f5f3e529"
+                },
+                {
+                    "description": "PCB text 'R2 DNP' on F.Silkscreen",
+                    "pos": {
+                        "x": 29.4,
+                        "y": 25.4
+                    },
+                    "uuid": "8f5c7bc8-95a6-4275-9041-bedd76f7845a"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PCB text '1=12V' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 14.0
+                    },
+                    "uuid": "227a3d8a-9954-4025-9d2d-0e492080f18d"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 3.39,
+                        "y": 32.89
+                    },
+                    "uuid": "312fc2a3-443b-43a7-8894-76eb802330f3"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PCB text '1=12V' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 14.0
+                    },
+                    "uuid": "227a3d8a-9954-4025-9d2d-0e492080f18d"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 3.39,
+                        "y": 14.75
+                    },
+                    "uuid": "683fcd2e-d749-4026-a21c-2b8032064965"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 1.89,
+                        "y": 15.0
+                    },
+                    "uuid": "16500450-7703-47d4-9c87-50b664af84a2"
+                },
+                {
+                    "description": "PCB text '1=12V' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 14.0
+                    },
+                    "uuid": "227a3d8a-9954-4025-9d2d-0e492080f18d"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0508 mm)",
+            "items": [
+                {
+                    "description": "PCB text '1=12V' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 14.0
+                    },
+                    "uuid": "227a3d8a-9954-4025-9d2d-0e492080f18d"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 3.39,
+                        "y": 13.25
+                    },
+                    "uuid": "dc035973-c8a0-4cbf-8696-9cf1cbfa6af7"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'GND' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 19.1
+                    },
+                    "uuid": "4d2c971c-a56d-4c07-99ba-0a254ba0744a"
+                },
+                {
+                    "description": "PCB text 'PANEL' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 21.5
+                    },
+                    "uuid": "d07a0616-d709-462c-adcc-98957c8a4fed"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0695 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'GND' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 19.1
+                    },
+                    "uuid": "4d2c971c-a56d-4c07-99ba-0a254ba0744a"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 1.89,
+                        "y": 20.08
+                    },
+                    "uuid": "c2e36a68-eafa-4e4f-b258-62d5c4aebaaa"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0857 mm)",
+            "items": [
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 3.39,
+                        "y": 32.89
+                    },
+                    "uuid": "312fc2a3-443b-43a7-8894-76eb802330f3"
+                },
+                {
+                    "description": "PCB text 'GND' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 19.1
+                    },
+                    "uuid": "4d2c971c-a56d-4c07-99ba-0a254ba0744a"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 3.39,
+                        "y": 19.83
+                    },
+                    "uuid": "0dbbd349-b10a-42e8-82fb-2daeecbe6b44"
+                },
+                {
+                    "description": "PCB text 'GND' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 19.1
+                    },
+                    "uuid": "4d2c971c-a56d-4c07-99ba-0a254ba0744a"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 3.39,
+                        "y": 19.83
+                    },
+                    "uuid": "0dbbd349-b10a-42e8-82fb-2daeecbe6b44"
+                },
+                {
+                    "description": "PCB text 'PANEL' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 21.5
+                    },
+                    "uuid": "d07a0616-d709-462c-adcc-98957c8a4fed"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 1.89,
+                        "y": 20.08
+                    },
+                    "uuid": "c2e36a68-eafa-4e4f-b258-62d5c4aebaaa"
+                },
+                {
+                    "description": "PCB text 'PANEL' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 21.5
+                    },
+                    "uuid": "d07a0616-d709-462c-adcc-98957c8a4fed"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 3.39,
+                        "y": 32.89
+                    },
+                    "uuid": "312fc2a3-443b-43a7-8894-76eb802330f3"
+                },
+                {
+                    "description": "PCB text 'PANEL' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 21.5
+                    },
+                    "uuid": "d07a0616-d709-462c-adcc-98957c8a4fed"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0103 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'GND' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 19.1
+                    },
+                    "uuid": "4d2c971c-a56d-4c07-99ba-0a254ba0744a"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 3.39,
+                        "y": 18.33
+                    },
+                    "uuid": "9eee88c1-4b8e-4183-9004-98b0a3e24149"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'VIT' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 24.2
+                    },
+                    "uuid": "289fd509-8348-4882-89b0-1bb8dede004b"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 1.89,
+                        "y": 25.16
+                    },
+                    "uuid": "4290f8bd-baed-42c5-b7d7-e0291ca9945c"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'VIT' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 24.2
+                    },
+                    "uuid": "289fd509-8348-4882-89b0-1bb8dede004b"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 3.39,
+                        "y": 24.91
+                    },
+                    "uuid": "e9b3dc69-f4e5-408d-baca-8acecb15e241"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'VIT' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 24.2
+                    },
+                    "uuid": "289fd509-8348-4882-89b0-1bb8dede004b"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 3.39,
+                        "y": 32.89
+                    },
+                    "uuid": "312fc2a3-443b-43a7-8894-76eb802330f3"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0419 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'VIT' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 24.2
+                    },
+                    "uuid": "289fd509-8348-4882-89b0-1bb8dede004b"
+                },
+                {
+                    "description": "PCB text 'PANEL' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 21.5
+                    },
+                    "uuid": "d07a0616-d709-462c-adcc-98957c8a4fed"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0629 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'VIT' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 24.2
+                    },
+                    "uuid": "289fd509-8348-4882-89b0-1bb8dede004b"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 3.39,
+                        "y": 23.41
+                    },
+                    "uuid": "4195c456-3445-459b-8596-ecf259cf1e08"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0414 mm)",
+            "items": [
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 3.39,
+                        "y": 23.41
+                    },
+                    "uuid": "4195c456-3445-459b-8596-ecf259cf1e08"
+                },
+                {
+                    "description": "PCB text 'PANEL' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 21.5
+                    },
+                    "uuid": "d07a0616-d709-462c-adcc-98957c8a4fed"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'PANEL' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 21.5
+                    },
+                    "uuid": "d07a0616-d709-462c-adcc-98957c8a4fed"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 3.39,
+                        "y": 24.91
+                    },
+                    "uuid": "e9b3dc69-f4e5-408d-baca-8acecb15e241"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'GRON' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 29.2
+                    },
+                    "uuid": "702e088b-cf5c-4a1b-b366-9eeb599ded32"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 1.89,
+                        "y": 30.24
+                    },
+                    "uuid": "abaea8ba-a702-47b7-970c-d7e00888789d"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0857 mm)",
+            "items": [
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 3.39,
+                        "y": 32.89
+                    },
+                    "uuid": "312fc2a3-443b-43a7-8894-76eb802330f3"
+                },
+                {
+                    "description": "PCB text 'GRON' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 29.2
+                    },
+                    "uuid": "702e088b-cf5c-4a1b-b366-9eeb599ded32"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'GRON' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 29.2
+                    },
+                    "uuid": "702e088b-cf5c-4a1b-b366-9eeb599ded32"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 3.39,
+                        "y": 29.99
+                    },
+                    "uuid": "8eaa5251-0565-442a-9883-96ea9a77a487"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0990 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'GRON' on F.Silkscreen",
+                    "pos": {
+                        "x": 3.4,
+                        "y": 29.2
+                    },
+                    "uuid": "702e088b-cf5c-4a1b-b366-9eeb599ded32"
+                },
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 3.39,
+                        "y": 28.49
+                    },
+                    "uuid": "779e7153-ccf7-4ae7-8c54-8019f2c22259"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Segment of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 66.61,
+                        "y": 10.35
+                    },
+                    "uuid": "6807de72-016c-4a4c-a9c4-7911187173ed"
+                },
+                {
+                    "description": "PCB text 'GND' on F.Silkscreen",
+                    "pos": {
+                        "x": 66.599999,
+                        "y": 24.2
+                    },
+                    "uuid": "c28294b9-297c-42bc-bf2b-4f1e0a7bf03b"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0990 mm)",
+            "items": [
+                {
+                    "description": "Segment of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 66.61,
+                        "y": 24.91
+                    },
+                    "uuid": "0446267b-5678-4e8b-811b-5d92106bbe1b"
+                },
+                {
+                    "description": "PCB text 'GND' on F.Silkscreen",
+                    "pos": {
+                        "x": 66.599999,
+                        "y": 24.2
+                    },
+                    "uuid": "c28294b9-297c-42bc-bf2b-4f1e0a7bf03b"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0985 mm)",
+            "items": [
+                {
+                    "description": "Segment of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 66.61,
+                        "y": 23.41
+                    },
+                    "uuid": "215730e1-b71f-4aaa-beae-0feee868338e"
+                },
+                {
+                    "description": "PCB text 'GND' on F.Silkscreen",
+                    "pos": {
+                        "x": 66.599999,
+                        "y": 24.2
+                    },
+                    "uuid": "c28294b9-297c-42bc-bf2b-4f1e0a7bf03b"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0876 mm)",
+            "items": [
+                {
+                    "description": "Segment of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 66.61,
+                        "y": 10.35
+                    },
+                    "uuid": "6807de72-016c-4a4c-a9c4-7911187173ed"
+                },
+                {
+                    "description": "PCB text 'GRON' on F.Silkscreen",
+                    "pos": {
+                        "x": 66.599999,
+                        "y": 14.0
+                    },
+                    "uuid": "a8e43b45-c61c-4920-a54f-ccd439aed00c"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0760 mm)",
+            "items": [
+                {
+                    "description": "Segment of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 66.61,
+                        "y": 14.75
+                    },
+                    "uuid": "094d867e-04b7-496a-baf8-60f7f85a86ae"
+                },
+                {
+                    "description": "PCB text 'GRON' on F.Silkscreen",
+                    "pos": {
+                        "x": 66.599999,
+                        "y": 14.0
+                    },
+                    "uuid": "a8e43b45-c61c-4920-a54f-ccd439aed00c"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'GRON' on F.Silkscreen",
+                    "pos": {
+                        "x": 66.599999,
+                        "y": 14.0
+                    },
+                    "uuid": "a8e43b45-c61c-4920-a54f-ccd439aed00c"
+                },
+                {
+                    "description": "Segment of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 66.61,
+                        "y": 13.25
+                    },
+                    "uuid": "dd9cf937-9af2-42fd-8c42-d1d940f0458b"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0633 mm)",
+            "items": [
+                {
+                    "description": "Segment of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 68.11,
+                        "y": 13.0
+                    },
+                    "uuid": "73f76cb6-f7de-45db-a50b-e3088bbffc2e"
+                },
+                {
+                    "description": "PCB text 'GRON' on F.Silkscreen",
+                    "pos": {
+                        "x": 66.599999,
+                        "y": 14.0
+                    },
+                    "uuid": "a8e43b45-c61c-4920-a54f-ccd439aed00c"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'VIT' on F.Silkscreen",
+                    "pos": {
+                        "x": 66.599999,
+                        "y": 19.1
+                    },
+                    "uuid": "255008f1-c0c8-418f-bf3a-83b22bfa3233"
+                },
+                {
+                    "description": "Segment of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 66.61,
+                        "y": 18.33
+                    },
+                    "uuid": "6de145f5-105f-4c3e-9f19-710aef9f1529"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0642 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'VIT' on F.Silkscreen",
+                    "pos": {
+                        "x": 66.599999,
+                        "y": 19.1
+                    },
+                    "uuid": "255008f1-c0c8-418f-bf3a-83b22bfa3233"
+                },
+                {
+                    "description": "Segment of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 66.61,
+                        "y": 19.83
+                    },
+                    "uuid": "c24e1a76-3c3f-4b09-9da1-77a3a7c6db14"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'VIT' on F.Silkscreen",
+                    "pos": {
+                        "x": 66.599999,
+                        "y": 19.1
+                    },
+                    "uuid": "255008f1-c0c8-418f-bf3a-83b22bfa3233"
+                },
+                {
+                    "description": "Segment of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 66.61,
+                        "y": 10.35
+                    },
+                    "uuid": "6807de72-016c-4a4c-a9c4-7911187173ed"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Segment of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 66.61,
+                        "y": 10.35
+                    },
+                    "uuid": "6807de72-016c-4a4c-a9c4-7911187173ed"
+                },
+                {
+                    "description": "PCB text 'AGG' on F.Silkscreen",
+                    "pos": {
+                        "x": 66.599999,
+                        "y": 21.5
+                    },
+                    "uuid": "d9b03df2-ed65-4463-a111-a6ebf98c5580"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Segment of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 68.11,
+                        "y": 23.16
+                    },
+                    "uuid": "085bcf7e-4f38-4ddd-af57-12dcc48f8447"
+                },
+                {
+                    "description": "PCB text 'GND' on F.Silkscreen",
+                    "pos": {
+                        "x": 66.599999,
+                        "y": 24.2
+                    },
+                    "uuid": "c28294b9-297c-42bc-bf2b-4f1e0a7bf03b"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen overlap (board setup constraints silk clearance 0.1000 mm; actual 0.0800 mm)",
+            "items": [
+                {
+                    "description": "PCB text '3 GUL SIG' on F.Silkscreen",
+                    "pos": {
+                        "x": 24.0,
+                        "y": 49.4
+                    },
+                    "uuid": "7ed67c1a-ab33-464a-835a-9d504004978b"
+                },
+                {
+                    "description": "PCB text '1 SVART GND' on F.Silkscreen",
+                    "pos": {
+                        "x": 24.0,
+                        "y": 48.6
+                    },
+                    "uuid": "fb907c66-ac4b-445a-975d-aa1ebdd03d13"
+                }
+            ],
+            "severity": "error",
+            "type": "silk_overlap"
+        }
+    ]
 }

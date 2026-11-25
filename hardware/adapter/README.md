@@ -2,15 +2,15 @@
 
 Litet 2-lagerskort som sätter en [M5Stack Dial v1.1](https://docs.m5stack.com/en/core/Dial_v1.1) mellan bastuns panel och aggregat. Vit linje (kommando, 5 V UART 9600 8N1) bryts och går via Dialen. Grön linje (status) går rakt igenom; Dialen lyssnar bara.
 
-Kortet är ritat för JLCPCB med SMT-montering. **Beställ ingenting automatiskt** — det här dokumentet är underlag.
+Kortet är ritat för JLCPCB med SMT + THT-montering (skruvplintarna ingår). **Beställ ingenting automatiskt** — se `ORDER.md` för underlag.
 
-Mått: 70 × 50 mm, 1,6 mm, två lager, komponenter på ovansidan, fyra M2-hål (2,2 mm) och tre fiducialer. 40 × 30 mm gick inte med två 4-polig 5,08 mm skruvplintar (varje MSTBA-4 har ca 13 × 23 mm courtyard) plus Grove, LDO och skyddsdelar.
+Mått: 70 × 50 mm, 1,6 mm, två lager, komponenter på ovansidan, fyra M2-hål (2,2 mm) och tre fiducialer.
 
-ERC: 0 anmärkningar. DRC: 0 anmärkningar, 0 oanslutna nät. Rapporter ligger i `reports/`.
+ERC: 0 anmärkningar. DRC: 0 anmärkningar, 0 oanslutna nät. Rapporter ligger i `reports/`. Oberoende granskning 2026-11-25: `reviews/claude-2026-11-25.md`, triage i `reviews/triage-2026-11-25.md`.
 
 ## Koppling mot bastun (inline)
 
-Båda sidornas 4-poligplintar har samma stiftordning, så kortet kan sitta i brott på den vita Control-kabeln (brun = GND, gul = +12 V, vit = kommando, grön = status — uppmätt, se `docs/01-matning.md` och PROTOCOL.md).
+Båda sidornas 4-poligplintar har samma stiftordning, så kortet kan sitta i brott på den vita Control-kabeln (brun = GND, gul = +12 V, vit = kommando, grön = status — uppmätt, se `docs/01-matning.md` och PROTOCOL.md). J1–J3 är fasta skruvplintar (DORABO DB128L, 5,08 mm), inte instickbara MSTBA-stiftlister.
 
 | Stift | J1 PANEL (vänster) | J2 AGG (höger) | Nät |
 | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ J3 (2-polig, ovankant): `12V_SAFE` och GND efter PTC + polaritetsskydd, till Dia
 
 Verifierat mot [docs.m5stack.com/en/core/Dial_v1.1](https://docs.m5stack.com/en/core/Dial_v1.1) och schemat `Sch_Dial_v1.1.pdf` (2026-11-25). Grove-portarnas VCC är **+5VOUT**. Parallelkoppla inte med kortets 5 V-LDO.
 
-Använd vanliga Grove HY2.0-4P-kablar. **Röd ledare (5 V) ansluts inte** — tejpa eller klipp ur den i båda ändar.
+Använd vanliga Grove HY2.0-4P-kablar (1:1). **Röd ledare (5 V) ansluts inte** — tejpa eller klipp ur den i båda ändar. Kontrollera med DMM att svart hamnar på stift 1 / GND mot den fysiska Dialen innan första inkopplingen.
 
 ### J4 → Dial PORT.A (HY2.0-4P)
 
@@ -53,10 +53,14 @@ GPIO1, GPIO2 och GPIO13 är inte ESP32-S3-strapping (strapping är GPIO0/3/45/46
 
 ## Signalvägar
 
-- **Vit in (`VIT_PANEL`):** 100 Ω + 10 k / 20 k-delare (10 k + 2×10 k mot jord) → ca 3,3 V på G1, plus PESD5V0S1UL.
-- **Grön (`GRON`):** går rakt J1–J2. Avtappning med samma 100 Ω + 10 k / 20 k till G2, plus TVS. Ingen serieimpedans i genomgången.
-- **Vit ut (`VIT_AGG`):** från G13 till 74AHCT1G125 (matad med 5 V, OE# till jord, icke-inverterande) via **R1 100 Ω** (standard). **R2 100 Ω är DNP** — montera R2 och ta bort R1 bara om du vill köra TX rakt ut på 3,3 V. Montera aldrig båda. TVS även på utgången.
-- **12 V:** PTC 0,5 A (1812) + Schottky SS14 (polaritet) + SMAJ15A. AMS1117-5.0 ger 5 V bara till bufferten (några mA; effektförlusten är liten).
+- **Vit in (`VIT_PANEL`):** 100 Ω + 10 k / 20 k-delare (10 k + 2×10 k mot jord) → ca 3,3 V på G1, plus PESD5V0S1BA (bidirektionell SOD-323).
+- **Grön (`GRON`):** går rakt J1–J2. Avtappning med samma 100 Ω + 10 k / 20 k till G2, plus samma ESD-diod. Ingen serieimpedans i genomgången.
+- **Vit ut (`VIT_AGG`):** från G13 till 74AHCT1G125 (matad med 5 V, OE# till jord, icke-inverterande, SOT-23-5) via **R1 100 Ω** (standard). **R2 100 Ω är DNP** — montera R2 och ta bort R1 bara om du vill köra TX rakt ut på 3,3 V. Montera aldrig båda. ESD även på utgången.
+- **12 V:** PTC 0,5 A 30 V (1812) + Schottky SS34 (polaritet; 3 A i stället för SS14, samma SMA) + SMAJ15A (katod mot `12V_SAFE`). AMS1117-5.0 (Basic, C6187) ger 5 V bara till bufferten (några mA; effektförlusten är liten). Obs: typisk abs. max på AMS1117 är 15 V, medan SMAJ15A kan klämma högre vid en transiant — se F10 i triage.
+
+## Kapsling
+
+En FDM-låda (botten + lock, ca 2 mm vägg, 0,2 mm tolerans, utan stödmaterial) ligger i `case/`. Skriv ut den själv, se `case/README.md`. Den ingår inte i JLCPCB-ordern.
 
 ## Återskapande och export
 
@@ -66,64 +70,36 @@ KiCad 9. Projektfil: `vita-sauna-adapter.kicad_pro`. Generatorer (om schemat ell
 python3 scripts/generate_board.py   # skriver .kicad_sch och .kicad_pcb
 kicad-cli sch erc --exit-code-violations vita-sauna-adapter.kicad_sch
 kicad-cli pcb drc --exit-code-violations vita-sauna-adapter.kicad_pcb
-python3 scripts/export_jlcpcb.py    # gerber, drill, BOM, CPL, PNG
+python3 scripts/export_jlcpcb.py    # gerber, drill, BOM, CPL
+# 3D-modeller (CadQuery): scripts/make_3d_models.py och scripts/make_case.py
 ```
+
+Sätt `KICAD9_3DMODEL_DIR=/usr/share/kicad/3dmodels` vid 3D-export och render. Egna modeller ligger i `3d/` och refereras med `${KIPRJMOD}/3d/...`.
 
 ## Beställning hos JLCPCB (manuellt)
 
-Inget är beställt härifrån. Typiskt steg för hand:
+Inget är beställt härifrån. Det kompletta förslaget, med publicerade avgifter, API-priser, vad som är okänt (frakt, moms) och lösa Electrokit-delar, finns i **`ORDER.md`**. Komplett BOM i **`BOM.md`**.
 
-1. Ladda upp `jlcpcb/gerber-vita-sauna-adapter.zip` under PCB (2 lager, 1,6 mm, 70 × 50 mm). Behåll standardlödmask (grön) och HASL eller ENIG efter eget val.
-2. Slå på SMT Assembly, ovansida. Ladda upp `jlcpcb/BOM-vita-sauna-adapter.csv` och `jlcpcb/CPL-vita-sauna-adapter.csv`.
-3. Kontrollera komponentrotation i JLCPCB:s preview (särskilt SOT-23-5, SMA, SOD-323 och JST PH). KiCad-rotationen är exporterad som den är; vissa kapslar kan behöva +90°/±180° hos JLC.
-4. Extended-delar (U1, U2, ev. Grove) ger extra feeder-avgift. THT-plintarna J1–J3 är **inte** i CPL — löds för hand, eller välj JLCPCB THT om du själv pekar ut LCSC-nummer när du beställer.
-5. R2 ska vara DNP (Do not place).
-6. När korten kommer: montera plintar, anslut Dialens 12 V-plint till J3, Grove enligt tabellerna ovan, mät att logik-GND är isolerad från skyddsjord/nät **innan** gemensam jord används mot bastun.
-
-### Kostnad
-
-En live-offert (PCB + frakt + detaljpriser + antal) är **okänd här** — den måste tas fram i JLCPCB:s kalkylator vid beställning. Gissa inte ihop en totalsumma.
-
-Publicerad Economic PCBA-avgiftstabell (JLCPCB help, uppdaterad 2026-10-22): setup 8,18 USD, stencil 1,53 USD, SMT 0,0016 USD/lodfog, extended feeder 3,07 USD, plus typisk PCB-fabrikation och frakt som inte är prissatt här. Komponentpriser beror på lager och antal.
-
-## BOM i korthet
-
-SMT som ska monteras (R2 undantagen):
-
-| Ref | Vara | LCSC | Klass |
-| --- | --- | --- | --- |
-| R1, R3, R7 | 100 Ω 0603 | C22775 | Basic |
-| R4–R6, R8–R10 | 10 kΩ 0603 | C25804 | Basic |
-| C3, C4 | 100 nF 0603 | C14663 | Basic |
-| C1 | 10 µF 25 V 0805 | C15850 | Check |
-| C2 | 22 µF 16 V 0805 | C45783 | Check |
-| F1 | PTC 0,5 A 1812 | C141946 | Check |
-| D1 | SS14 SMA | C8678 | Check |
-| D2 | SMAJ15A | C13479 | Check |
-| D3–D5 | PESD5V0S1UL SOD-323 | C82421 | Check |
-| U1 | AMS1117-5.0 SOT-223 | C917153 | Extended |
-| U2 | 74AHCT1G125 SOT-23-5 | C2675565 | Extended — **kontrollera kapsel** |
-| J4, J5 | JST PH 4P SMD 2,0 mm | C160402 eller motsv. | Extended |
-| J1, J2 | 4-polig 5,08 mm skruvplint | THT, handlöds ev. | THT |
-| J3 | 2-polig 5,08 mm skruvplint | THT, handlöds ev. | THT |
-| R2 | 100 Ω 0603 | C22775 | DNP |
-
-Klass "Check" betyder att LCSC-numret är en kandidat; lagerstatus och Basic/Extended måste bekräftas i JLC:s BOM-granskning.
+Kort sagt: ladda upp `jlcpcb/gerber-vita-sauna-adapter.zip`, `jlcpcb/BOM-vita-sauna-adapter.csv` och `jlcpcb/CPL-vita-sauna-adapter.csv`. SMT ovansida, Economic, THT för J1–J3. Kontrollera rotation i JLC:s preview. R2 ska inte monteras.
 
 ## Bilder
 
 - Schema: `renders/schematic.png` (även `renders/schematic.pdf`)
-- Kort ovansida, 3D: `renders/board-top.png`
-- Kort isometriskt, 3D: `renders/board-iso.png`
+- Kort ovansida / undersida: `renders/board-top.png`, `renders/board-bottom.png`
+- Isometriskt fram / bak: `renders/board-iso-front.png`, `renders/board-iso-back.png` (även `renders/board-iso.png`)
+- Kontakter: `renders/board-connectors-j1j2.png`, `renders/board-connectors-grove.png`, `renders/board-connectors-j3-side.png`
+- Låda ensam: `renders/case-parts.png`, `renders/case-assembly.png`
+- Låda med kort: `renders/case-with-board.png`
 
 ## Vad som inte är verifierat
 
-- LCSC lager/klass för flera "Check"-rader; bekräfta i offerten.
-- **C2675565** har i vissa katalograder listats som SC-70. Footprint här är SOT-23-5 (DBVR/motsvarande). Byt LCSC om JLC visar fel kapsel.
-- Exakt mekanisk passning JST PH SMD mot officiell Grove-hölje (pitch 2,0 mm är rätt; lås/mekanik kan skilja sig).
+- Att en fysisk 1:1 Grove-kabel verkligen lägger svart på stift 1 mot Dialens HY2.0 (F14) — mät innan första inkopplingen.
+- Exakt mekanisk passning ZX-PH2.0-4PWT mot officiellt Grove-hölje (pitch 2,0 mm och lödöron stämmer med JST PH SM4; lås/mekanik kan skilja sig). Officiell JST C265102 var slut hos JLC 2026-11-25.
 - Dial v1.1 bakre 12 V-ström är inte angiven i v1.1-tabellen (äldre Dial-sida hade 12 V @ 82,5 mA — behandla inte som verifierat för v1.1).
 - Port A-schema visar inga tydliga hårdvaru-pull-ups på G13/G15, men det är avläst från schemat, inte mätt på en fysisk Dial.
 - Bastukabelns exakta don (sannolikt JST XH 2,5 mm) och kön — kortet har skruvplint, inte samma don.
 - Om bastuns logik-GND är isolerad från PE/nät måste fortfarande mätas innan gemensam jord.
 - CPL-rotation mot JLCPCB:s typbibliotek är inte jämförd maskinellt.
-- Ingen offert är hämtad; ingenting är beställt.
+- TX-linjens läge när Dialen är av eller startar (F4) och ev. bypass (F5) är medvetet lämnade till ett senare beslut.
+- AMS1117 vs SMAJ15A-klämnivå (F10) är en känd risk.
+- Ingen live-offert med frakt till Kalmar är hämtad; ingenting är beställt.
