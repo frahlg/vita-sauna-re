@@ -1,7 +1,7 @@
 # Beställningsförslag – vita-sauna-dongle, 5 kort, JLCPCB PCBA
 
 **Ingenting är beställt.** Det här är underlag.
-Komponentpriser i USD är hämtade live från JLC 2026-11-25 12:35 Europe/Stockholm (`scripts/make_bom.py`, se `BOM.md` och `jlcpcb/prices.json`).
+Komponentpriser i USD är hämtade live från JLC 2026-11-25 13:13 Europe/Stockholm (efter steg 7: R3/R5 22k, R4/R6 39k, R1 470R; alla tre är Basic) (`scripts/make_bom.py`, se `BOM.md` och `jlcpcb/prices.json`).
 Monteringsavgifterna är JLC:s publicerade Economic PCBA-tabell. Jag läste om den 2026-11-25 (https://jlcpcb.com/help/article/pcb-assembly-price, "Last updated on Oct 22, 2026").
 PCB-priset, frakt till Sverige och moms/tull är **okända**. Du ser dem först i JLC-kassan. De gissas inte.
 
@@ -37,11 +37,11 @@ KiCad-rotationerna är exporterade rakt av. JLC:s footprint-nollor kan skilja si
 | SMT-fog: 195 paddar/kort × 5 = 975 | 0,0016 USD/fog (1–100 000 fogar) | 1.56 |
 | Manuell fog (THT): 12 paddar/kort × 5 = 60 | 0,0164 USD/fog (1–10 000 fogar). ANTAGET att THT-benen räknas som "Manual Assembly". Tabellen har också "Pre-reflow Soldering" för 0,016 USD/fog. Med den avgiften blir raden 0,96 USD i stället. | 0.98 |
 | Handlödning, arbetsavgift per order | publicerad tabell, 3,58 USD per order | 3.58 |
-| Komponenter inkl. loss och minsta antal | `BOM.md`, live | 43.78 |
+| Komponenter inkl. loss och minsta antal | `BOM.md`, live | 43.67 |
 | Extended-feeder | Tabellen anger "Feeder Loading: $3.07 Extend". 13 unika Extended-delar, och ingen har Preferred-flagga i JLC:s sök-API. 13 × 3,07 = 39,91. Hjälpsidan nämner inte Preferred-undantaget. Att Preferred Extended slipper avgiften är ANTAGET (från controllerns räkning). Bekräfta i kassan. | 39.91 eller 0 |
 | Bekräfta placering ("Confirm Parts Placement") | valfritt, 0,45 USD. Inte medräknat. | (0.45) |
 | Packning | "Free" | 0 |
-| **Delsumma utan PCB, frakt och moms** | utan feeder / med alla 13 feeder-avgifter | **59.61 / 99.52** |
+| **Delsumma utan PCB, frakt och moms** | utan feeder / med alla 13 feeder-avgifter | **59.50 / 99.41** |
 | PCB | se ovan | **okänt** |
 | Frakt till Sverige | visas först på offertsidan | **okänd** |
 | Moms 25 %, tull, IOSS, hanteringsavgift | beror på hur JLC klassar sändningen | **okänd** |
@@ -52,17 +52,17 @@ Fogantalen kommer från `jlcpcb/joints.txt`, som `export_jlcpcb.py` räknar fram
 Den största posten är ESP32-C3-MINI-1-N4: 5 × 3,13 USD = 15,64 USD. Näst störst är reläet G6K-2F-Y-5V: 5,62 USD.
 Feeder-avgifterna (upp till 39,91 USD) är större än alla komponenter utom modulen. Det är den viktigaste osäkra posten.
 
-### Lager (live 2026-11-25 12:35)
+### Lager (live 2026-11-25 13:13)
 
 Alla 34 LCSC-nummer finns i `jlcpcb/prices.json` med lager > 0. Ingen uppslagning misslyckades.
 Lägst lager:
 
 | LCSC | Del | Lager | Beställs |
 | --- | --- | ---: | ---: |
-| C150716 | AP2114H-3.3TRG1 (U4) | 6 198 | 7 |
-| C2982926 | G6K-2F-Y-5V (K1) | 14 333 | 5 |
-| C7484 | SN74AHCT1G125DBVR (U2) | 22 276 | 7 |
-| C2838502 | ESP32-C3-MINI-1-N4 (U3) | 23 310 | 5 |
+| C150716 | AP2114H-3.3TRG1 (U4) | 6 194 | 7 |
+| C2982926 | G6K-2F-Y-5V (K1) | 14 573 | 5 |
+| C7484 | SN74AHCT1G125DBVR (U2) | 22 236 | 7 |
+| C2838502 | ESP32-C3-MINI-1-N4 (U3) | 23 305 | 5 |
 
 ### Extended-delar (13, ingen Preferred)
 
@@ -70,7 +70,7 @@ C2836440 (C12 elyt), C113958 (SMAJ15A), C19224 (PESD5V0S1BA), C142747 (PTC), C27
 
 ## 2. Låda
 
-Skrivs ut hemma (FDM). **JLC3DP ingår inte.** `case/` är inte gjord än.
+Skrivs ut hemma (FDM). **JLC3DP ingår inte.** STL/STEP för botten och lock finns i `case/` (se `case/README.md`). Lådan är inte provskriven.
 
 ## 3. Ingår INTE (JLC monterar inte, och inget pris är räknat)
 
@@ -80,8 +80,8 @@ Skrivs ut hemma (FDM). **JLC3DP ingår inte.** `case/` är inte gjord än.
 | Pigtail AGGREGAT-sida (motsatt halva) | 1 per dongel | Samma |
 | Ändhylsor 0,5 mm² till skruvplintarna (DESIGN.md) | 8 per dongel | Ej vald, okänt pris |
 | USB-C-kabel (data, inte bara laddning) för första flashningen | 1 | Finns hemma (ANTAGET) |
-| Låda | 1 per dongel | Egen 3D-utskrift |
-| M2-skruvar till H1/H2 (+ muttrar eller gängning i lådan) | 2 per dongel | Längden beror på lådan, som inte är gjord. Inget pris kontrollerat för den här ordern. |
+| Låda | 1 per dongel | Egen 3D-utskrift, filer i `case/` |
+| M2×8-skruvar + M2-muttrar till H1/H2 (`case/README.md`) | 2 + 2 per dongel | Inget pris kontrollerat för den här ordern. |
 
 ### Så handlar du pigtails (förslag)
 
@@ -99,7 +99,7 @@ Inga priser anges för pigtails eller crimpverktyg. Inget är verifierat.
 
 ## Summering
 
-- JLC PCBA + komponenter, 5 st, utan PCB, frakt och moms: **59,61 USD**, eller **99,52 USD** om alla 13 feeder-avgifter tas ut.
+- JLC PCBA + komponenter, 5 st, utan PCB, frakt och moms: **59,50 USD**, eller **99,41 USD** om alla 13 feeder-avgifter tas ut.
 - PCB-tillverkning: **okänt – se JLC-kassan** (billigaste publicerade alternativet är "$2 for 5pcs", men det är inte en offert).
 - Frakt, moms och tull: **okänt**.
 - Pigtails, ändhylsor, USB-C-kabel, låda och skruvar ingår inte.

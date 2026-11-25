@@ -121,7 +121,7 @@ GROUP_TITLE = {
     "power": "12 V -> PTC -> SS34 -> SMAJ15A + 47uF elyt -> AP63205 (5 V) -> AP2114H-3.3 (3,3 V)",
     "usb": "USB-C (native USB, programmering), ESD, VBUS -> B5819W -> +5V",
     "mcu": "ESP32-C3-MINI-1-N4, BOOT/RESET, strapping, status-LED",
-    "uart": "Bastu-UART: RX-delare 10k/18k, TX 74AHCT1G125 (OE via relakontakt B), R2 DNP",
+    "uart": "Bastu-UART: RX-delare 22k/39k, TX 74AHCT1G125 + 470R (OE via relakontakt B), R2 DNP",
     "relay": "F5 bypassrela K1: vila = panel -> aggregat direkt", "mech": "Mekanik",
 }
 

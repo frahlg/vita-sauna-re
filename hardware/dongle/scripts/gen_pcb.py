@@ -469,6 +469,19 @@ def models(board):
     # easyeda DB125 model: the library entry (rotate 180, offset 0) puts the body 5.25 mm off the
     # pads. With rotation 0 and +5.25 mm along the pin row the body sits on the pads and the wire
     # openings face the local +y side, where the footprint's entry arrows are (checked in renders).
+    # ESP32-C3-MINI-1: the STEP body (13.2 x 16.6 mm) is centred on its own origin, but the
+    # footprint origin is the pad-field centre; the module outline (courtyard) spans y -11.0 .. +5.6,
+    # centre -2.7 mm. KiCad's 3D offset y points up (= -y on the PCB), so +2.7 mm moves the body
+    # onto the outline (steg 7; before, the model sat 2.7 mm south, see case/README.md).
+    ms = board.FindFootprintByReference("U3").Models()
+    files = [m.m_Filename for m in ms]
+    while len(ms):
+        ms.pop()
+    for fn in files:
+        m = pcbnew.FP_3DMODEL()
+        m.m_Filename = fn
+        m.m_Offset = pcbnew.VECTOR3D(0, ESP_MODEL_DY, 0)
+        ms.append(m)
     for ref in ("J1", "J2"):
         ms = board.FindFootprintByReference(ref).Models()
         files = [m.m_Filename for m in ms]
@@ -483,6 +496,7 @@ def models(board):
 
 
 MODEL_DX = 5.25
+ESP_MODEL_DY = 2.7   # (-11.0 + 5.6) / 2 = -2.7 mm courtyard centre, PCB y down -> 3D +2.7
 
 
 def main():

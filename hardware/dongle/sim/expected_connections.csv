@@ -150,17 +150,17 @@ R20,1,STATUS_LED,LED series 1k
 R20,2,LED_A,
 D8,2,LED_A,LED anode
 D8,1,GND,LED cathode
-R3,1,VIT_PANEL,RX white divider top 10k
+R3,1,VIT_PANEL,RX white divider top 22k
 R3,2,RX_W_3V3,
-R4,1,RX_W_3V3,RX white divider bottom 18k
+R4,1,RX_W_3V3,RX white divider bottom 39k
 R4,2,GND,
 D3,1,VIT_PANEL,ESD
 D3,2,GND,
 R2,1,VIT_PANEL,DNP 10k pull-up option (open-collector panel)
 R2,2,+5V,
-R5,1,GRON,RX green divider top 10k
+R5,1,GRON,RX green divider top 22k
 R5,2,RX_G_3V3,
-R6,1,RX_G_3V3,RX green divider bottom 18k
+R6,1,RX_G_3V3,RX green divider bottom 39k
 R6,2,GND,
 D4,1,GRON,ESD
 D4,2,GND,
@@ -173,7 +173,7 @@ U2,4,TX_5V,Y output
 U2,5,+5V,VCC
 C11,1,+5V,buffer decoupling
 C11,2,GND,
-R1,1,TX_5V,100R series
+R1,1,TX_5V,470R series
 R1,2,TX_DRV,to relay NO_A
 R7,1,TX_3V3,TX input idles high
 R7,2,+3V3,

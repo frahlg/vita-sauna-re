@@ -41,7 +41,7 @@
    "name": "V1 vit push-pull, ESP-läge, ingen upp-pull: hög nivå vid ESP",
    "ok": true,
    "status": "GODKÄND",
-   "value": "3.189 V (topp 3.189)",
+   "value": "3.185 V (topp 3.185)",
    "limit": "≥ 2.475 och ≤ 3.60 V",
    "note": ""
   },
@@ -50,7 +50,7 @@
    "name": "V1 vit push-pull, ESP-läge, ingen upp-pull: låg nivå vid ESP",
    "ok": true,
    "status": "GODKÄND",
-   "value": "-0.000 V",
+   "value": "0.000 V",
    "limit": "≤ 0.825 V",
    "note": ""
   },
@@ -59,7 +59,7 @@
    "name": "V1 vit push-pull, ESP-läge, ingen upp-pull: flanktid 10–90 %",
    "ok": true,
    "status": "GODKÄND",
-   "value": "0.19 µs",
+   "value": "0.33 µs",
    "limit": "< 5.2 µs",
    "note": ""
   },
@@ -77,7 +77,7 @@
    "name": "V2 vit push-pull, bypass: + R11, D5, kabel, aggregat 10k upp: hög nivå vid ESP",
    "ok": true,
    "status": "GODKÄND",
-   "value": "3.190 V (topp 3.190)",
+   "value": "3.186 V (topp 3.186)",
    "limit": "≥ 2.475 och ≤ 3.60 V",
    "note": ""
   },
@@ -95,7 +95,7 @@
    "name": "V2 vit push-pull, bypass: + R11, D5, kabel, aggregat 10k upp: flanktid 10–90 %",
    "ok": true,
    "status": "GODKÄND",
-   "value": "0.27 µs",
+   "value": "0.39 µs",
    "limit": "< 5.2 µs",
    "note": ""
   },
@@ -113,7 +113,7 @@
    "name": "V3 vit push-pull, ESP-läge, 10k upp-pull i panelen: hög nivå vid ESP",
    "ok": true,
    "status": "GODKÄND",
-   "value": "3.190 V (topp 3.190)",
+   "value": "3.185 V (topp 3.185)",
    "limit": "≥ 2.475 och ≤ 3.60 V",
    "note": ""
   },
@@ -131,7 +131,7 @@
    "name": "V3 vit push-pull, ESP-läge, 10k upp-pull i panelen: flanktid 10–90 %",
    "ok": true,
    "status": "GODKÄND",
-   "value": "0.19 µs",
+   "value": "0.33 µs",
    "limit": "< 5.2 µs",
    "note": ""
   },
@@ -147,9 +147,9 @@
   {
    "module": "1 RX",
    "name": "V4 vit open-collector, R2 10k monterad, ESP-läge: hög nivå vid ESP",
-   "ok": false,
-   "status": "FALLERAD",
-   "value": "2.368 V (topp 2.368)",
+   "ok": true,
+   "status": "GODKÄND",
+   "value": "2.746 V (topp 2.746)",
    "limit": "≥ 2.475 och ≤ 3.60 V",
    "note": ""
   },
@@ -167,25 +167,25 @@
    "name": "V4 vit open-collector, R2 10k monterad, ESP-läge: flanktid 10–90 %",
    "ok": true,
    "status": "GODKÄND",
-   "value": "3.71 µs",
+   "value": "4.32 µs",
    "limit": "< 5.2 µs",
    "note": ""
   },
   {
    "module": "1 RX",
    "name": "V4 vit open-collector, R2 10k monterad, ESP-läge: avkodade byte",
-   "ok": false,
-   "status": "FALLERAD",
-   "value": "?? ?? ?? ?? ?? ??",
+   "ok": true,
+   "status": "GODKÄND",
+   "value": "41 0F 00 08 00 58",
    "limit": "41 0F 00 08 00 58",
    "note": ""
   },
   {
    "module": "1 RX",
    "name": "V5 vit open-collector, 10k upp i panelen, R2 ej monterad: hög nivå vid ESP",
-   "ok": false,
-   "status": "FALLERAD",
-   "value": "2.368 V (topp 2.368)",
+   "ok": true,
+   "status": "GODKÄND",
+   "value": "2.746 V (topp 2.746)",
    "limit": "≥ 2.475 och ≤ 3.60 V",
    "note": ""
   },
@@ -203,16 +203,16 @@
    "name": "V5 vit open-collector, 10k upp i panelen, R2 ej monterad: flanktid 10–90 %",
    "ok": true,
    "status": "GODKÄND",
-   "value": "3.70 µs",
+   "value": "4.32 µs",
    "limit": "< 5.2 µs",
    "note": ""
   },
   {
    "module": "1 RX",
    "name": "V5 vit open-collector, 10k upp i panelen, R2 ej monterad: avkodade byte",
-   "ok": false,
-   "status": "FALLERAD",
-   "value": "?? ?? ?? ?? ?? ??",
+   "ok": true,
+   "status": "GODKÄND",
+   "value": "41 0F 00 08 00 58",
    "limit": "41 0F 00 08 00 58",
    "note": ""
   },
@@ -221,7 +221,7 @@
    "name": "V6 vit open-collector, ingen upp i panel, R2 ej monterad, bypass (bara aggregatets 10k + R11): hög nivå vid ESP",
    "ok": true,
    "status": "GODKÄND",
-   "value": "2.483 V (topp 2.483)",
+   "value": "2.816 V (topp 2.816)",
    "limit": "≥ 2.475 och ≤ 3.60 V",
    "note": ""
   },
@@ -230,7 +230,7 @@
    "name": "V6 vit open-collector, ingen upp i panel, R2 ej monterad, bypass (bara aggregatets 10k + R11): låg nivå vid ESP",
    "ok": true,
    "status": "GODKÄND",
-   "value": "0.010 V",
+   "value": "0.019 V",
    "limit": "≤ 0.825 V",
    "note": ""
   },
@@ -239,7 +239,7 @@
    "name": "V6 vit open-collector, ingen upp i panel, R2 ej monterad, bypass (bara aggregatets 10k + R11): flanktid 10–90 %",
    "ok": false,
    "status": "FALLERAD",
-   "value": "6.50 µs",
+   "value": "7.40 µs",
    "limit": "< 5.2 µs",
    "note": ""
   },
@@ -257,7 +257,7 @@
    "name": "G1 grön push-pull, 10k upp i panelingången: hög nivå vid ESP",
    "ok": true,
    "status": "GODKÄND",
-   "value": "3.190 V (topp 3.190)",
+   "value": "3.185 V (topp 3.185)",
    "limit": "≥ 2.475 och ≤ 3.60 V",
    "note": ""
   },
@@ -275,7 +275,7 @@
    "name": "G1 grön push-pull, 10k upp i panelingången: flanktid 10–90 %",
    "ok": true,
    "status": "GODKÄND",
-   "value": "0.26 µs",
+   "value": "0.39 µs",
    "limit": "< 5.2 µs",
    "note": ""
   },
@@ -293,7 +293,7 @@
    "name": "G2 grön push-pull, panelingång utan upp-pull: hög nivå vid ESP",
    "ok": true,
    "status": "GODKÄND",
-   "value": "3.189 V (topp 3.189)",
+   "value": "3.185 V (topp 3.185)",
    "limit": "≥ 2.475 och ≤ 3.60 V",
    "note": ""
   },
@@ -302,7 +302,7 @@
    "name": "G2 grön push-pull, panelingång utan upp-pull: låg nivå vid ESP",
    "ok": true,
    "status": "GODKÄND",
-   "value": "-0.000 V",
+   "value": "0.000 V",
    "limit": "≤ 0.825 V",
    "note": ""
   },
@@ -311,7 +311,7 @@
    "name": "G2 grön push-pull, panelingång utan upp-pull: flanktid 10–90 %",
    "ok": true,
    "status": "GODKÄND",
-   "value": "0.27 µs",
+   "value": "0.39 µs",
    "limit": "< 5.2 µs",
    "note": ""
   },
@@ -327,9 +327,9 @@
   {
    "module": "1 RX",
    "name": "G3 grön open-collector, 10k upp i panelingången: hög nivå vid ESP",
-   "ok": false,
-   "status": "FALLERAD",
-   "value": "2.368 V (topp 2.368)",
+   "ok": true,
+   "status": "GODKÄND",
+   "value": "2.746 V (topp 2.746)",
    "limit": "≥ 2.475 och ≤ 3.60 V",
    "note": ""
   },
@@ -338,7 +338,7 @@
    "name": "G3 grön open-collector, 10k upp i panelingången: låg nivå vid ESP",
    "ok": true,
    "status": "GODKÄND",
-   "value": "0.008 V",
+   "value": "0.016 V",
    "limit": "≤ 0.825 V",
    "note": ""
   },
@@ -347,58 +347,40 @@
    "name": "G3 grön open-collector, 10k upp i panelingången: flanktid 10–90 %",
    "ok": false,
    "status": "FALLERAD",
-   "value": "7.12 µs",
+   "value": "8.29 µs",
    "limit": "< 5.2 µs",
    "note": ""
   },
   {
    "module": "1 RX",
    "name": "G3 grön open-collector, 10k upp i panelingången: avkodade byte",
-   "ok": false,
-   "status": "FALLERAD",
-   "value": "?? ?? ?? ?? ?? ??",
+   "ok": true,
+   "status": "GODKÄND",
+   "value": "00 00 1D 00 55 72",
    "limit": "00 00 1D 00 55 72",
    "note": ""
   },
   {
-   "module": "1 RX förslag",
-   "name": "V4f FÖRSLAG 22k/39k: vit open-collector, R2 10k monterad: hög/låg/flank/byte",
+   "module": "1 RX pull-up på",
+   "name": "G1p grön push-pull, GPIO6 intern pull-up 45k PÅ (inte huvudfall): hög/låg/flank/byte",
    "ok": true,
    "status": "INFO",
-   "value": "2.746 / 0.016 V, 4.32 µs, 41 0F 00 08 00 58",
+   "value": "3.213 / 0.842 V, 0.33 µs, ingen startbit hittad",
    "limit": "–",
-   "note": "jämför VIH 2,475 V, VIL 0,825 V, 5,2 µs"
+   "note": "jämför VIH 2,475 V, VIL 0,825 V, 5,2 µs; firmware stänger av pull-upen (gpio_pullup_dis)"
   },
   {
-   "module": "1 RX förslag",
-   "name": "V5f FÖRSLAG 22k/39k: vit open-collector, 10k upp i panelen: hög/låg/flank/byte",
+   "module": "1 RX pull-up på",
+   "name": "V5p vit open-collector, 10k upp i panelen, GPIO5 intern pull-up 45k PÅ (inte huvudfall): hög/låg/flank/byte",
    "ok": true,
    "status": "INFO",
-   "value": "2.746 / 0.016 V, 4.32 µs, 41 0F 00 08 00 58",
+   "value": "2.902 / 0.799 V, 4.04 µs, 41 0F 00 08 00 58",
    "limit": "–",
-   "note": "jämför VIH 2,475 V, VIL 0,825 V, 5,2 µs"
-  },
-  {
-   "module": "1 RX förslag",
-   "name": "V1f FÖRSLAG 22k/39k: vit push-pull, ESP-läge: hög/låg/flank/byte",
-   "ok": true,
-   "status": "INFO",
-   "value": "3.185 / 0.000 V, 0.33 µs, 41 0F 00 08 00 58",
-   "limit": "–",
-   "note": "jämför VIH 2,475 V, VIL 0,825 V, 5,2 µs"
-  },
-  {
-   "module": "1 RX förslag",
-   "name": "G3f FÖRSLAG 22k/39k: grön open-collector, 10k upp i panelingången: hög/låg/flank/byte",
-   "ok": true,
-   "status": "INFO",
-   "value": "2.746 / 0.016 V, 8.29 µs, 00 00 1D 00 55 72",
-   "limit": "–",
-   "note": "jämför VIH 2,475 V, VIL 0,825 V, 5,2 µs"
+   "note": "jämför VIH 2,475 V, VIL 0,825 V, 5,2 µs; firmware stänger av pull-upen (gpio_pullup_dis)"
   },
   {
    "module": "2 TX",
-   "name": "T1 VCC 5,0 V, Rut 50 Ω (typ): hög nivå vid aggregatet",
+   "name": "T1 VCC 5,0 V, Rut 50 Ω (typ), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): hög nivå vid aggregatet",
    "ok": true,
    "status": "GODKÄND",
    "value": "5.000 V",
@@ -407,25 +389,25 @@
   },
   {
    "module": "2 TX",
-   "name": "T1 VCC 5,0 V, Rut 50 Ω (typ): låg nivå vid aggregatet",
+   "name": "T1 VCC 5,0 V, Rut 50 Ω (typ), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): låg nivå vid aggregatet",
    "ok": true,
    "status": "GODKÄND",
-   "value": "-0.097 V",
+   "value": "0.277 V",
    "limit": "≤ 1,5 V (ANTAGET)",
    "note": ""
   },
   {
    "module": "2 TX",
-   "name": "T1 VCC 5,0 V, Rut 50 Ω (typ): flanktid 10–90 %",
+   "name": "T1 VCC 5,0 V, Rut 50 Ω (typ), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): flanktid 10–90 %",
    "ok": true,
    "status": "GODKÄND",
-   "value": "0.08 µs",
+   "value": "0.23 µs",
    "limit": "< 5,2 µs",
    "note": ""
   },
   {
    "module": "2 TX",
-   "name": "T1 VCC 5,0 V, Rut 50 Ω (typ): avkodad ram vid aggregatet",
+   "name": "T1 VCC 5,0 V, Rut 50 Ω (typ), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): avkodad ram vid aggregatet",
    "ok": true,
    "status": "GODKÄND",
    "value": "41 0F 80 08 00 D8",
@@ -434,43 +416,43 @@
   },
   {
    "module": "2 TX",
-   "name": "T1 VCC 5,0 V, Rut 50 Ω (typ): toppström 74AHCT-utgång",
+   "name": "T1 VCC 5,0 V, Rut 50 Ω (typ), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): toppström 74AHCT-utgång",
    "ok": true,
    "status": "INFO",
-   "value": "34.2 mA (> 25 mA i 3 ns per flank)",
+   "value": "10.3 mA (> 25 mA i 0 ns per flank)",
    "limit": "–",
    "note": "IO ±25 mA är kontinuerlig abs max (TI); laddning av 200 pF kabel. Medelström ≪ 25 mA."
   },
   {
    "module": "2 TX",
-   "name": "T2 VCC 4,75 V, Rut 87 Ω (värsta VOH): hög nivå vid aggregatet",
+   "name": "T2 VCC 4,75 V, Rut 87 Ω (värsta VOH), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): hög nivå vid aggregatet",
    "ok": true,
    "status": "GODKÄND",
-   "value": "4.755 V",
+   "value": "4.763 V",
    "limit": "≥ 3,5 V (ANTAGET)",
    "note": ""
   },
   {
    "module": "2 TX",
-   "name": "T2 VCC 4,75 V, Rut 87 Ω (värsta VOH): låg nivå vid aggregatet",
+   "name": "T2 VCC 4,75 V, Rut 87 Ω (värsta VOH), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): låg nivå vid aggregatet",
    "ok": true,
    "status": "GODKÄND",
-   "value": "-0.004 V",
+   "value": "0.296 V",
    "limit": "≤ 1,5 V (ANTAGET)",
    "note": ""
   },
   {
    "module": "2 TX",
-   "name": "T2 VCC 4,75 V, Rut 87 Ω (värsta VOH): flanktid 10–90 %",
+   "name": "T2 VCC 4,75 V, Rut 87 Ω (värsta VOH), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): flanktid 10–90 %",
    "ok": true,
    "status": "GODKÄND",
-   "value": "0.08 µs",
+   "value": "0.28 µs",
    "limit": "< 5,2 µs",
    "note": ""
   },
   {
    "module": "2 TX",
-   "name": "T2 VCC 4,75 V, Rut 87 Ω (värsta VOH): avkodad ram vid aggregatet",
+   "name": "T2 VCC 4,75 V, Rut 87 Ω (värsta VOH), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): avkodad ram vid aggregatet",
    "ok": true,
    "status": "GODKÄND",
    "value": "41 0F 80 08 00 D8",
@@ -479,43 +461,43 @@
   },
   {
    "module": "2 TX",
-   "name": "T2 VCC 4,75 V, Rut 87 Ω (värsta VOH): toppström 74AHCT-utgång",
+   "name": "T2 VCC 4,75 V, Rut 87 Ω (värsta VOH), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): toppström 74AHCT-utgång",
    "ok": true,
    "status": "INFO",
-   "value": "26.1 mA (> 25 mA i 0 ns per flank)",
+   "value": "9.0 mA (> 25 mA i 0 ns per flank)",
    "limit": "–",
    "note": "IO ±25 mA är kontinuerlig abs max (TI); laddning av 200 pF kabel. Medelström ≪ 25 mA."
   },
   {
    "module": "2 TX",
-   "name": "T3 VCC 5,25 V, Rut 25 Ω (stark, toppström): hög nivå vid aggregatet",
+   "name": "T3 VCC 5,25 V, Rut 25 Ω (stark, toppström), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): hög nivå vid aggregatet",
    "ok": true,
    "status": "GODKÄND",
-   "value": "5.247 V",
+   "value": "5.238 V",
    "limit": "≥ 3,5 V (ANTAGET)",
    "note": ""
   },
   {
    "module": "2 TX",
-   "name": "T3 VCC 5,25 V, Rut 25 Ω (stark, toppström): låg nivå vid aggregatet",
+   "name": "T3 VCC 5,25 V, Rut 25 Ω (stark, toppström), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): låg nivå vid aggregatet",
    "ok": true,
    "status": "GODKÄND",
-   "value": "-0.234 V",
+   "value": "0.265 V",
    "limit": "≤ 1,5 V (ANTAGET)",
    "note": ""
   },
   {
    "module": "2 TX",
-   "name": "T3 VCC 5,25 V, Rut 25 Ω (stark, toppström): flanktid 10–90 %",
+   "name": "T3 VCC 5,25 V, Rut 25 Ω (stark, toppström), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): flanktid 10–90 %",
    "ok": true,
    "status": "GODKÄND",
-   "value": "0.08 µs",
+   "value": "0.23 µs",
    "limit": "< 5,2 µs",
    "note": ""
   },
   {
    "module": "2 TX",
-   "name": "T3 VCC 5,25 V, Rut 25 Ω (stark, toppström): avkodad ram vid aggregatet",
+   "name": "T3 VCC 5,25 V, Rut 25 Ω (stark, toppström), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): avkodad ram vid aggregatet",
    "ok": true,
    "status": "GODKÄND",
    "value": "41 0F 80 08 00 D8",
@@ -524,37 +506,64 @@
   },
   {
    "module": "2 TX",
-   "name": "T3 VCC 5,25 V, Rut 25 Ω (stark, toppström): toppström 74AHCT-utgång",
+   "name": "T3 VCC 5,25 V, Rut 25 Ω (stark, toppström), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): toppström 74AHCT-utgång",
    "ok": true,
    "status": "INFO",
-   "value": "43.6 mA (> 25 mA i 5 ns per flank)",
+   "value": "11.3 mA (> 25 mA i 0 ns per flank)",
    "limit": "–",
    "note": "IO ±25 mA är kontinuerlig abs max (TI); laddning av 200 pF kabel. Medelström ≪ 25 mA."
   },
   {
-   "module": "2 TX förslag",
-   "name": "FÖRSLAG R1 = 470 Ω, VCC 5,0 V, Rut 25 Ω: nivåer/flank/ram/toppström",
+   "module": "2 TX jämförelse",
+   "name": "JÄMFÖRELSE tidigare R1 = 100 Ω, VCC 5,25 V, Rut 25 Ω: nivåer/flank/ram/toppström",
    "ok": true,
    "status": "INFO",
-   "value": "5.00/0.26 V, 0.23 µs, 41 0F 80 08 00 D8, 10.8 mA",
+   "value": "5.25/-0.23 V, 0.08 µs, 41 0F 80 08 00 D8, 43.6 mA",
    "limit": "–",
    "note": ""
   },
   {
-   "module": "2 TX förslag",
-   "name": "FÖRSLAG R1 = 1 kΩ, VCC 4,75 V, Rut 87 Ω: nivåer/flank/ram/toppström",
+   "module": "2 TX svep",
+   "name": "Aggregatets upp-pull 10k (ANTAGET okänd), R1 470 Ω, Rut 87 Ω: låg nivå / ram",
    "ok": true,
    "status": "INFO",
-   "value": "4.77/0.57 V, 0.48 µs, 41 0F 80 08 00 D8, 4.5 mA",
+   "value": "0.296 V / 41 0F 80 08 00 D8",
    "limit": "–",
-   "note": ""
+   "note": "jämför VIL 1,5 V (ANTAGET)"
+  },
+  {
+   "module": "2 TX svep",
+   "name": "Aggregatets upp-pull 4.7k (ANTAGET okänd), R1 470 Ω, Rut 87 Ω: låg nivå / ram",
+   "ok": true,
+   "status": "INFO",
+   "value": "0.555 V / 41 0F 80 08 00 D8",
+   "limit": "–",
+   "note": "jämför VIL 1,5 V (ANTAGET)"
+  },
+  {
+   "module": "2 TX svep",
+   "name": "Aggregatets upp-pull 2.2k (ANTAGET okänd), R1 470 Ω, Rut 87 Ω: låg nivå / ram",
+   "ok": true,
+   "status": "INFO",
+   "value": "1.023 V / 41 0F 80 08 00 D8",
+   "limit": "–",
+   "note": "jämför VIL 1,5 V (ANTAGET)"
+  },
+  {
+   "module": "2 TX svep",
+   "name": "Aggregatets upp-pull 1k (ANTAGET okänd), R1 470 Ω, Rut 87 Ω: låg nivå / ram",
+   "ok": true,
+   "status": "INFO",
+   "value": "1.782 V / ingen startbit hittad",
+   "limit": "–",
+   "note": "jämför VIL 1,5 V (ANTAGET)"
   },
   {
    "module": "3 Vila",
    "name": "Tvåpass-konsistens: spolström < 10 % efter 12 V-bortfall",
    "ok": true,
    "status": "GODKÄND",
-   "value": "148.412 / 148.412 ms",
+   "value": "148.407 / 148.407 ms",
    "limit": "skillnad < 50 µs",
    "note": ""
   },
@@ -572,7 +581,7 @@
    "name": "Paneluppstart (panel driver låg 0–5 ms) syns låg vid aggregatet",
    "ok": true,
    "status": "GODKÄND",
-   "value": "max 0.129 V",
+   "value": "max 0.130 V",
    "limit": "≤ 1,5 V",
    "note": ""
   },
@@ -635,7 +644,7 @@
    "name": "Relädrag (57.5–59.0 ms, studs 0,5 ms): ingen falsk startbit",
    "ok": true,
    "status": "GODKÄND",
-   "value": "min 4.962 V",
+   "value": "min 4.982 V",
    "limit": "> 3,5 V",
    "note": ""
   },
@@ -644,7 +653,7 @@
    "name": "12 V-bortfall i ESP-läge: VIT_AGG hög från bortfall till NC_A sluten (140–150.21 ms)",
    "ok": false,
    "status": "FALLERAD",
-   "value": "min 0.077 V",
+   "value": "min 0.256 V",
    "limit": "> 3,5 V",
    "note": "74AHCT följer +5V nedåt innan reläet släpper"
   },
@@ -653,7 +662,7 @@
    "name": "Låg nivå vid aggregatet efter 12 V-bortfall i ESP-läge",
    "ok": true,
    "status": "INFO",
-   "value": "145.97–148.92 ms (2.95 ms lång); +5V < 3,5 V från 145.94 ms",
+   "value": "146.03–148.91 ms (2.88 ms lång); +5V < 3,5 V från 145.94 ms",
    "limit": "–",
    "note": "74AHCT:s höga nivå = VCC = +5V som sjunker medan reläet fortfarande håller (NO_A sluten)"
   },
@@ -662,7 +671,7 @@
    "name": "+5V när NO_A öppnar vid strömbortfall",
    "ok": true,
    "status": "INFO",
-   "value": "1.10 V",
+   "value": "1.09 V",
    "limit": "–",
    "note": "R11 47k håller ingen nivå om +5V är borta; aggregatets egen upp-pull (ANTAGET 10k) gör det"
   },
@@ -716,7 +725,7 @@
    "name": "Spökspänning +3V3 / +5V efter bortfall (ESP som resistiv last)",
    "ok": true,
    "status": "INFO",
-   "value": "0.03 / 0.40 V",
+   "value": "0.01 / 0.39 V",
    "limit": "–",
    "note": "se DC-svepet för andra laster"
   },
@@ -725,7 +734,7 @@
    "name": "Strömlös: reläspänning kan inte nå must-release (relä kan inte dra)",
    "ok": true,
    "status": "GODKÄND",
-   "value": "max 0.122 V över spolen",
+   "value": "max 0.064 V över spolen",
    "limit": "< 0,5 V (10 %, säkert släppt)",
    "note": ""
   },
@@ -734,7 +743,7 @@
    "name": "Strömlös: VIT_AGG hög trots baklängesmatning",
    "ok": true,
    "status": "GODKÄND",
-   "value": "min 4.892 V",
+   "value": "min 4.941 V",
    "limit": "> 3,5 V",
    "note": ""
   },
@@ -743,7 +752,7 @@
    "name": "Strömlös: extra ström ur panelens vita utgång",
    "ok": true,
    "status": "INFO",
-   "value": "max 0.490 mA",
+   "value": "max 0.268 mA",
    "limit": "–",
    "note": "via R3 + R11 + aggregatets 10k"
   },
@@ -752,9 +761,9 @@
    "name": "Strömlös: +3V3 ≤ 3,6 V även om ESP drar ~0 (1 MΩ)",
    "ok": true,
    "status": "GODKÄND",
-   "value": "2.42 V (35 Ω-last: 0.03 V)",
+   "value": "2.28 V (35 Ω-last: 0.01 V)",
    "limit": "≤ 3,6 V",
-   "note": "spökmatningen ger högst ~0.77 mA"
+   "note": "spökmatningen ger högst ~0.36 mA"
   },
   {
    "module": "4 Relä",
@@ -949,10 +958,10 @@
    "module": "5b Kraft",
    "name": "24 V steg (varaktigt), källa 1.0 Ω: SMAJ15A leder inte varaktigt",
    "ok": false,
-   "status": "FALLERAD",
+   "status": "DOKUMENTERAD BEGRÄNSNING",
    "value": "3.51 A, 67.4 W i TVS; ingång 3.54 A",
    "limit": "≈ 0 (24 V > VRWM 15 V)",
-   "note": "PTC 1812L110 löser vid 1,95 A (tid okänd); TVS:en tål inte 67 W i sekunder"
+   "note": "Varaktigt > ~16 V är inte tillåtet (README/DESIGN): PTC 1812L110 löser vid 1,95 A (tid okänd); TVS:en tål inte 67 W i sekunder"
   },
   {
    "module": "5b Kraft",
@@ -1003,28 +1012,19 @@
    "module": "5b Kraft",
    "name": "24 V steg (varaktigt), källa 0.3 Ω: SMAJ15A leder inte varaktigt",
    "ok": false,
-   "status": "FALLERAD",
+   "status": "DOKUMENTERAD BEGRÄNSNING",
    "value": "6.12 A, 124.0 W i TVS; ingång 6.15 A",
    "limit": "≈ 0 (24 V > VRWM 15 V)",
-   "note": "PTC 1812L110 löser vid 1,95 A (tid okänd); TVS:en tål inte 124 W i sekunder"
+   "note": "Varaktigt > ~16 V är inte tillåtet (README/DESIGN): PTC 1812L110 löser vid 1,95 A (tid okänd); TVS:en tål inte 124 W i sekunder"
   },
   {
-   "module": "5b förslag",
-   "name": "FÖRSLAG D2 = SMAJ24A: 12→24 V steg 0,3 Ω: VIN max / TVS-ström varaktigt",
+   "module": "5b Kraft",
+   "name": "Hot-plug direkt på 24 V, 0,3 Ω: VIN max (SMAJ15A)",
    "ok": true,
    "status": "INFO",
-   "value": "23.73 V / 0.0 mA",
+   "value": "20.70 V",
    "limit": "–",
-   "note": "modell ANTAGET (Littelfuse-tabell ej omläst)"
-  },
-  {
-   "module": "5b förslag",
-   "name": "Hot-plug 24 V, 0,3 Ω: VIN max SMAJ15A / SMAJ24A",
-   "ok": true,
-   "status": "INFO",
-   "value": "20.70 / 23.78 V",
-   "limit": "–",
-   "note": "AP63205 abs max 35 V DC / 40 V 400 ms"
+   "note": "AP63205 abs max 35 V DC / 40 V 400 ms; varaktigt 24 V är ändå inte tillåtet"
   },
   {
    "module": "5c Kraft",
@@ -1136,7 +1136,7 @@
   },
   {
    "module": "6 ESD",
-   "name": "8 kV kontakt på VIT_PANEL (D3, R3 10k → GPIO5), ESP-läge: klämspänning vid plinten",
+   "name": "8 kV kontakt på VIT_PANEL (D3, R3 22k → GPIO5), ESP-läge: klämspänning vid plinten",
    "ok": true,
    "status": "GODKÄND",
    "value": "20.3 V (TVS 29.9 A)",
@@ -1145,16 +1145,16 @@
   },
   {
    "module": "6 ESD",
-   "name": "8 kV på VIT_PANEL (D3, R3 10k → GPIO5), ESP-läge: ström in i ESP-pinnens diod via 10k",
+   "name": "8 kV på VIT_PANEL (D3, R3 22k → GPIO5), ESP-läge: ström in i ESP-pinnens diod",
    "ok": true,
    "status": "GODKÄND",
-   "value": "1.16 mA topp, 0.21 nC, pinne 3.96 V",
+   "value": "0.40 mA topp, 0.08 nC, pinne 3.93 V",
    "limit": "< 5 mA (ANTAGET, ingen injektionsgräns i ESP-datablad)",
    "note": ""
   },
   {
    "module": "6 ESD",
-   "name": "8 kV kontakt på GRON (D4, R5 10k → GPIO6), kabel båda sidor: klämspänning vid plinten",
+   "name": "8 kV kontakt på GRON (D4, R5 22k → GPIO6), kabel båda sidor: klämspänning vid plinten",
    "ok": true,
    "status": "GODKÄND",
    "value": "20.3 V (TVS 29.9 A)",
@@ -1163,19 +1163,19 @@
   },
   {
    "module": "6 ESD",
-   "name": "8 kV på GRON (D4, R5 10k → GPIO6), kabel båda sidor: ström in i ESP-pinnens diod via 10k",
+   "name": "8 kV på GRON (D4, R5 22k → GPIO6), kabel båda sidor: ström in i ESP-pinnens diod",
    "ok": true,
    "status": "GODKÄND",
-   "value": "1.16 mA topp, 0.21 nC, pinne 3.96 V",
+   "value": "0.40 mA topp, 0.08 nC, pinne 3.93 V",
    "limit": "< 5 mA (ANTAGET, ingen injektionsgräns i ESP-datablad)",
    "note": ""
   },
   {
    "module": "6 ESD",
-   "name": "8 kV på VIT_AGG (D5, R11, NO_A → R1 100 Ω → 74AHCT), ESP-läge: klämspänning",
+   "name": "8 kV på VIT_AGG (D5, R11, NO_A → R1 470 Ω → 74AHCT), ESP-läge: klämspänning",
    "ok": true,
    "status": "GODKÄND",
-   "value": "20.3 V (TVS 29.8 A)",
+   "value": "20.3 V (TVS 29.9 A)",
    "limit": "< 30 V (ANTAGET)",
    "note": ""
   },
@@ -1184,25 +1184,25 @@
    "name": "8 kV på VIT_AGG i ESP-läge: ström in i 74AHCT-utgången",
    "ok": false,
    "status": "FALLERAD",
-   "value": "139 mA topp (> 20 mA i 400 ns), 23.69 nC",
+   "value": "31 mA topp (> 20 mA i 59 ns), 5.37 nC",
    "limit": "≤ 20 mA (IOK abs max, TI)",
-   "note": "IOK har ingen pulsgräns i databladet; R1 100 Ω begränsar för lite"
+   "note": "IOK har ingen pulsgräns i databladet (gäller som DC-gräns); R1 470 Ω är en kompromiss mot låg nivå vid aggregatet"
   },
   {
-   "module": "6 ESD förslag",
-   "name": "8 kV på VIT_AGG med R1 = 470 Ω: ström in i 74AHCT",
+   "module": "6 ESD jämförelse",
+   "name": "8 kV på VIT_AGG med tidigare R1 = 100 Ω: ström in i 74AHCT",
    "ok": true,
    "status": "INFO",
-   "value": "30.9 mA topp",
+   "value": "139.4 mA topp (> 20 mA i 400 ns), 23.69 nC",
    "limit": "–",
    "note": "jämför IOK 20 mA"
   },
   {
-   "module": "6 ESD förslag",
+   "module": "6 ESD jämförelse",
    "name": "8 kV på VIT_AGG med R1 = 1 kΩ: ström in i 74AHCT",
    "ok": true,
    "status": "INFO",
-   "value": "14.7 mA topp",
+   "value": "14.7 mA topp (> 20 mA i 0 ns), 2.63 nC",
    "limit": "–",
    "note": "jämför IOK 20 mA"
   },
@@ -1210,10 +1210,10 @@
    "module": "6 Surge",
    "name": "8/20 µs 100 A in i VIN: VIN max",
    "ok": false,
-   "status": "FALLERAD",
+   "status": "DOKUMENTERAD BEGRÄNSNING",
    "value": "45.0 V (TVS 68 A, 49 mJ)",
    "limit": "≤ 40 V (AP63205 abs max 400 ms)",
-   "note": "SMAJ15A:s 8/20-tålighet saknas i underlaget; modellens RS är anpassad vid 16 A"
+   "note": "SMAJ15A:s 8/20-tålighet saknas i underlaget; modellens RS är anpassad vid 16 A. 100 A-surge ligger utanför vad dongeln är byggd för (README/DESIGN)"
   },
   {
    "module": "6 Surge",
@@ -1229,7 +1229,7 @@
    "name": "RX hög nivå, källa 4,75 V, R ±1 % värsta, VDD +1,5 %",
    "ok": true,
    "status": "GODKÄND",
-   "value": "3.008 V",
+   "value": "3.004 V",
    "limit": "≥ 2.512 V (0,75 × 3.349)",
    "note": ""
   },
@@ -1238,25 +1238,25 @@
    "name": "RX hög nivå, källa 5,25 V, R ±1 % värsta, VDD −1,5 %",
    "ok": true,
    "status": "GODKÄND",
-   "value": "3.373 V",
+   "value": "3.369 V",
    "limit": "≤ 3.550 V (VDD + 0,3)",
    "note": ""
   },
   {
    "module": "7 Tolerans",
-   "name": "Grön låg nivå med GPIO6 intern pull-up 45k (aktiv vid reset)",
+   "name": "Grön låg nivå, GPIO6 intern pull-up AV (firmware, huvudfall)",
    "ok": true,
    "status": "GODKÄND",
-   "value": "0.417 V",
+   "value": "0.000 V",
    "limit": "≤ 0.813 V",
    "note": ""
   },
   {
    "module": "7 Tolerans",
    "name": "OC + R2: hög nivå vid +5V 4,95 V och R ±1 % värsta",
-   "ok": false,
-   "status": "FALLERAD",
-   "value": "2.320 V",
+   "ok": true,
+   "status": "GODKÄND",
+   "value": "2.694 V",
    "limit": "≥ 2.512 V",
    "note": ""
   },
@@ -1265,61 +1265,25 @@
    "name": "OC + R2: hög nivå vid +5V 5,05 V och R ±1 % värsta",
    "ok": true,
    "status": "GODKÄND",
-   "value": "2.417 V",
+   "value": "2.799 V",
    "limit": "≤ 3.550 V",
    "note": ""
   },
   {
-   "module": "7 Tolerans förslag",
-   "name": "22k/39k: RX hög nivå, källa 4,75 V, R ±1 % värsta, VDD +1,5 %",
+   "module": "7 Tolerans pull-up på",
+   "name": "Grön låg nivå med GPIO6 intern pull-up 45k PÅ (reset-läge, eller om firmware inte stänger av den), VDD +1,5 %",
    "ok": true,
    "status": "INFO",
-   "value": "3.004 V (inom)",
+   "value": "0.800 V (marginal 13 mV)",
    "limit": "–",
-   "note": "≥ 2.512 V (0,75 × 3.349)"
-  },
-  {
-   "module": "7 Tolerans förslag",
-   "name": "22k/39k: RX hög nivå, källa 5,25 V, R ±1 % värsta, VDD −1,5 %",
-   "ok": true,
-   "status": "INFO",
-   "value": "3.369 V (inom)",
-   "limit": "–",
-   "note": "≤ 3.550 V (VDD + 0,3)"
-  },
-  {
-   "module": "7 Tolerans förslag",
-   "name": "22k/39k: Grön låg nivå med GPIO6 intern pull-up 45k (aktiv vid reset)",
-   "ok": true,
-   "status": "INFO",
-   "value": "0.788 V (inom)",
-   "limit": "–",
-   "note": "≤ 0.813 V"
-  },
-  {
-   "module": "7 Tolerans förslag",
-   "name": "22k/39k: OC + R2: hög nivå vid +5V 4,95 V och R ±1 % värsta",
-   "ok": true,
-   "status": "INFO",
-   "value": "2.694 V (inom)",
-   "limit": "–",
-   "note": "≥ 2.512 V"
-  },
-  {
-   "module": "7 Tolerans förslag",
-   "name": "22k/39k: OC + R2: hög nivå vid +5V 5,05 V och R ±1 % värsta",
-   "ok": true,
-   "status": "INFO",
-   "value": "2.799 V (inom)",
-   "limit": "–",
-   "note": "≤ 3.550 V"
+   "note": "jämför VIL 0.813 V; 45k är typvärde, min-värdet är inte omläst"
   },
   {
    "module": "7 Tolerans",
    "name": "Monte Carlo 20 000 (R ±1 % likformig): min/max vid 4,75 / 5,25 V",
    "ok": true,
    "status": "INFO",
-   "value": "3.008 / 3.372 V",
+   "value": "3.004 / 3.368 V",
    "limit": "–",
    "note": "analytiskt, samma ekvation som ngspice-hörnen"
   }
@@ -1338,10 +1302,32 @@
    "VC_16A4": 24.3999992,
    "VBR_1mA": 17.6086862
   },
+  "tx_pullup_sweep": [
+   {
+    "rpu": 10000.0,
+    "vlo": 0.295684633,
+    "ok": true
+   },
+   {
+    "rpu": 4700.0,
+    "vlo": 0.554936499,
+    "ok": true
+   },
+   {
+    "rpu": 2200.0,
+    "vlo": 1.02333341,
+    "ok": true
+   },
+   {
+    "rpu": 1000.0,
+    "vlo": 1.78211668,
+    "ok": false
+   }
+  ],
   "idle_timing": {
    "t_make_ms": 58.0,
-   "t_coil_below_release_ms": 148.41174500000002,
-   "t_release_ms": 148.91174500000002,
+   "t_coil_below_release_ms": 148.407483,
+   "t_release_ms": 148.907483,
    "frames_ms": [
     10.0,
     30.0,
@@ -1355,119 +1341,119 @@
    ]
   },
   "powerloss_low_ms": [
-   145.96758000000003,
-   148.915387
+   146.02509899999998,
+   148.910055
   ],
   "ghost": [
    {
     "gpio3": "low",
     "r_esp": 35,
-    "v3v3": 0.02712013,
-    "v5": 1.272289,
-    "vit_agg": 4.892292,
-    "i_coil": 1.280753e-12,
-    "i_panel": 0.000489522,
-    "i_green": 0.000415737,
-    "v_coil": 3.0353846100000003e-10
+    "v3v3": 0.01264044,
+    "v5": 1.284931,
+    "vit_agg": 4.941003,
+    "i_coil": 1.297629e-12,
+    "i_panel": 0.000268102,
+    "i_green": 0.000192722,
+    "v_coil": 3.07538073e-10
    },
    {
     "gpio3": "low",
     "r_esp": 1000.0,
-    "v3v3": 0.6009134,
-    "v5": 1.275379,
-    "vit_agg": 4.904196,
-    "i_coil": 1.283862e-12,
-    "i_panel": 0.000435413,
-    "i_green": 0.000361446,
-    "v_coil": 3.0427529400000004e-10
+    "v3v3": 0.3184205,
+    "v5": 1.285689,
+    "vit_agg": 4.943924,
+    "i_coil": 1.298073e-12,
+    "i_panel": 0.000254827,
+    "i_green": 0.000179401,
+    "v_coil": 3.07643301e-10
    },
    {
     "gpio3": "low",
     "r_esp": 10000.0,
-    "v3v3": 1.903648,
-    "v5": 1.520333,
-    "vit_agg": 4.932025,
-    "i_coil": 1.535216e-12,
-    "i_panel": 0.000308916,
-    "i_green": 0.000239352,
-    "v_coil": 3.6384619199999996e-10
+    "v3v3": 1.51615,
+    "v5": 1.2925,
+    "vit_agg": 4.955318,
+    "i_coil": 1.298073e-12,
+    "i_panel": 0.000203031,
+    "i_green": 0.000127506,
+    "v_coil": 3.07643301e-10
    },
    {
     "gpio3": "low",
     "r_esp": 100000.0,
-    "v3v3": 2.36239,
-    "v5": 1.939483,
-    "vit_agg": 4.942971,
-    "i_coil": 1.955769e-12,
-    "i_panel": 0.000259172,
-    "i_green": 0.000197889,
-    "v_coil": 4.63517253e-10
+    "v3v3": 2.182371,
+    "v5": 1.771281,
+    "vit_agg": 4.96368,
+    "i_coil": 1.783462e-12,
+    "i_panel": 0.000165034,
+    "i_green": 9.91966e-05,
+    "v_coil": 4.22680494e-10
    },
    {
     "gpio3": "low",
     "r_esp": 1000000.0,
-    "v3v3": 2.422617,
-    "v5": 1.996543,
-    "vit_agg": 4.944357,
-    "i_coil": 2.010392e-12,
-    "i_panel": 0.00025287,
-    "i_green": 0.000192709,
-    "v_coil": 4.76462904e-10
+    "v3v3": 2.276097,
+    "v5": 1.858702,
+    "vit_agg": 4.964922,
+    "i_coil": 1.874945e-12,
+    "i_panel": 0.000159387,
+    "i_green": 9.53225e-05,
+    "v_coil": 4.44361965e-10
    },
    {
     "gpio3": "high",
     "r_esp": 35,
-    "v3v3": 0.02712013,
-    "v5": 1.272289,
-    "vit_agg": 4.892292,
-    "i_coil": 1.290523e-12,
-    "i_panel": 0.000489522,
-    "i_green": 0.000415737,
-    "v_coil": 3.05853951e-10
+    "v3v3": 0.01264044,
+    "v5": 1.284931,
+    "vit_agg": 4.941003,
+    "i_coil": 1.296296e-12,
+    "i_panel": 0.000268102,
+    "i_green": 0.000192722,
+    "v_coil": 3.07222152e-10
    },
    {
     "gpio3": "high",
     "r_esp": 1000.0,
-    "v3v3": 0.6009134,
-    "v5": 1.275379,
-    "vit_agg": 4.904196,
-    "i_coil": 1.285194e-12,
-    "i_panel": 0.000435413,
-    "i_green": 0.000361446,
-    "v_coil": 3.04590978e-10
+    "v3v3": 0.3184205,
+    "v5": 1.285689,
+    "vit_agg": 4.943924,
+    "i_coil": 1.286082e-12,
+    "i_panel": 0.000254827,
+    "i_green": 0.000179401,
+    "v_coil": 3.04801434e-10
    },
    {
     "gpio3": "high",
     "r_esp": 10000.0,
-    "v3v3": 1.068839,
-    "v5": 0.5729516,
-    "vit_agg": 4.910719,
-    "i_coil": 0.0004100609,
-    "i_panel": 0.000405745,
-    "i_green": 0.000317322,
-    "v_coil": 0.0971844333
+    "v3v3": 1.065751,
+    "v5": 0.6161332,
+    "vit_agg": 4.948005,
+    "i_coil": 0.0001625548,
+    "i_panel": 0.000236264,
+    "i_green": 0.000146947,
+    "v_coil": 0.0385254876
    },
    {
     "gpio3": "high",
     "r_esp": 100000.0,
-    "v3v3": 1.069772,
-    "v5": 0.5644486,
-    "vit_agg": 4.910701,
-    "i_coil": 0.0005066584,
-    "i_panel": 0.00040583,
-    "i_green": 0.000317234,
-    "v_coil": 0.12007804080000001
+    "v3v3": 1.067141,
+    "v5": 0.5927403,
+    "vit_agg": 4.947912,
+    "i_coil": 0.0002601749,
+    "i_panel": 0.000236684,
+    "i_green": 0.000146886,
+    "v_coil": 0.061661451299999996
    },
    {
     "gpio3": "high",
     "r_esp": 1000000.0,
-    "v3v3": 1.06986,
-    "v5": 0.563705,
-    "vit_agg": 4.910699,
-    "i_coil": 0.0005163202,
-    "i_panel": 0.000405837,
-    "i_green": 0.000317226,
-    "v_coil": 0.1223678874
+    "v3v3": 1.067264,
+    "v5": 0.5910661,
+    "vit_agg": 4.947906,
+    "i_coil": 0.0002698986,
+    "i_panel": 0.000236713,
+    "i_green": 0.000146881,
+    "v_coil": 0.0639659682
    }
   ],
   "relay": [
@@ -1637,6 +1623,11 @@
    "rise_ns": 1.000000000001267,
    "t50_ns": 59.99999999995419
   },
+  "esd_ahct": {
+   "peak_mA": 30.9192228,
+   "over20_ns": 58.76,
+   "charge_nC": 5.373653254000852
+  },
   "surge_pulse": {
    "tau_us": 3.9110000000000005,
    "T1_us": 8.022696413883008,
@@ -1646,57 +1637,62 @@
   "sens_corners": [
    {
     "vsrc": 4.75,
-    "r3": 9900.0,
-    "r4": 17820.0,
-    "v": 3.029528
+    "r3": 21780.0,
+    "r4": 38610.0,
+    "v": 3.025862
    },
    {
     "vsrc": 4.75,
-    "r3": 9900.0,
-    "r4": 18180.0,
-    "v": 3.051413
+    "r3": 21780.0,
+    "r4": 39390.0,
+    "v": 3.047768
    },
    {
     "vsrc": 4.75,
-    "r3": 10100.0,
-    "r4": 17820.0,
-    "v": 3.007996
+    "r3": 22220.0,
+    "r4": 38610.0,
+    "v": 3.004054
    },
    {
     "vsrc": 4.75,
-    "r3": 10100.0,
-    "r4": 18180.0,
-    "v": 3.03
+    "r3": 22220.0,
+    "r4": 39390.0,
+    "v": 3.02608
    },
    {
     "vsrc": 5.25,
-    "r3": 9900.0,
-    "r4": 17820.0,
-    "v": 3.348425
+    "r3": 21780.0,
+    "r4": 38610.0,
+    "v": 3.344374
    },
    {
     "vsrc": 5.25,
-    "r3": 9900.0,
-    "r4": 18180.0,
-    "v": 3.372615
+    "r3": 21780.0,
+    "r4": 39390.0,
+    "v": 3.368586
    },
    {
     "vsrc": 5.25,
-    "r3": 10100.0,
-    "r4": 17820.0,
-    "v": 3.324627
+    "r3": 22220.0,
+    "r4": 38610.0,
+    "v": 3.32027
    },
    {
     "vsrc": 5.25,
-    "r3": 10100.0,
-    "r4": 18180.0,
-    "v": 3.348947
+    "r3": 22220.0,
+    "r4": 39390.0,
+    "v": 3.344614
    }
   ]
  },
  "n_checks": 115,
- "n_fail": 14,
- "n_info": 32,
+ "n_fail": 4,
+ "n_info": 28,
+ "n_limitation": 3,
+ "gear_retried": [
+  "idle_pass1",
+  "idle_failsafe"
+ ],
  "all_pass": false,
  "limits": {
   "esp_vih": {
@@ -1820,8 +1816,13 @@
   },
   {
    "what": "Aggregatets ingång",
-   "value": "5 V CMOS, 10 kΩ upp-pull, 10 pF, VIH 3,5 V / VIL 1,5 V",
-   "why": "Ej uppmätt (samma som controllern). Kabelns 200 pF ligger i kabelmodellen."
+   "value": "5 V CMOS, 10 kΩ upp-pull, 10 pF, VIH 3,5 V / VIL 1,5 V; upp-pull svept 10k/4,7k/2,2k/1k i TX-svepet",
+   "why": "Ej uppmätt (samma som controllern). Kabelns 200 pF ligger i kabelmodellen. Med R1 470 Ω beror låg nivå vid aggregatet på upp-pullen."
+  },
+  {
+   "what": "ESP:s interna pull-up",
+   "value": "AV i alla RX-kontroller (firmware gpio_pullup_dis); 45 kΩ i varianterna 'pull-up på'",
+   "why": "45 kΩ är typvärde för ESP32-C3:s svaga pull-up; min/max är inte omlästa. GPIO6 har den påslagen efter reset."
   },
   {
    "what": "74AHCT1G125 utgång",

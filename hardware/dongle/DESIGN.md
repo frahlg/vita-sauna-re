@@ -1,7 +1,7 @@
-# DESIGN – vita-sauna-dongle, steg 1 (komponentval, schema, nätlista)
+# DESIGN – vita-sauna-dongle (komponentval, schema, nätlista; uppdaterad steg 7)
 
-Status 2026-11-25: schema klart, ERC 0 fel / 0 varningar, nätlistkontroll (bara schemat) PASS.
-Ingen PCB ännu. Ingenting beställt. Inget är provat på hårdvara.
+Status 2026-11-25 (steg 7): schema ERC 0/0, PCB DRC 0 med schematic parity, nätlistkontroll PASS, ngspice 115 kontroller (4 fallerade, 3 dokumenterade begränsningar, se `sim/SIM.md`), firmware `esphome config` + `esphome compile` OK.
+Ingenting beställt. Inget är provat på hårdvara. Översikt och säkerhet: `README.md`.
 Priser och lager är hämtade live från JLC 2026-11-25 (`scripts/verify_parts.py` → `sim/jlc_live.json`). De ändras.
 
 ## Blockschema
@@ -10,10 +10,10 @@ Priser och lager är hämtade live från JLC 2026-11-25 (`scripts/verify_parts.p
 J1 PANEL ──1 gul 12V───────────────────────────────────────── J2 AGGREGAT
          ──2 brun GND──────────────────────────────────────────
          ──4 grön────────────┬──────────────────────────────── (rakt igenom)
-                             └ R5/R6 10k/18k → GPIO6 (lyssna)
+                             └ R5/R6 22k/39k → GPIO6 (lyssna)
          ──3 vit──┬─ K1 NC_A ─────────┐
                   │                  COM_A ── J2.3 vit (R11 47k upp, D5 ESD)
-         R3/R4 → GPIO5   GPIO4 → 74AHCT1G125 → R1 → K1 NO_A ┘
+  R3/R4 22k/39k → GPIO5 GPIO4 → 74AHCT1G125 → R1 470R → K1 NO_A ┘
          (R2 10k upp, DNP)        OE# ← K1 NO_B/COM_B=GND, R8 upp
 
 12V_IN → F1 PTC 1,1 A → D1 SS34 → VIN (D2 SMAJ15A, C1 10 µF, C12 47 µF elyt)
@@ -36,7 +36,7 @@ Källor: mått för C3 och WROOM är JLC:s kapselangivelse. Mått för S3-MINI-1
 Motiv:
 - Minst och billigast. Modulen är ungefär hälften så stor som WROOM. Inga moduler är Basic, så feeder-avgiften är densamma för alla tre.
 - Två UART räcker. Loggern går via USB Serial/JTAG (`logger: hardware_uart: USB_SERIAL_JTAG`), så båda UART blir lediga: en med TX+RX för vit, en med bara RX för grön. C3 kan lägga UART på valfria pinnar via GPIO-matrisen.
-- ESPHome: en minimal C3-konfiguration (esp-idf, två `uart` på GPIO4/5 och GPIO6, logger på USB_SERIAL_JTAG) **validerar** med `esphome config` 2026.11.1. **Kompilering är inte körd** (ingen toolchain här). Att ESPHome accepterar två UART när loggern ligger på USB_SERIAL_JTAG är därför ANTAGET tills kompileringen körs.
+- ESPHome: `../../firmware/sauna-dongle.yaml` (esp-idf, två `uart` på GPIO4/5 och GPIO6, logger på USB_SERIAL_JTAG) går igenom både `esphome config` och `esphome compile` med ESPHome 2026.11.1 (ESP-IDF 5.5.6), senast i steg 7. Att två UART och USB-loggen fungerar samtidigt **på hårdvara** är inte provat.
 - Beprövad: ESP32-C3-MINI-1 sitter på Espressifs ESP32-C3-DevKitM-1 och används i många ESPHome-enheter. Pinnarna i `design.py` är kontrollerade mot LCSC:s symbol/fotavtryck (53 pads) och stämmer med datablad v2.5.
 - Temperatur: modulen klarar −40 till +85 °C. Reläet (−40 till +70 °C) sätter ändå den lägre gränsen. Varianterna -H4 (C2934569) och -H4X (C41349510) klarar 105 °C men ger ingenting så länge reläet begränsar.
 - Nackdel: inget PSRAM, en kärna och 4 MB flash. Det räcker för två UART-lyssnare och ett relä (ANTAGET, inte mätt).
@@ -76,9 +76,9 @@ Resetläge från ESP32-C3-datablad v2.5, tabell 2-1 (IE = ingång, WPU = svag pu
 
 | GPIO | Modulpad | Nät | Funktion | Vid reset |
 |---|---:|---|---|---|
-| GPIO4 | 18 | TX_3V3 | UART TX → 74AHCT1G125 → R1 → K1 NO_A → aggregat vit | flytande, R7 håller hög |
-| GPIO5 | 19 | RX_W_3V3 | UART RX ← panel vit (10k/18k) | flytande |
-| GPIO6 | 20 | RX_G_3V3 | UART RX ← grön, bara lyssna | IE, WPU (ofarligt) |
+| GPIO4 | 18 | TX_3V3 | UART TX → 74AHCT1G125 → R1 470R → K1 NO_A → aggregat vit | flytande, R7 håller hög |
+| GPIO5 | 19 | RX_W_3V3 | UART RX ← panel vit (22k/39k), intern pull-up av i firmware | flytande |
+| GPIO6 | 20 | RX_G_3V3 | UART RX ← grön (22k/39k), bara lyssna, intern pull-up av i firmware | IE, WPU (tills firmware stänger av den) |
 | GPIO3 | 6 | RELAY_EN | K1 (hög = ESP-läge, låg/flytande = panel direkt) | IE, ingen pull → R13 håller Q1 av |
 | GPIO10 | 16 | RELAY_FB | Kontakt B (låg = NO_B sluten = TX aktiv) | IE |
 | GPIO1 | 13 | STATUS_LED | Status-LED, aktiv hög | flytande, LED släckt |
@@ -115,10 +115,24 @@ Invarianter i `check_netlist.py`: panel och TX delar aldrig nod; COM_A = aggrega
 
 ## Öppna frågor och ANTAGET
 - Kontakttyp och pitch på kabelskarven: okänt, se CONNECTORS.md.
-- Panelens vita utgång: push-pull antas. Om den är open-collector, montera R2.
+- Panelens vita utgång: push-pull antas. Om den är open-collector, montera R2 (med 22k/39k räcker 10k upp-pull, simulerat).
 - C12:s ESR och kabelns induktans: ANTAGET, simuleras i steg 2.
-- ESPHome med två UART på C3: konfigurationen validerar, men kompilering och test på hårdvara återstår.
+- ESPHome med två UART på C3: validerar och kompilerar; test på hårdvara återstår. Att `gpio_pullup_dis()` verkligen stänger av GPIO6:s pull-up är inte mätt.
 - ESP32-C3-MINI-1-N4:s livscykelstatus hos Espressif är inte kontrollerad. -H4X (C41349510) har samma kapselangivelse, men om den passar fotavtrycket och stöds av ESP-IDF är inte kontrollerat.
-- Strömlöst kort matas baklänges: panelens vita 5 V via R3 in i GPIO5:s skyddsdiod, och VIT_AGG via R11 in i +5V. Strömmen är liten (< 0,5 mA, uträknat från 10k/47k), men inte simulerad.
+- Strömlöst kort matas baklänges: panelens vita 5 V via R3 in i GPIO5:s skyddsdiod, och VIT_AGG via R11 in i +5V. Simulerat (SIM.md, 3d Spök): högst 0,27 mA ur panelens vita utgång, reläet kan inte dra.
 - Var dongeln sitter (temperatur): reläet klarar högst 70 °C.
 - Aggregatets ingångssteg och panelens drivförmåga: ej mätt (samma som controllern).
+
+## Steg 7 – ändringar efter simuleringen (2026-11-25)
+
+Beslutade av orkestratorn efter `sim/SIM.md` steg 3 (115 kontroller, 14 fallerade). Resultat efter ändringarna: 115 kontroller, 4 fallerade, 3 dokumenterade begränsningar.
+
+| Ändring | Varför | Effekt (ngspice, se SIM.md) |
+|---|---|---|
+| R3/R5 10k → **22k** (C31850, Basic), R4/R6 18k → **39k** (C23153, Basic, nytt LCSC-nummer) | Med 10k/18k nådde en open-collector-linje med 10k upp-pull (R2 eller panelens) bara 2,37 V vid ESP:n, under VIH 2,475 V. | 2,75 V, rätt byte. Toleranshörn godkända. ESD-ström in i ESP-pinnen 1,16 → 0,40 mA. |
+| GPIO5/GPIO6 **intern pull-up av** i firmware (`pullup: false` + `gpio_pullup_dis()` i `on_boot`) | Med 22k/39k och ESP:s 45k pull-up på blir grön låg nivå 0,80–0,84 V mot VIL 0,81–0,825 V. ESPHome 2026.11.1 rör inte pinnen när `pullup: false` (källkod `uart_component_esp_idf.cpp`: `pin->setup()` bara om en pull-flagga är satt), så GPIO6:s WPU från reset skulle ligga kvar utan den uttryckliga avstängningen. | Huvudfallet i simuleringen är pull-up av: låg nivå ≤ 0,07 V. |
+| R1 100R → **470R** (C23179, Basic) | ESD 8 kV på VIT_AGG i ESP-läge gav 139 mA in i 74AHCT:s klämdiod (IOK 20 mA). 1k hade krävt att aggregatets okända upp-pull är svagare än ≈ 3 kΩ. | 31 mA topp, över 20 mA i 59 ns (fortfarande FALLERAD, men en kompromiss). Låg nivå vid aggregatet 0,30 V med ANTAGEN 10k upp-pull, 1,02 V med 2,2k, 1,78 V med 1k. Flank < 0,5 µs. |
+| D2 **SMAJ15A behålls** | Orkestratorns beslut. | Varaktigt > ≈ 16 V på 12 V-ingången är **inte tillåtet**: TVS:en leder ampere och PTC:n måste lösa ut. 24 V i 1 ms och hot-plug godkända. Varaktig 24 V och 100 A 8/20 µs redovisas som *dokumenterad begränsning*. |
+| C3-modulens 3D-modell +2,7 mm (gen_pcb.py `ESP_MODEL_DY`) | STEP-kroppen är centrerad på sitt origo, fotavtryckets origo är padfältets mitt. | Renders/STEP stämmer med courtyard (y 0,05–16,65). |
+
+Avvikelser från uppdraget: inga i värdena. Utöver uppdraget: `sim/run_sim.py` godtar nu bara transienter som når sluttiden (två idle-körningar avbröts av ngspice och körs om med `method=gear`; tidigare hade en sådan avbrytning kunnat passera obemärkt). R18K (C25810) och R100 (C22775) används inte längre och är borttagna ur `design.py`.

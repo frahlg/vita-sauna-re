@@ -28,15 +28,22 @@
 #  - Green byte 1 bit 0x20 = heater on, 0x80 = sauna on: seen in one test session.
 #  - White byte 3 bits 0..2 = lamp: on/off OR level 0..7, unknown. Override writes 0x07/0x00.
 #  - What the box does if the white line goes silent is unknown (do not test by sending).
-#  - Two hardware UARTs on the C3 with logger on USB_SERIAL_JTAG: validates; see compile notes.
+#  - Two hardware UARTs on the C3 with logger on USB_SERIAL_JTAG: `esphome config` and `esphome compile`
+#    pass (ESPHome 2026.11.1, esp-idf). Not run on hardware.
+#
+# RX pins (steg 7): the RX dividers are 22k/39k. The ESP's internal pull-up (~45k) must be OFF on
+# GPIO5/GPIO6, otherwise the green low level rises above VIL (ngspice: 0.84 V > 0.825 V, frames lost;
+# hardware/dongle/sim/SIM.md). `pullup: false` alone is not enough: ESPHome 2026.11.1 only calls
+# pin->setup() when a pull flag is SET, and ESP-IDF 5.5 uart_set_pin() leaves the pulls alone, so
+# GPIO6 would keep its reset-default weak pull-up. on_boot therefore calls gpio_pullup_dis() explicitly.
 
 substitutions:
   name: vita-sauna-dongle
   # Pins from hardware/dongle/scripts/design.py GPIO table (single source of truth).
   # If design.py changes, update these. Module pad numbers in brackets.
-  tx_agg: GPIO4        # [18] TX_3V3: UART TX -> 74AHCT1G125 -> 100R -> K1 NO_A -> aggregat vit (R7 pull-up)
-  rx_white: GPIO5      # [19] RX_W_3V3: UART RX <- panel vit (10k/18k)
-  rx_green: GPIO6      # [20] RX_G_3V3: UART RX <- grön (aggregat -> panel), listen only
+  tx_agg: GPIO4        # [18] TX_3V3: UART TX -> 74AHCT1G125 -> 470R -> K1 NO_A -> aggregat vit (R7 pull-up)
+  rx_white: GPIO5      # [19] RX_W_3V3: UART RX <- panel vit (22k/39k), internal pull-up OFF
+  rx_green: GPIO6      # [20] RX_G_3V3: UART RX <- grön (22k/39k), listen only, internal pull-up OFF
   relay_en: GPIO3      # [6]  RELAY_EN: high = ESP mode, low/floating = panel direct (R13 pull-down)
   relay_fb: GPIO10     # [16] RELAY_FB: low = contact NO_B closed = TX buffer enabled
   status_led_pin: GPIO1  # [13] STATUS_LED: active high, 1k + red LED
@@ -49,6 +56,14 @@ esphome:
     priority: 800
     then:
       - switch.turn_off: relay_out          # never boot in ESP mode
+      # UART (setup priority BUS = 1000) is already set up here (on_boot 800). Disable the internal
+      # pull-ups on both RX pins explicitly (GPIO6 has WPU after reset), see header.
+      - lambda: |-
+          gpio_pullup_dis(GPIO_NUM_5);
+          gpio_pullup_dis(GPIO_NUM_6);
+          gpio_pulldown_dis(GPIO_NUM_5);
+          gpio_pulldown_dis(GPIO_NUM_6);
+          ESP_LOGI("boot", "RX pull-ups off on GPIO5/GPIO6");
 
 esp32:
   board: esp32-c3-devkitm-1                 # devkit carries the same ESP32-C3-MINI-1 module
@@ -125,7 +140,11 @@ uart:
   # White line: panel -> RX, TX -> buffer -> K1 NO_A -> aggregat. 9600 8N1, 5 V idle high (PROTOCOL.md).
   - id: uart_w
     tx_pin: ${tx_agg}
-    rx_pin: ${rx_white}
+    rx_pin:
+      number: ${rx_white}
+      mode:
+        input: true
+        pullup: false        # see header: on_boot also calls gpio_pullup_dis()
     baud_rate: 9600
     data_bits: 8
     parity: NONE
@@ -133,7 +152,11 @@ uart:
     rx_buffer_size: 256
   # Green line: listen only, no TX pin (green passes straight through J1.4-J2.4).
   - id: uart_g
-    rx_pin: ${rx_green}
+    rx_pin:
+      number: ${rx_green}
+      mode:
+        input: true
+        pullup: false        # GPIO6 WPU after reset; on_boot calls gpio_pullup_dis()
     baud_rate: 9600
     data_bits: 8
     parity: NONE

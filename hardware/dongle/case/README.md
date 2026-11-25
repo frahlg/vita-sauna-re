@@ -56,6 +56,7 @@ Reläet K1 (G6K-2F-Y) klarar **−40 till +70 °C** enligt databladet. Det är d
 - Fäst med dubbelhäftande tejp eller buntband genom tunnlarna.
 
 ## Kontroller som är gjorda
+- Steg 7: C3-modulens 3D-modell är flyttad 2,7 mm norrut (`scripts/gen_pcb.py`, `ESP_MODEL_DY`). Den ligger nu på fotavtrycket (STEP: y 0,05…16,65 = courtyard). Lådan byggdes om mot den nya STEP-filen: samma mått, ingen kollision.
 - Kollisionskontroll i CadQuery: varje solid i kortets STEP (138 st, med stift) mot botten och lock. Resultat: **ingen överlappning** (`dimensions.json` → `collisions_with_board_step`).
 - Renders granskade: kortet ligger inne i lådan, plintarna går inte genom väggen, LED/knapp-rören står över rätt komponent, USB-C syns mitt i fönstret.
 
@@ -66,4 +67,3 @@ Reläet K1 (G6K-2F-Y) klarar **−40 till +70 °C** enligt databladet. Det är d
 - Ljusrörets och knapphålens läge följer KiCad. Att LED:n syns bra genom 2,2 mm-hålet är inte provat.
 - Plastens dämpning av WiFi: inte mätt.
 - Temperaturen där dongeln ska sitta är inte mätt.
-- **Fel i kortets 3D-modell (inte i lådan):** ESP32-C3-MINI-1:s STEP-modell ligger ca 2,7 mm söderut jämfört med fotavtrycket (Fab-kontur y 0…16,6, modell y 2,75…19,35). Det syns i renders. Lådan är dimensionerad efter kortets kant, så den påverkas inte. LED-röret slutar ovanför modellens överkant, så det krockar inte heller med den felplacerade modellen.

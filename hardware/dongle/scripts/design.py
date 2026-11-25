@@ -12,6 +12,7 @@ The circuit blocks are reused from ../controller (simulated there, not built). C
   ESP32-S3-WROOM-1 -> ESP32-C3-MINI-1-N4, 5.1 mm buttons -> TS-1088 (3.9 x 3 mm),
   5.08 mm terminals -> 3.5 mm, + C12 47 uF electrolytic (hot-plug damping),
   + R2 DNP pull-up on VIT_PANEL, + strapping pull-ups (GPIO2, GPIO8).
+Steg 7 (after the ngspice run): RX dividers 10k/18k -> 22k/39k, R1 100R -> 470R.
   No audio, RGB, IR, Grove, 12 V aux.
 """
 from __future__ import annotations
@@ -46,8 +47,8 @@ FP = dict(
 # LCSC part, MPN.  Verified live against JLC 2026-11-25 (scripts/verify_parts.py -> sim/jlc_live.json).
 # Prices/stock are fetched live again by make_bom.py.
 L = dict(
-    R10K=("C25804", "0603WAF1002T5E"), R100=("C22775", "0603WAF1000T5E"),
-    R18K=("C25810", "0603WAF1802T5E"), R4K7=("C23162", "0603WAF4701T5E"),
+    R10K=("C25804", "0603WAF1002T5E"), R470=("C23179", "0603WAF4700T5E"),
+    R39K=("C23153", "0603WAF3902T5E"), R4K7=("C23162", "0603WAF4701T5E"),
     R22K=("C31850", "0603WAF2202T5E"), R47K=("C25819", "0603WAF4702T5E"),
     R100K=("C25803", "0603WAF1003T5E"), R1K=("C21190", "0603WAF1001T5E"),
     R5K1=("C23186", "0603WAF5101T5E"),
@@ -153,22 +154,24 @@ part("D8", "LED", "LED rod", "LED0603", "LED", {"1": "GND", "2": "LED_A"}, group
 
 # ---------------------------------------------------------------- sauna UART
 G = "uart"
-# RX white (panel -> box): 10k/18k divider, ESD at the terminal
-r("R3", "10k", "R10K", "VIT_PANEL", "RX_W_3V3", group=G)
-r("R4", "18k", "R18K", "RX_W_3V3", "GND", group=G)
+# RX white (panel -> box): 22k/39k divider (steg 7: was 10k/18k; an open-collector line with a
+# 10k pull-up, R2 or the panel's own, must still reach VIH 2.475 V), ESD at the terminal
+r("R3", "22k", "R22K", "VIT_PANEL", "RX_W_3V3", group=G)
+r("R4", "39k", "R39K", "RX_W_3V3", "GND", group=G)
 part("D3", "D_TVS", "PESD5V0S1BA", "SOD323", "PESD", {"1": "VIT_PANEL", "2": "GND"}, group=G)
 # option if the panel output turns out to be open-collector (BRIEF / review): fit 10k to +5V
 r("R2", "10k", "R10K", "VIT_PANEL", "+5V", dnp=True, group=G)
 # RX green (box -> panel, passes straight through J1.4-J2.4)
-r("R5", "10k", "R10K", "GRON", "RX_G_3V3", group=G)
-r("R6", "18k", "R18K", "RX_G_3V3", "GND", group=G)
+r("R5", "22k", "R22K", "GRON", "RX_G_3V3", group=G)
+r("R6", "39k", "R39K", "RX_G_3V3", "GND", group=G)
 part("D4", "D_TVS", "PESD5V0S1BA", "SOD323", "PESD", {"1": "GRON", "2": "GND"}, group=G)
 part("D5", "D_TVS", "PESD5V0S1BA", "SOD323", "PESD", {"1": "VIT_AGG", "2": "GND"}, group=G)
-# TX: 3V3 -> 74AHCT1G125 -> 100R -> relay NO contact
+# TX: 3V3 -> 74AHCT1G125 -> 470R -> relay NO contact (steg 7: was 100R; limits ESD current
+# from VIT_AGG into the 74AHCT output clamp diode, low level at the aggregate rises to ~0.26 V)
 part("U2", "AHCT125", "74AHCT1G125", "SOT235", "AHCT",
      {"1": "TX_OE_N", "2": "TX_3V3", "3": "GND", "4": "TX_5V", "5": "+5V"}, group=G)
 c("C11", "100nF", "C100N", "+5V", group=G)
-r("R1", "100R", "R100", "TX_5V", "TX_DRV", group=G)
+r("R1", "470R", "R470", "TX_5V", "TX_DRV", group=G)
 r("R7", "10k", "R10K", "TX_3V3", "+3V3", group=G)       # F4: input idles high
 r("R8", "4.7k", "R4K7", "TX_OE_N", "+5V", group=G)      # F4: buffer off unless relay contact closed
 r("R9", "10k", "R10K", "TX_OE_N", "RELAY_FB", group=G)
@@ -191,9 +194,9 @@ for i in range(1, 3):
 
 # GPIO table (ESP32-C3-MINI-1-N4). Reset states from the ESP32-C3 datasheet v2.5, table 2-1.
 GPIO = [  # (GPIO, module pad, net, function, reset state)
-    ("GPIO4", 18, "TX_3V3", "UART1 TX -> 74AHCT1G125 -> 100R -> K1 NO_A -> aggregat vit", "flytande (R7 haller hog)"),
-    ("GPIO5", 19, "RX_W_3V3", "UART1 RX <- panel vit (10k/18k)", "flytande"),
-    ("GPIO6", 20, "RX_G_3V3", "UART0 RX <- gron (aggregat -> panel), bara lyssna", "IE, WPU"),
+    ("GPIO4", 18, "TX_3V3", "UART1 TX -> 74AHCT1G125 -> 470R -> K1 NO_A -> aggregat vit", "flytande (R7 haller hog)"),
+    ("GPIO5", 19, "RX_W_3V3", "UART1 RX <- panel vit (22k/39k), intern pull-up av i firmware", "flytande"),
+    ("GPIO6", 20, "RX_G_3V3", "UART0 RX <- gron (aggregat -> panel, 22k/39k), bara lyssna; intern pull-up av i firmware", "IE, WPU (tills firmware stanger av den)"),
     ("GPIO3", 6, "RELAY_EN", "Bypassrela K1 (hog = ESP-lage, lag/flytande = panel direkt)", "IE, ingen pull -> R13 drar lag"),
     ("GPIO10", 16, "RELAY_FB", "Relakontakt B-aterkoppling (lag = NO_B sluten = TX aktiv)", "IE"),
     ("GPIO1", 13, "STATUS_LED", "Status-LED (aktiv hog)", "flytande -> LED slackt"),
