@@ -129,10 +129,10 @@ python3 sim/run_sim.py                                                          
 ```
 Obs: `kicad-cli pcb render --rotate` tar inte negativa vinklar (−45° skrivs 315°).
 
-## Status för kontrollerna (2026-11-25, steg 7)
-- ERC 0/0. DRC 0 (inklusive schematic parity, 0 oanslutna). Nätlistkontrollen PASS.
-- ngspice: 115 kontroller. 108 godkända, 4 fallerade, 3 dokumenterade begränsningar. Vad som återstår och varför: se `sim/SIM.md`.
-- Komponenter för 5 kort: 43,67 USD (live JLC 2026-11-25 13:13). PCBA-delsumma 59,50 USD, eller 99,41 USD med feeder-avgifter. PCB-pris, frakt och moms är okända (`ORDER.md`).
+## Status för kontrollerna (2026-11-25, steg 10)
+- ERC 0/0. DRC 0 (inklusive schematic parity, 0 oanslutna) efter ny Freerouting. Nätlistkontrollen PASS (197 pinnar, 33 nät, 14 invarianter inklusive K1 mot databladsfilen och spolpolaritet).
+- ngspice: 133 kontroller. 124 godkända, 4 fallerade (samma som steg 7), 5 dokumenterade begränsningar. Nya: 3e K1 i vila (8/8 godkända), 3f strömlös open-collector, ESD-känslighet med stubbinduktans, varaktig 18 V. Se `sim/SIM.md`.
+- Komponenter för 5 kort: 43,69 USD (live JLC 2026-11-25 14:25). PCBA-delsumma 59,52 USD, eller 99,43 USD med feeder-avgifter. PCB-pris, frakt och moms är okända (`ORDER.md`).
 
 ## Inte verifierat
 - Ingenting är byggt eller provat på hårdvara: kort, firmware, låda.

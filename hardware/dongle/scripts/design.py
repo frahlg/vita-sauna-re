@@ -13,7 +13,8 @@ The circuit blocks are reused from ../controller (simulated there, not built). C
   5.08 mm terminals -> 3.5 mm, + C12 47 uF electrolytic (hot-plug damping),
   + R2 DNP pull-up on VIT_PANEL, + strapping pull-ups (GPIO2, GPIO8).
 Steg 7 (after the ngspice run): RX dividers 10k/18k -> 22k/39k, R1 100R -> 470R.
-Steg 9b (review): D2 SMAJ15A -> SMAJ18A; ESD diodes D3-D5 moved next to the terminal pads (gen_pcb.py).
+Steg 9b/10 (review): D2 SMAJ15A -> SMAJ18A; ESD diodes D3-D5 moved next to the terminal pads (gen_pcb.py);
+  K1 NC/NO fixed to the Omron datasheet (was swapped until steg 9).
   No audio, RGB, IR, Grove, 12 V aux.
 """
 from __future__ import annotations
