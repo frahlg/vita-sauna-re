@@ -21,11 +21,11 @@ Genererad av `python3 sim/run_sim.py` (kör från `hardware/dongle/`). Rådata: 
 
 ## Analys
 
-### Steg 10: K1-stiftningen rättad, ESD-dioder vid plintarna, SMAJ18A
+### Steg 10: K1-stiftningen rättad, ESD-dioder vid kontaktdonen, SMAJ18A
 
 1. **K1 NC/NO var omkastade** i design.py, i `expected_connections.csv`, i `check_netlist.py`-invarianterna och i den här simuleringen (SIM_RELAY_PINS) fram till steg 9. Omron G6K-datablad s. 6 (G6K-2F-Y, TOP VIEW): COM_A 3, NC_A 2, NO_A 4; COM_B 6, NC_B 7, NO_B 5; spole + 1, − 8. Tidigare simulering bekräftade bara samma fel. Nu: reläkontakterna byggs ur design.py-stiften via databladsfilen, och 3e kontrollerar vilotillståndet direkt: 7 av 7 godkända. Med den gamla stiftningen fallerar alla 8 (negativtest, `logs/k1_negtest.log`).
-2. **D3/D4/D5 sitter nu vid plintpaddarna** (granskningspunkt 10). Stubb plint → diod 4.41/4.41/4.41 mm c–c (3.06/3.06/3.06 mm kant–kant), diodens GND-pad → via 1.66/0.95/0.70 mm. Kretsen ansluter enligt PCB:n vid D3: plinten, D4: plinten, D5: dioden. Se känslighetskörningen nedan.
-3. **D2 SMAJ15A → SMAJ18A** (MDD C173513, live hos JLC 2026-11-25 med 22729 st i lager). Varaktigt ≤ 18 V tillåtet (tidigare ≤ 15 V). Kontroller 5b: varaktig 18 V från 1 Ω och 0,05 Ω, hot-plug på 24 V: Varaktig 18 V (= VRWM), hot-plug från 1.00 Ω: 17.75 V GODKÄND; Varaktig 18 V, källa 1.00 Ω: 2.31e-08 mA GODKÄND; Varaktig 18 V, källa 1.00 Ω: 4.998 / 3.298 V GODKÄND; Varaktig 18 V (= VRWM), hot-plug från 0.05 Ω: 17.77 V GODKÄND; Varaktig 18 V, källa 0.05 Ω: 2.67e-08 mA GODKÄND; Varaktig 18 V, källa 0.05 Ω: 4.998 / 3.298 V GODKÄND; Hot-plug direkt på 24 V, 0,3 Ω: 22.64 V GODKÄND. Priset för den högre VBR: 8/20 µs 100 A ger VIN 54.4 V med SMAJ18A mot 45.0 V med SMAJ15A (båda över 40 V, dokumenterad begränsning); hot-plug på 24 V ger 22.64 V (SMAJ15A 20.70 V).
+2. **D3/D4/D5 sitter nu vid kontaktdonets paddar** (granskningspunkt 10). Stubb kontaktdon → diod 3.12/3.12/3.12 mm c–c (1.47/1.47/1.47 mm kant–kant), diodens GND-pad → via 0.79/0.95/0.70 mm. Kretsen ansluter enligt PCB:n vid D3: kontaktdonet, D4: kontaktdonet, D5: dioden. Se känslighetskörningen nedan.
+3. **D2 SMAJ15A → SMAJ18A** (MDD C173513, live hos JLC 2026-11-25 med 22489 st i lager). Varaktigt ≤ 18 V tillåtet (tidigare ≤ 15 V). Kontroller 5b: varaktig 18 V från 1 Ω och 0,05 Ω, hot-plug på 24 V: Varaktig 18 V (= VRWM), hot-plug från 1.00 Ω: 17.75 V GODKÄND; Varaktig 18 V, källa 1.00 Ω: 2.31e-08 mA GODKÄND; Varaktig 18 V, källa 1.00 Ω: 4.998 / 3.298 V GODKÄND; Varaktig 18 V (= VRWM), hot-plug från 0.05 Ω: 17.77 V GODKÄND; Varaktig 18 V, källa 0.05 Ω: 2.67e-08 mA GODKÄND; Varaktig 18 V, källa 0.05 Ω: 4.998 / 3.298 V GODKÄND; Hot-plug direkt på 24 V, 0,3 Ω: 22.64 V GODKÄND. Priset för den högre VBR: 8/20 µs 100 A ger VIN 54.4 V med SMAJ18A mot 45.0 V med SMAJ15A (båda över 40 V, dokumenterad begränsning); hot-plug på 24 V ger 22.64 V (SMAJ15A 20.70 V).
 
 ### Steg 7: ändringar sedan steg 3 (då 115 kontroller, 14 fallerade)
 
@@ -206,9 +206,9 @@ Varaktig 24 V: D2 SMAJ18A har VRWM 18 V och VBR 20,0–22,1 V. Vid varaktigt > �
 | 5d Kraft | VIN vid 10,8 V källa och topplast | 10.31 V | > 5,5 V (ANTAGET för 5 V ut) | GODKÄND |  |
 | 5 Handräkning | Rippelström i C12 vid 1,1 MHz (handräkning) | 17.7 mA rms | < 50 mA (JLC: 50 mA @ 120 Hz, lägsta frekvensen = strängast) | GODKÄND |  |
 | 5 Handräkning | Ingångsrippel på VIN (C1 5 µF eff., handräkning) | 23.8 mV p-p | – | INFO | ΔV ≈ Io·D(1−D)/(f·C); ESR i C1 ≈ 5 mΩ ANTAGET ger < 3 mV till |
-| 6 ESD | 8 kV kontakt på VIT_PANEL (D3, R3 22k → GPIO5), ESP-läge: klämspänning vid plinten | 20.3 V (TVS 29.9 A) | < 30 V (ANTAGET, se not) | GODKÄND | 30 A > datablad 12 A @ 8/20 µs; IEC-tålighet ej omläst |
+| 6 ESD | 8 kV kontakt på VIT_PANEL (D3, R3 22k → GPIO5), ESP-läge: klämspänning vid kontaktdonet | 20.3 V (TVS 29.9 A) | < 30 V (ANTAGET, se not) | GODKÄND | 30 A > datablad 12 A @ 8/20 µs; IEC-tålighet ej omläst |
 | 6 ESD | 8 kV på VIT_PANEL (D3, R3 22k → GPIO5), ESP-läge: ström in i ESP-pinnens diod | 0.40 mA topp, 0.08 nC, pinne 3.93 V | < 5 mA (ANTAGET, ingen injektionsgräns i ESP-datablad) | GODKÄND |  |
-| 6 ESD | 8 kV kontakt på GRON (D4, R5 22k → GPIO6), kabel båda sidor: klämspänning vid plinten | 20.3 V (TVS 29.9 A) | < 30 V (ANTAGET, se not) | GODKÄND | 30 A > datablad 12 A @ 8/20 µs; IEC-tålighet ej omläst |
+| 6 ESD | 8 kV kontakt på GRON (D4, R5 22k → GPIO6), kabel båda sidor: klämspänning vid kontaktdonet | 20.3 V (TVS 29.9 A) | < 30 V (ANTAGET, se not) | GODKÄND | 30 A > datablad 12 A @ 8/20 µs; IEC-tålighet ej omläst |
 | 6 ESD | 8 kV på GRON (D4, R5 22k → GPIO6), kabel båda sidor: ström in i ESP-pinnens diod | 0.40 mA topp, 0.08 nC, pinne 3.93 V | < 5 mA (ANTAGET, ingen injektionsgräns i ESP-datablad) | GODKÄND |  |
 | 6 ESD | 8 kV på VIT_AGG (D5, R11, NO_A → R1 470 Ω → 74AHCT), ESP-läge: klämspänning | 20.3 V (TVS 29.9 A) | < 30 V (ANTAGET) | GODKÄND |  |
 | 6 ESD | 8 kV på VIT_AGG i ESP-läge: ström in i 74AHCT-utgången | 31 mA topp (> 20 mA i 59 ns), 5.37 nC | ≤ 20 mA (IOK abs max, TI) | FALLERAD | IOK har ingen pulsgräns i databladet (gäller som DC-gräns); R1 470 Ω är en kompromiss mot låg nivå vid aggregatet |
@@ -217,15 +217,15 @@ Varaktig 24 V: D2 SMAJ18A har VRWM 18 V och VBR 20,0–22,1 V. Vid varaktigt > �
 | 6 Surge | 8/20 µs 100 A in i VIN: VIN max | 54.4 V (TVS 57 A, 50 mJ) | ≤ 40 V (AP63205 abs max 400 ms) | DOKUMENTERAD BEGRÄNSNING | SMAJ18A:s 8/20-tålighet saknas i underlaget; modellens RS är anpassad vid 13,7 A. 100 A-surge ligger utanför vad dongeln är byggd för (README/DESIGN) |
 | 6 Surge | 8/20 µs 100 A: +5V / +3V3 under pulsen | 4.998–4.998 / 3.298–3.298 V | – | INFO | medelvärdesmodellen följer inte 20 µs-dynamiken i regulatorn |
 | 6 Surge jämförelse | 8/20 µs 100 A in i VIN med tidigare SMAJ15A: VIN max | 45.0 V (TVS 68 A) | – | INFO | steg 7-värdet |
-| 6 ESD känslighet | D3 VIT_PANEL, ny placering (stubb 4.4 mm = 44 nH, GND 17 nH), krets ansluten vid plint (= kortet): topp plint / ström in i ESP-pinne | 677 V / 30.5 mA | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
-| 6 ESD känslighet | D3 VIT_PANEL, ny placering (stubb 4.4 mm = 44 nH, GND 17 nH), krets ansluten vid diod: topp plint / ström in i ESP-pinne | 678 V / 6.0 mA | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
-| 6 ESD känslighet | D3 VIT_PANEL, granskning placering (stubb 25.0 mm = 250 nH, GND 20 nH), krets ansluten vid plint: topp plint / ström in i ESP-pinne | 1219 V / 55.1 mA | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
-| 6 ESD känslighet | D4 GRON, ny placering (stubb 4.4 mm = 44 nH, GND 10 nH), krets ansluten vid plint (= kortet): topp plint / ström in i ESP-pinne | 452 V / 20.2 mA | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
-| 6 ESD känslighet | D4 GRON, ny placering (stubb 4.4 mm = 44 nH, GND 10 nH), krets ansluten vid diod: topp plint / ström in i ESP-pinne | 452 V / 2.3 mA | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
-| 6 ESD känslighet | D4 GRON, granskning placering (stubb 25.0 mm = 250 nH, GND 20 nH), krets ansluten vid plint: topp plint / ström in i ESP-pinne | 807 V / 36.4 mA | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
-| 6 ESD känslighet | D5 VIT_AGG, ny placering (stubb 4.4 mm = 44 nH, GND 7 nH), krets ansluten vid plint: topp plint / ström in i 74AHCT | 607 V / 1266.3 mA (> 20 mA i 147.7 ns, 31.76 nC) | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
-| 6 ESD känslighet | D5 VIT_AGG, ny placering (stubb 4.4 mm = 44 nH, GND 7 nH), krets ansluten vid diod (= kortet): topp plint / ström in i 74AHCT | 628 V / 215.2 mA (> 20 mA i 99.3 ns, 8.18 nC) | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
-| 6 ESD känslighet | D5 VIT_AGG, granskning placering (stubb 8.0 mm = 80 nH, GND 20 nH), krets ansluten vid plint: topp plint / ström in i 74AHCT | 801 V / 1676.3 mA (> 20 mA i 242.1 ns, 49.39 nC) | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
+| 6 ESD känslighet | D3 VIT_PANEL, ny placering (stubb 3.1 mm = 31 nH, GND 8 nH), krets ansluten vid kontaktdon (= kortet): topp kontaktdon / ström in i ESP-pinne | 555 V / 24.9 mA | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
+| 6 ESD känslighet | D3 VIT_PANEL, ny placering (stubb 3.1 mm = 31 nH, GND 8 nH), krets ansluten vid diod: topp kontaktdon / ström in i ESP-pinne | 556 V / 1.8 mA | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
+| 6 ESD känslighet | D3 VIT_PANEL, granskning placering (stubb 25.0 mm = 250 nH, GND 20 nH), krets ansluten vid kontaktdon: topp kontaktdon / ström in i ESP-pinne | 1219 V / 55.1 mA | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
+| 6 ESD känslighet | D4 GRON, ny placering (stubb 3.1 mm = 31 nH, GND 10 nH), krets ansluten vid kontaktdon (= kortet): topp kontaktdon / ström in i ESP-pinne | 402 V / 18.0 mA | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
+| 6 ESD känslighet | D4 GRON, ny placering (stubb 3.1 mm = 31 nH, GND 10 nH), krets ansluten vid diod: topp kontaktdon / ström in i ESP-pinne | 403 V / 2.6 mA | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
+| 6 ESD känslighet | D4 GRON, granskning placering (stubb 25.0 mm = 250 nH, GND 20 nH), krets ansluten vid kontaktdon: topp kontaktdon / ström in i ESP-pinne | 807 V / 36.4 mA | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
+| 6 ESD känslighet | D5 VIT_AGG, ny placering (stubb 3.1 mm = 31 nH, GND 7 nH), krets ansluten vid kontaktdon: topp kontaktdon / ström in i 74AHCT | 534 V / 1112.4 mA (> 20 mA i 120.5 ns, 26.49 nC) | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
+| 6 ESD känslighet | D5 VIT_AGG, ny placering (stubb 3.1 mm = 31 nH, GND 7 nH), krets ansluten vid diod (= kortet): topp kontaktdon / ström in i 74AHCT | 550 V / 245.6 mA (> 20 mA i 100.2 ns, 8.76 nC) | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
+| 6 ESD känslighet | D5 VIT_AGG, granskning placering (stubb 8.0 mm = 80 nH, GND 20 nH), krets ansluten vid kontaktdon: topp kontaktdon / ström in i 74AHCT | 801 V / 1676.3 mA (> 20 mA i 242.1 ns, 49.39 nC) | – | INFO | 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans |
 | 7 Tolerans | RX hög nivå, källa 4,75 V, R ±1 % värsta, VDD +1,5 % | 3.004 V | ≥ 2.512 V (0,75 × 3.349) | GODKÄND |  |
 | 7 Tolerans | RX hög nivå, källa 5,25 V, R ±1 % värsta, VDD −1,5 % | 3.369 V | ≤ 3.550 V (VDD + 0,3) | GODKÄND |  |
 | 7 Tolerans | Grön låg nivå, GPIO6 intern pull-up AV (firmware, huvudfall) | 0.000 V | ≤ 0.813 V | GODKÄND |  |
@@ -384,21 +384,21 @@ Kontrollerna 3c "NC_A och NO_A aldrig slutna samtidigt" och "74AHCT av när NC_A
 
 ### ESD med ledningsinduktans (känslighetskörning)
 
-Huvudkörningen 6 ESD saknar induktans mellan plint och TVS. Känslighetskörningen lägger in 10 nH/mm × stubblängden ur PCB:n (`logs/esd_stubs.json`, mätt av gen_pcb.py) i diodgrenen, plus 10 nH/mm × avståndet till GND-vian + 0,5 nH (båda ANTAGET). Två topologier, eftersom routern bestämmer var resten av nätet ansluter: vid plintpaden (induktansen bara i diodgrenen, sämst) eller vid diodens pad (induktansen i serie före kretsen).
+Huvudkörningen 6 ESD saknar induktans mellan kontaktdon och TVS. Känslighetskörningen lägger in 10 nH/mm × stubblängden ur PCB:n (`logs/esd_stubs.json`, mätt av gen_pcb.py) i diodgrenen, plus 10 nH/mm × avståndet till GND-vian + 0,5 nH (båda ANTAGET). Två topologier, eftersom routern bestämmer var resten av nätet ansluter: vid kontaktdonets pad (induktansen bara i diodgrenen, sämst) eller vid diodens pad (induktansen i serie före kretsen).
 
-| Diod | Placering | Stubb | Krets vid | Topp vid plint | Ström in i skyddad krets |
+| Diod | Placering | Stubb | Krets vid | Topp vid kontaktdon | Ström in i skyddad krets |
 |---|---|---|---|---|---|
-| D3 VIT_PANEL | ny | 4.4 mm (44 nH) | plint (= kortet) | 677 V | 30.5 mA |
-| D3 VIT_PANEL | ny | 4.4 mm (44 nH) | diod | 678 V | 6.0 mA |
-| D3 VIT_PANEL | granskningens (≈) | 25.0 mm (250 nH) | plint | 1219 V | 55.1 mA |
-| D4 GRON | ny | 4.4 mm (44 nH) | plint (= kortet) | 452 V | 20.2 mA |
-| D4 GRON | ny | 4.4 mm (44 nH) | diod | 452 V | 2.3 mA |
-| D4 GRON | granskningens (≈) | 25.0 mm (250 nH) | plint | 807 V | 36.4 mA |
-| D5 VIT_AGG | ny | 4.4 mm (44 nH) | plint | 607 V | 1266.3 mA, > 20 mA i 148 ns, 31.8 nC |
-| D5 VIT_AGG | ny | 4.4 mm (44 nH) | diod (= kortet) | 628 V | 215.2 mA, > 20 mA i 99 ns, 8.2 nC |
-| D5 VIT_AGG | granskningens (≈) | 8.0 mm (80 nH) | plint | 801 V | 1676.3 mA, > 20 mA i 242 ns, 49.4 nC |
+| D3 VIT_PANEL | ny | 3.1 mm (31 nH) | kontaktdon (= kortet) | 555 V | 24.9 mA |
+| D3 VIT_PANEL | ny | 3.1 mm (31 nH) | diod | 556 V | 1.8 mA |
+| D3 VIT_PANEL | granskningens (≈) | 25.0 mm (250 nH) | kontaktdon | 1219 V | 55.1 mA |
+| D4 GRON | ny | 3.1 mm (31 nH) | kontaktdon (= kortet) | 402 V | 18.0 mA |
+| D4 GRON | ny | 3.1 mm (31 nH) | diod | 403 V | 2.6 mA |
+| D4 GRON | granskningens (≈) | 25.0 mm (250 nH) | kontaktdon | 807 V | 36.4 mA |
+| D5 VIT_AGG | ny | 3.1 mm (31 nH) | kontaktdon | 534 V | 1112.4 mA, > 20 mA i 120 ns, 26.5 nC |
+| D5 VIT_AGG | ny | 3.1 mm (31 nH) | diod (= kortet) | 550 V | 245.6 mA, > 20 mA i 100 ns, 8.8 nC |
+| D5 VIT_AGG | granskningens (≈) | 8.0 mm (80 nH) | kontaktdon | 801 V | 1676.3 mA, > 20 mA i 242 ns, 49.4 nC |
 
-Slutsats: med induktans blir strömmen in i den skyddade kretsen mycket större än i huvudkörningen. Den flyttade placeringen hjälper: D3 55 → 30 mA in i ESP-pinnen, D5 1676 → 215 mA in i 74AHCT. **74AHCT1G125 i ESP-läge är fortfarande svagaste punkten:** 215 mA topp på kortet (1266 mA om kretsen satt vid plinten), långt över IOK 20 mA. Det gäller bara när reläet är draget. I bypass når pulsen inte 74AHCT. Verklig tålighet beror på 74AHCT:s egna ESD-strukturer (inte simulerade). Möjliga förbättringar, inte gjorda: R1 1 kΩ (kräver att aggregatets upp-pull är svagare än ≈ 3 kΩ), eller en andra PESD direkt vid U2.4. ESP-pinnarna (30/20 mA på kortet, D3/D4) skyddas av R3/R5 22k. ESP-databladet anger ingen injektionsgräns.
+Slutsats: med induktans blir strömmen in i den skyddade kretsen mycket större än i huvudkörningen. Den flyttade placeringen hjälper: D3 55 → 25 mA in i ESP-pinnen, D5 1676 → 246 mA in i 74AHCT. **74AHCT1G125 i ESP-läge är fortfarande svagaste punkten:** 246 mA topp på kortet (1112 mA om kretsen satt vid kontaktdonet), långt över IOK 20 mA. Det gäller bara när reläet är draget. I bypass når pulsen inte 74AHCT. Verklig tålighet beror på 74AHCT:s egna ESD-strukturer (inte simulerade). Möjliga förbättringar, inte gjorda: R1 1 kΩ (kräver att aggregatets upp-pull är svagare än ≈ 3 kΩ), eller en andra PESD direkt vid U2.4. ESP-pinnarna (25/18 mA på kortet, D3/D4) skyddas av R3/R5 22k. ESP-databladet anger ingen injektionsgräns.
 
 ### Open-collector med svag upp-pull + strömlös dongel (bypass)
 
