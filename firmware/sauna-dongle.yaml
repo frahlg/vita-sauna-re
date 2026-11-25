@@ -9,8 +9,26 @@
 # Safety model (same as sauna-controller.yaml, slightly stricter – faults latch):
 #  - Never boot in ESP mode: relay switch ALWAYS_OFF + on_boot turns it off, "Styrning via ESP"
 #    ALWAYS_OFF. In reset the pin floats and R13 pulls the AO3400A gate low (hardware).
-#  - K1 only pulls when ALL of: "Styrning via ESP" on AND a fresh valid panel frame (< 2 s).
+#  - K1 only pulls when ALL of: "Styrning via ESP" on AND a fresh valid panel frame (< 2 s) AND a
+#    fresh green frame (< 5 s) AND no stuck-relay alarm AND we are right at a panel frame boundary.
 #    RELAY_FB must confirm contact B within 100 ms and stay confirmed, else relay off.
+#  - Frame sync (review #1): a frame is only accepted after TWO identical, checksum-valid frames
+#    back to back with byte4 == 0x08, byte5 == 0x00 (ANTAGET constant), setpoint 25..65, timer 0..90.
+#    A line pause (2 empty 10 ms polls) re-aligns the buffer. Self-test: tools/test_dongle_frame_sync.py.
+#    The outgoing frame is built from known fields only: setpoint, timer, byte3 (bit7 = on,
+#    bits 0-2 = lamp; other bits copied unchanged from the twice-validated panel frame),
+#    byte4/byte5 from the constants, checksum recomputed.
+#  - Panel wins (review #2): while K1 is pulled, ANY change in the panel's own (validated) frame,
+#    e.g. bit 0x80 1 -> 0 = off button, drops the relay and clears all HA overrides.
+#    ANTAGET: a panel button press always changes the panel frame (toggle). If the panel counts the
+#    timer down in byte 2 while running, ESP mode drops every minute (safe, but then unusable).
+#  - Switching (review #4): K1 is only pulled right after a complete panel frame (frame boundary,
+#    10 ms poll granularity). Before dropping, any TX in progress is flushed (uart flush), then K1 off.
+#  - OTA start and API client disconnect drop the relay (review #6).
+#  - Stuck relay (review #7): RELAY_FB low while relay_out has been off > 200 ms -> ERROR log,
+#    binary_sensor "Relä fastnat", ESP mode refused until reboot, nothing is ever sent.
+#  - HA numbers are not optimistic (review #17): they show the real value (override while the relay
+#    is held, else the panel's value from the white line); set while relay off -> ignored + reverted.
 #  - Any fault (stale frames, missing/lost RELAY_FB, session watchdog) -> relay off AND
 #    "Styrning via ESP" off (latched; must be re-enabled from HA). Differs from the controller,
 #    which re-pulls automatically when frames return.
@@ -28,6 +46,9 @@
 #  - Green byte 1 bit 0x20 = heater on, 0x80 = sauna on: seen in one test session.
 #  - White byte 3 bits 0..2 = lamp: on/off OR level 0..7, unknown. Override writes 0x07/0x00.
 #  - What the box does if the white line goes silent is unknown (do not test by sending).
+#  - White byte4 = 0x08, byte5 = 0x00 and green byte2 = byte4 = 0x00 are ASSUMED constant (seen
+#    constant in one session). If they ever change, frames are rejected -> ESP mode drops (fail-safe),
+#    sensors go stale. Change the substitutions below only after new captures.
 #  - Two hardware UARTs on the C3 with logger on USB_SERIAL_JTAG: `esphome config` and `esphome compile`
 #    pass (ESPHome 2026.11.1, esp-idf). Not run on hardware.
 #
@@ -47,6 +68,18 @@ substitutions:
   relay_en: GPIO3      # [6]  RELAY_EN: high = ESP mode, low/floating = panel direct (R13 pull-down)
   relay_fb: GPIO10     # [16] RELAY_FB: low = contact NO_B closed = TX buffer enabled
   status_led_pin: GPIO1  # [13] STATUS_LED: active high, 1k + red LED
+  # Frame validation (PROTOCOL.md). ANTAGET constants, see header.
+  w_byte4: "0x08"      # white byte 4, constant 0x08 in the only capture
+  w_byte5: "0x00"      # white byte 5, constant 0x00 in the only capture
+  g_byte2: "0x00"      # green byte 2, constant 0x00 in the only capture
+  g_byte4: "0x00"      # green byte 4, constant 0x00 in the only capture
+  sp_min: "25"         # panel setpoint range (bekräftat min/max)
+  sp_max: "65"
+  fr_tmin: "0"         # timer range ACCEPTED in a received frame (manual 5-90; 0 if it counts down).
+                       # With 0 gcc warns "comparison always true" (-Wtype-limits): harmless.
+  fr_tmax: "90"
+  panel_fresh_ms: "2000"
+  box_fresh_ms: "5000"  # ESP mode needs a green frame younger than this
   # Not used by firmware: GPIO9 BOOT (strap), GPIO8/GPIO2 (strap pull-ups), GPIO18/19 USB,
   # GPIO0/7/20/21 free.
 
@@ -83,10 +116,18 @@ api:
   encryption:
     key: !secret api_key
   reboot_timeout: 0s       # losing HA must not reboot-loop; the panel still works via K1
+  on_client_disconnected:  # any API client (HA, log viewer) leaving drops ESP mode (review #6)
+    - script.execute:
+        id: release_relay
+        reason: "API client disconnected"
 
 ota:
   - platform: esphome
     password: !secret ota_password
+    on_begin:              # main loop stops during OTA: drop K1 first (review #6)
+      - script.execute:
+          id: release_relay
+          reason: "OTA start"
 
 wifi:
   ssid: !secret wifi_ssid
@@ -132,6 +173,23 @@ globals:
   - id: relay_since
     type: uint32_t
     initial_value: '0'
+  - id: relay_off_ms         # last millis() relay_out was on (stuck-relay detection)
+    type: uint32_t
+    initial_value: '0'
+  - id: relay_stuck          # latched until reboot
+    type: bool
+    initial_value: 'false'
+  - id: panel_ref            # panel frame when K1 was pulled; any change -> drop (panel wins)
+    type: std::array<uint8_t, 6>
+  - id: last_tx
+    type: uint32_t
+    initial_value: '0'
+  - id: widle                # empty polls in a row (line pause detection)
+    type: uint8_t
+    initial_value: '0'
+  - id: gidle
+    type: uint8_t
+    initial_value: '0'
   - id: on_since
     type: uint32_t
     initial_value: '0'
@@ -150,6 +208,8 @@ uart:
     parity: NONE
     stop_bits: 1
     rx_buffer_size: 256
+    rx_full_threshold: 1     # bytes reach the ring buffer at once (default 8 = ~8 ms late), so the
+                             # 10 ms poll sees frame boundaries and pauses (frame sync, review #1/#4)
   # Green line: listen only, no TX pin (green passes straight through J1.4-J2.4).
   - id: uart_g
     rx_pin:
@@ -162,6 +222,8 @@ uart:
     parity: NONE
     stop_bits: 1
     rx_buffer_size: 256
+    rx_full_threshold: 1     # bytes reach the ring buffer at once (default 8 = ~8 ms late), so the
+                             # 10 ms poll sees frame boundaries and pauses (frame sync, review #1/#4)
 
 script:
   # Single place that drops the relay: relay off, ESP mode off, overrides cleared.
@@ -173,6 +235,7 @@ script:
       - lambda: |-
           if (id(relay_out).state || id(esp_mode).state)
             ESP_LOGW("safety", "release relay: %s", reason.c_str());
+          id(uart_w).flush();          // finish a frame in progress (<= ~7 ms), then drop K1 (review #4)
           id(relay_out).turn_off();
           if (id(esp_mode).state) id(esp_mode).turn_off();
           id(ovr_setpoint) = id(ovr_timer) = id(ovr_on) = id(ovr_light) = -1;
@@ -200,6 +263,12 @@ binary_sensor:
     id: box_alive
     name: "Aggregatram färsk"
     lambda: 'return id(box_ms) != 0 && millis() - id(box_ms) < 2000;'
+  - platform: template
+    id: relay_stuck_sensor
+    name: "Relä fastnat"
+    device_class: problem
+    # RELAY_FB low (contact B closed) although relay_out is off: Q1 shorted or contact welded.
+    lambda: 'return id(relay_stuck);'
 
 sensor:
   - platform: template
@@ -220,14 +289,14 @@ sensor:
     unit_of_measurement: "°C"
     accuracy_decimals: 0
     update_interval: 5s
-    lambda: 'return (float) id(panel_frame)[0];'   # vit byte 1, bekräftat
+    lambda: 'return id(panel_ms) == 0 ? NAN : (float) id(panel_frame)[0];'   # vit byte 1, bekräftat
   - platform: template
     id: panel_timer
     name: "Panel timer"
     unit_of_measurement: min
     accuracy_decimals: 0
     update_interval: 5s
-    lambda: 'return (float) id(panel_frame)[1];'   # vit byte 2, bekräftat 11–40 min
+    lambda: 'return id(panel_ms) == 0 ? NAN : (float) id(panel_frame)[1];'   # vit byte 2, bekräftat 11–40 min
 
 switch:
   - platform: gpio
@@ -241,8 +310,10 @@ switch:
     optimistic: true
     restore_mode: ALWAYS_OFF
     turn_off_action:
-      - switch.turn_off: relay_out
-      - lambda: 'id(ovr_setpoint) = id(ovr_timer) = id(ovr_on) = id(ovr_light) = -1;'
+      - lambda: |-
+          id(uart_w).flush();            // finish a frame in progress before K1 drops
+          id(relay_out).turn_off();
+          id(ovr_setpoint) = id(ovr_timer) = id(ovr_on) = id(ovr_light) = -1;
   # Overrides below only have effect while the relay is held (they are cleared whenever it is off).
   - platform: template
     id: sauna_on
@@ -263,6 +334,9 @@ switch:
       - lambda: 'if (id(relay_out).state) id(ovr_light) = 0;'
 
 number:
+  # Not optimistic (review #17): the shown value is the REAL one: the override while K1 is held,
+  # otherwise the panel's value on the white line (unknown until the first valid panel frame).
+  # Setting while the relay is off is ignored and the real value is re-published at once.
   - platform: template
     id: setpoint
     name: "Bastu börvärde"
@@ -270,10 +344,16 @@ number:
     min_value: 25
     max_value: 65
     step: 1
-    optimistic: true
-    initial_value: 60
+    update_interval: 1s
+    lambda: |-
+      if (id(relay_out).state && id(ovr_setpoint) >= 0) return (float) id(ovr_setpoint);
+      if (id(panel_ms) == 0) return NAN;
+      return (float) id(panel_frame)[0];
     set_action:
-      - lambda: 'if (id(relay_out).state) id(ovr_setpoint) = std::min(65, std::max(25, (int) roundf(x)));'
+      - lambda: |-
+          if (id(relay_out).state) id(ovr_setpoint) = std::min(65, std::max(25, (int) roundf(x)));
+          else ESP_LOGW("ha", "setpoint ignored: relay off, the panel is in control");
+      - component.update: setpoint
   - platform: template
     id: timer_min
     name: "Bastu timer"
@@ -281,44 +361,77 @@ number:
     min_value: 5
     max_value: 60
     step: 1
-    optimistic: true
-    initial_value: 15
+    update_interval: 1s
+    lambda: |-
+      if (id(relay_out).state && id(ovr_timer) >= 0) return (float) id(ovr_timer);
+      if (id(panel_ms) == 0) return NAN;
+      return (float) id(panel_frame)[1];
     set_action:
-      - lambda: 'if (id(relay_out).state) id(ovr_timer) = std::min(60, std::max(5, (int) roundf(x)));'
+      - lambda: |-
+          if (id(relay_out).state) id(ovr_timer) = std::min(60, std::max(5, (int) roundf(x)));
+          else ESP_LOGW("ha", "timer ignored: relay off, the panel is in control");
+      - component.update: timer_min
 
 interval:
-  # 1) parse both lines into checksum-valid 6-byte frames (no start byte; boundary = checksum)
+  # One 10 ms loop, fixed order: 1) parse, 2) supervisor, 3) TX. Same order every pass, so relay
+  # switching can be tied to "a panel frame just ended" and TX never runs after a release.
   - interval: 10ms
     then:
       - lambda: |-
-          auto parse = [](esphome::uart::UARTComponent *u, std::vector<uint8_t> &buf,
-                          std::array<uint8_t, 6> &out) -> bool {
+          const uint32_t now = millis();
+
+          // ---------- 1) frame parser (keep identical to tools/test_dongle_frame_sync.py) ----------
+          // No start byte on the bus. Accept a frame only when the last 12 bytes are two identical
+          // valid frames. A line pause (2 empty polls in a row) trims the buffer so it ends on a
+          // frame boundary. `edge` = the accepted frame ended at the last byte read in this poll.
+          auto valid_w = [](const uint8_t *f) -> bool {
+            return (uint8_t)(f[0] + f[1] + f[2] + f[3] + f[4]) == f[5]
+                && f[3] == ${w_byte4} && f[4] == ${w_byte5}
+                && f[0] >= ${sp_min} && f[0] <= ${sp_max}
+                && f[1] >= ${fr_tmin} && f[1] <= ${fr_tmax};
+          };
+          auto valid_g = [](const uint8_t *f) -> bool {
+            return (uint8_t)(f[0] + f[1] + f[2] + f[3] + f[4]) == f[5]
+                && f[1] == ${g_byte2} && f[3] == ${g_byte4};
+          };
+          auto parse = [](esphome::uart::UARTComponent *u, std::vector<uint8_t> &buf, uint8_t &idle,
+                          bool (*ok)(const uint8_t *), std::array<uint8_t, 6> &out, bool &edge) -> bool {
             bool got = false;
+            edge = false;
+            if (!u->available()) {
+              if (idle < 255) idle++;
+              if (idle == 2 && !buf.empty()) buf.erase(buf.begin(), buf.begin() + (buf.size() % 6));
+              return false;
+            }
+            idle = 0;
             uint8_t c;
             while (u->available() && u->read_byte(&c)) {
               buf.push_back(c);
-              if (buf.size() > 64) buf.erase(buf.begin(), buf.end() - 6);
-              if (buf.size() >= 6) {
-                size_t n = buf.size();
-                uint8_t s = buf[n-6] + buf[n-5] + buf[n-4] + buf[n-3] + buf[n-2];
-                if (s == buf[n-1]) {
-                  for (int i = 0; i < 6; i++) out[i] = buf[n-6+i];
-                  buf.clear();
-                  got = true;
-                }
+              if (buf.size() > 12) buf.erase(buf.begin());
+              edge = false;
+              if (buf.size() == 12 && ok(buf.data()) && memcmp(buf.data(), buf.data() + 6, 6) == 0) {
+                std::copy(buf.begin() + 6, buf.end(), out.begin());
+                got = true;
+                edge = true;
               }
             }
             return got;
           };
-          if (parse(id(uart_w), id(wbuf), id(panel_frame))) id(panel_ms) = millis();
-          if (parse(id(uart_g), id(gbuf), id(box_frame))) id(box_ms) = millis();
+          bool wedge = false, gedge = false;
+          if (parse(id(uart_w), id(wbuf), id(widle), valid_w, id(panel_frame), wedge)) id(panel_ms) = now;
+          if (parse(id(uart_g), id(gbuf), id(gidle), valid_g, id(box_frame), gedge)) id(box_ms) = now;
 
-  # 2) relay supervisor (fail-safe)
-  - interval: 20ms
-    then:
-      - lambda: |-
-          uint32_t now = millis();
-          bool fresh = id(panel_ms) != 0 && now - id(panel_ms) < 2000;
+          // ---------- 2) relay supervisor (fail-safe) ----------
+          bool fresh = id(panel_ms) != 0 && now - id(panel_ms) < ${panel_fresh_ms};
+          bool box_fresh = id(box_ms) != 0 && now - id(box_ms) < ${box_fresh_ms};
+
+          // stuck relay: contact B reports closed although we have not driven the coil for 200 ms
+          if (id(relay_out).state) id(relay_off_ms) = now;
+          else if (now - id(relay_off_ms) > 200 && id(relay_closed).state && !id(relay_stuck)) {
+            id(relay_stuck) = true;
+            ESP_LOGE("safety", "RELAY STUCK: RELAY_FB low while relay_out off (Q1 short / welded contact). "
+                               "ESP mode blocked until reboot, nothing is sent.");
+          }
 
           // session watchdog: sauna on longer than timer + 5 min -> give control back to the panel
           bool on = (id(box_frame)[0] & 0x80) != 0;
@@ -332,32 +445,52 @@ interval:
             else id(ovr_setpoint) = id(ovr_timer) = id(ovr_on) = id(ovr_light) = -1;
             return;
           }
+          if (id(relay_stuck)) { id(release_relay).execute("relay stuck (RELAY_FB)"); return; }
           if (!fresh) { id(release_relay).execute("no fresh panel frame (< 2 s)"); return; }
+          if (!box_fresh) { id(release_relay).execute("no fresh green frame (< 5 s)"); return; }
           if (session_expired) { id(release_relay).execute("session watchdog"); return; }
 
-          if (!id(relay_out).state) { id(relay_out).turn_on(); id(relay_since) = now; return; }
+          if (!id(relay_out).state) {
+            // pull only right after a complete panel frame and before bytes of the next one arrived
+            if (!wedge || id(uart_w).available()) return;
+            id(panel_ref) = id(panel_frame);
+            id(relay_out).turn_on();
+            id(relay_since) = now;
+            return;
+          }
+          if (id(panel_frame) != id(panel_ref)) {
+            ESP_LOGW("safety", "panel frame changed %s -> %s",
+                     format_hex_pretty(id(panel_ref).data(), 6).c_str(),
+                     format_hex_pretty(id(panel_frame).data(), 6).c_str());
+            id(release_relay).execute("panel frame changed (panel button wins)");
+            return;
+          }
           if (now - id(relay_since) > 100 && !id(relay_closed).state) {
             id(release_relay).execute("RELAY_FB did not confirm K1 within 100 ms");
+            return;
           }
 
-  # 3) in ESP mode: forward the panel frame with HA overrides, ~every 50 ms.
-  #    ANTAGET: 50 ms repeat rate is acceptable to the box (panel's own rate not measured).
-  - interval: 50ms
-    then:
-      - lambda: |-
-          if (!id(relay_out).state || !id(relay_closed).state) return;   // TX only via confirmed contact
-          if (id(panel_ms) == 0 || millis() - id(panel_ms) >= 2000) return;  // only with fresh frames
-          std::array<uint8_t, 6> f = id(panel_frame);
-          if (id(ovr_setpoint) >= 0) f[0] = (uint8_t) id(ovr_setpoint);
-          f[0] = (uint8_t) std::min<int>(65, std::max<int>(25, f[0]));   // always 25..65 C
-          if (id(ovr_timer) >= 0) f[1] = (uint8_t) id(ovr_timer);
-          f[1] = (uint8_t) std::min<int>(60, std::max<int>(5, f[1]));     // always 5..60 min
+          // ---------- 3) TX in ESP mode, ~every 50 ms ----------
+          // ANTAGET: 50 ms repeat rate is acceptable to the box (panel's own rate not measured).
+          // >= 20 ms after pulling K1 (3 ms operate time + idle gap so the box sees a pause).
+          if (!id(relay_closed).state) return;                 // TX only via confirmed contact B
+          if (now - id(relay_since) < 20 || now - id(last_tx) < 50) return;
+          // panel_frame is only ever set from two identical validated frames (parser above), so
+          // byte-3 bits we do not know (0x78) come from a twice-validated frame and are passed on.
+          const auto &p = id(panel_frame);
+          uint8_t f[6];
+          f[0] = (uint8_t) std::min<int>(${sp_max}, std::max<int>(${sp_min}, id(ovr_setpoint) >= 0 ? id(ovr_setpoint) : p[0]));
+          f[1] = (uint8_t) std::min<int>(60, std::max<int>(5, id(ovr_timer) >= 0 ? id(ovr_timer) : p[1]));
+          f[2] = p[2];
           if (id(ovr_on) == 1) f[2] |= 0x80;
           if (id(ovr_on) == 0) f[2] &= ~0x80;
           if (id(ovr_light) == 1) f[2] |= 0x07;
           if (id(ovr_light) == 0) f[2] &= ~0x07;
+          f[3] = ${w_byte4};
+          f[4] = ${w_byte5};
           f[5] = (uint8_t)(f[0] + f[1] + f[2] + f[3] + f[4]);
-          id(uart_w).write_array(f.data(), 6);
+          id(uart_w).write_array(f, 6);
+          id(last_tx) = now;
 
 text_sensor:
   - platform: template
