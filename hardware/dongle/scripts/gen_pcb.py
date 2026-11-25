@@ -1,7 +1,20 @@
 #!/usr/bin/env python3
-"""Place, autoroute (Freerouting) and pour the Vita sauna controller PCB."""
+"""Place, pre-route, autoroute (Freerouting) and pour the vita-sauna-dongle PCB.
+
+  python3 scripts/gen_pcb.py              place + Freerouting + GND pour
+  python3 scripts/gen_pcb.py --no-route   place + pre-routes + pour only (placement check)
+  python3 scripts/gen_pcb.py --reuse-ses  re-import routing/vita-sauna-dongle.ses instead of routing again
+
+Board (KiCad coords, origin top-left, y down):
+  * J1 PANEL on the left edge, J2 AGGREGAT on the right edge, wire entries facing out,
+    so the cable runs straight through. Same pin order on both: 1 12V, 2 GND, 3 VIT, 4 GRON.
+  * ESP32-C3-MINI-1 antenna flush with the top edge; copper keep-out under the antenna
+    plus 2 mm on both sides (all copper layers, tracks, vias, pads, pour).
+  * USB-C on the right edge above J2 (opening to the right), BOOT/RST at the bottom edge.
+  * All SMD parts on the top side (one-sided JLC assembly), the two terminals are THT.
+"""
 from __future__ import annotations
-import os, subprocess, sys
+import json, math, subprocess, sys
 from pathlib import Path
 import pcbnew
 from pcbnew import FromMM, VECTOR2I, EDA_ANGLE, DEGREES_T
@@ -12,63 +25,55 @@ from design import PARTS, PROJ
 ROOT = Path(__file__).resolve().parents[1]
 FP_DIR = Path("/usr/share/kicad/footprints")
 FREEROUTING = Path("/home/box/tools/freerouting/freerouting-1.9.0.jar")
-W, H = 86.0, 62.0
-HOLES = {"H1": (3.5, 3.5), "H2": (82.5, 3.5), "H3": (3.5, 58.5), "H4": (82.5, 58.5)}
+W, H = 48.0, 34.0
 
-# ref: (x, y, rot[, side])  KiCad coords, origin top-left, y down
+# ESP32-C3-MINI-1: footprint origin = centre of the pad field, courtyard y -11.0 .. +5.6,
+# antenna = y -11.0 .. about -5.35 (no pads there). Antenna edge flush with the board edge.
+MX, MY = 24.0, 11.05
+ANT = (MX - 6.6 - 2.0, 0.0, MX + 6.6 + 2.0, MY - 5.4)   # keep-out x0, y0, x1, y1
+# terminals: pin row 3.7 mm from the edge (body 7.4 mm, wire entry flush with the edge)
+JX1, JX2 = 3.7, W - 3.7
+JY = H - 7.05            # terminal centre: courtyard bottom on the bottom edge
+HOLES = {"H1": (25.0, 31.2), "H2": (W - 2.6, 2.6)}
+
+# ref: (x, y, rot)
 PLACE = {
-    # module, antenna flush with the top edge (antenna keep-out x 19..67, y 0..6)
-    "U3": (43.0, 12.75, 0),
-    "C8": (30.5, 10.0, 90), "C9": (30.5, 14.0, 90),
-    "R23": (56.5, 9.5, 0), "C10": (56.5, 11.5, 0),
-    "SW2": (61.5, 15.5, 0), "SW1": (61.5, 22.5, 0),
-    "R24": (56.5, 19.0, 0),
-    "D8": (79.0, 9.0, 0), "R25": (75.0, 9.0, 0),
-    # IR receiver, top-left corner, lens toward the top edge
-    "U7": (11.0, 4.6, 270), "R17": (15.5, 3.0, 0), "C12": (15.5, 5.0, 0),
-    # terminals
-    "J1": (5.6, 40.0, 270), "J2": (80.4, 40.0, 90),
-    "J3": (16.5, 56.6, 0),
-    "J4": (32.0, 58.35, 0),
-    "J6": (48.0, 57.5, 0), "J7": (57.5, 57.5, 0),
-    "J8": (72.0, 56.4, 0),
-    # power chain, left column
-    "F1": (16.0, 12.0, 90), "D1": (16.0, 19.5, 90), "D2": (21.0, 19.5, 90),
-    "C1": (25.0, 19.5, 90), "C2": (25.0, 14.5, 90),
-    "U1": (16.5, 27.0, 0), "C3": (16.5, 30.5, 0), "L1": (22.0, 27.0, 0),
-    "C4": (27.0, 25.0, 90), "C5": (27.0, 30.0, 90),
-    "U4": (20.0, 37.0, 0), "C6": (14.0, 35.0, 90), "C7": (26.0, 37.0, 90),
+    "U3": (MX, MY, 0),
+    # terminals (rot 270: pin 1 at the top, wire entry left; rot 90: pin 1 at the bottom, entry right)
+    "J1": (JX1, JY, 270), "J2": (JX2, JY, 90),
+    # USB-C on the right edge, opening to the right
+    "J3": (W - 3.65, 10.7, 90),
+    # input protection, top-left corner above J1
+    "C12": (3.75, 4.95, 90), "D1": (1.95, 13.5, 270), "D2": (5.7, 13.5, 270),
+    "F1": (10.5, 18.3, 180),
+    # 3V3 LDO next to the module's 3V3 pad, tab to the top
+    "U4": (11.5, 4.6, 90), "C7": (16.3, 7.6, 90), "C6": (11.6, 10.2, 0),
+    "C8": (15.6, 10.5, 0), "C9": (15.8, 12.4, 0), "R16": (15.8, 14.0, 0), "C10": (15.8, 15.6, 0),
+    "R19": (8.4, 11.2, 90),
+    # 5 V buck
+    "U1": (13.0, 22.5, 0), "C3": (16.0, 22.0, 270), "L1": (19.3, 22.4, 0),
+    "C1": (13.0, 25.8, 0), "C2": (13.0, 28.1, 0),
+    "C4": (18.4, 25.75, 0), "C5": (18.4, 28.2, 0),
+    # buttons at the bottom edge, LED under the module
+    "SW2": (12.3, 32.4, 0), "SW1": (18.3, 32.4, 0),
+    "R20": (24.0, 18.0, 0), "D8": (24.0, 19.8, 0),
+    "R18": (27.0, 18.4, 90), "R17": (28.8, 18.4, 90), "R7": (30.4, 18.3, 90),
+    # RX dividers + ESD
+    "R3": (23.5, 22.5, 0), "R4": (23.5, 24.1, 0), "R5": (27.0, 22.5, 0), "R6": (27.0, 24.1, 0),
+    "D3": (23.6, 26.0, 0), "D4": (27.1, 26.0, 0), "R2": (23.5, 27.9, 0),
+    # relay + driver
+    "K1": (34.4, 28.6, 90), "Q1": (32.3, 21.6, 0), "D7": (35.0, 17.9, 0),
+    "R13": (35.3, 21.3, 90), "R12": (37.0, 21.3, 90), "R11": (38.6, 21.3, 90), "D5": (39.3, 17.6, 0),
+    # TX buffer, top right next to the antenna keep-out
+    "U2": (35.0, 2.6, 0), "C11": (38.2, 2.6, 90), "R1": (40.0, 2.6, 90), "R8": (41.7, 2.6, 90),
+    "R9": (34.2, 6.4, 0), "R10": (34.2, 8.0, 0),
     # USB
-    "U5": (32.0, 49.0, 0), "R21": (27.0, 50.0, 90), "R22": (37.0, 50.0, 90), "D6": (24.0, 46.0, 0),
-    # UART front-end near J1 (panel) and J2 (aggregat)
-    "D3": (13.0, 44.0, 90), "R3": (16.0, 44.0, 90), "R4": (18.5, 44.0, 90),
-    "D4": (13.0, 49.5, 90), "R5": (16.0, 49.5, 90), "R6": (18.5, 49.5, 90),
-    "D5": (72.5, 44.0, 90), "R11": (72.5, 48.5, 90),
-    "U2": (62.0, 35.0, 0), "C11": (62.0, 31.5, 0), "R7": (57.5, 33.5, 90), "R1": (66.5, 35.0, 0),
-    "R8": (67.5, 32.5, 0), "R9": (57.5, 37.5, 90), "R10": (55.0, 37.5, 90),
-    # relay
-    "K1": (64.0, 42.0, 0), "Q1": (55.5, 45.0, 0), "R12": (55.5, 41.5, 0), "R13": (52.0, 45.0, 90),
-    "D7": (52.5, 48.5, 0),
-    # IR LED driver next to J7
-    "Q2": (59.5, 51.0, 0), "R14": (59.5, 48.3, 0), "R15": (63.0, 48.3, 0),
-    "R16": (66.5, 49.3, 0), "R20": (66.5, 51.4, 0),
-    # audio next to J6
-    "U6": (46.0, 45.0, 180), "R18": (42.0, 42.5, 0), "R19": (45.9, 41.4, 90),
-    "C13": (42.4, 46.0, 90), "C14": (49.5, 42.0, 90),
-    "R26": (56.5, 7.5, 0), "R27": (59.7, 7.5, 0),
-    # RGB strip: J9 on the east edge above J2, F2 between them, low-side FETs next to J9
-    "J9": (82.0, 21.0, 90), "F2": (70.2, 28.4, 0),
-    "Q5": (75.0, 16.0, 0), "Q4": (75.0, 19.75, 0), "Q3": (75.0, 23.5, 0),
-    "R31": (71.2, 15.0, 0), "R30": (71.2, 18.75, 0), "R29": (71.2, 22.5, 0),
-    "D11": (70.9, 16.9, 0), "D10": (70.9, 20.65, 0), "D9": (70.9, 24.4, 0),
-    "R34": (67.8, 16.0, 90), "R33": (67.8, 19.75, 90), "R32": (67.8, 23.5, 90),
+    "U5": (34.5, 11.6, 90), "R14": (37.3, 12.6, 90), "R15": (37.3, 8.0, 90), "D6": (34.6, 15.4, 0),
 }
 PLACE.update({k: (x, y, 0) for k, (x, y) in HOLES.items()})
-FIDS = ((10.0, 58.0), (76.0, 3.0), (5.0, 20.0))
 
-LED_NETS = ["12V_IN", "LED_12V", "LED_R", "LED_G", "LED_B"]   # up to 3 A (F2 hold)
-POWER_NETS = ["12V_FUSED", "VIN", "+5V", "SW", "IR_LED_A", "IR_LED_K",
-              "RELAY_COIL", "+3V3"]
+POWER_NETS = ["12V_IN", "12V_FUSED", "VIN", "+5V", "SW", "+3V3"]
+WIDE = 0.8          # 12V_IN / GND pass-through J1 <-> J2
 
 
 def sch_netlist():
@@ -77,12 +82,8 @@ def sch_netlist():
     net = Path("/tmp/%s.net" % PROJ)
     subprocess.run(["kicad-cli", "sch", "export", "netlist", "--format", "kicadsexpr", "-o", str(net),
                     str(ROOT / ("%s.kicad_sch" % PROJ))], check=True, capture_output=True)
-    txt = net.read_text()
     out = {}
-    for m in re.finditer(r'\(net \(code "\d+"\) \(name "([^"]*)"\)(.*?)\n\s*\)(?=\n\s*\(net |\n\s*\)\s*\n\s*\)?)', txt, re.S):
-        pass
-    # robust: walk net blocks by splitting
-    for blk in txt.split("(net (code")[1:]:
+    for blk in net.read_text().split("(net (code")[1:]:
         name = re.search(r'\(name "([^"]*)"\)', blk).group(1)
         for ref, pin in re.findall(r'\(node \(ref "([^"]+)"\) \(pin "([^"]+)"\)', blk):
             out[(ref, pin)] = name
@@ -98,6 +99,24 @@ def load_fp(fp_id):
     return fp
 
 
+def write_netclasses():
+    """KiCad 9 keeps net classes in the .kicad_pro; write them so DRC and the board agree."""
+    pro = ROOT / ("%s.kicad_pro" % PROJ)
+    d = json.loads(pro.read_text())
+    ns = d["net_settings"]
+    base = next(c for c in ns["classes"] if c["name"] == "Default")
+    base.update(track_width=0.25, clearance=0.2, via_diameter=0.6, via_drill=0.3)
+
+    def cls(name, tw, cl, vd, vdr):
+        c = dict(base); c.update(name=name, track_width=tw, clearance=cl, via_diameter=vd, via_drill=vdr, priority=0)
+        return c
+    ns["classes"] = [base, cls("Power", 0.6, 0.2, 0.8, 0.4), cls("UsbPower", 0.4, 0.2, 0.8, 0.4)]
+    ns["netclass_patterns"] = [{"netclass": "Power", "pattern": n} for n in POWER_NETS] + \
+                              [{"netclass": "UsbPower", "pattern": "VBUS"}]
+    ns["netclass_assignments"] = None
+    pro.write_text(json.dumps(d, indent=2) + "\n")
+
+
 def build():
     path = ROOT / ("%s.kicad_pcb" % PROJ)
     board = pcbnew.NewBoard(str(path))
@@ -111,6 +130,7 @@ def build():
     ds.m_HoleClearance = FromMM(0.25)
     ds.m_HoleToHoleMin = FromMM(0.3)
     ds.m_SilkClearance = FromMM(0.0)
+    ds.m_TentViasFront = True; ds.m_TentViasBack = True
     ns = ds.m_NetSettings
     dflt = ns.GetDefaultNetclass()
     dflt.SetTrackWidth(FromMM(0.25)); dflt.SetClearance(FromMM(0.2))
@@ -126,18 +146,6 @@ def build():
     usb.SetViaDiameter(FromMM(0.8)); usb.SetViaDrill(FromMM(0.4))
     ns.SetNetclass("UsbPower", usb)
     ns.SetNetclassPatternAssignment("VBUS", "UsbPower")
-    led = pcbnew.NETCLASS("Led3A")      # IPC-2221 outer 1 oz: 3 A at ~10 C rise needs ~1.2 mm
-    led.SetTrackWidth(FromMM(1.2)); led.SetClearance(FromMM(0.25))
-    led.SetViaDiameter(FromMM(1.0)); led.SetViaDrill(FromMM(0.5))
-    ns.SetNetclass("Led3A", led)
-    for n in LED_NETS:
-        ns.SetNetclassPatternAssignment(n, "Led3A")
-    aud = pcbnew.NETCLASS("Speaker")    # 0.35 mm: fits the 0.5 mm-pitch TQFN pins, ~1 A peak for a few cm
-    aud.SetTrackWidth(FromMM(0.35)); aud.SetClearance(FromMM(0.15))
-    aud.SetViaDiameter(FromMM(0.8)); aud.SetViaDrill(FromMM(0.4))
-    ns.SetNetclass("Speaker", aud)
-    for n in ("SPK_P", "SPK_N"):
-        ns.SetNetclassPatternAssignment(n, "Speaker")
 
     nets = {}
     schnet = sch_netlist()
@@ -152,6 +160,11 @@ def build():
     for ref, p in PARTS.items():
         if ref not in PLACE:
             raise SystemExit("no placement for %s" % ref)
+    for ref in PLACE:
+        if ref not in PARTS:
+            raise SystemExit("placement for unknown part %s" % ref)
+
+    for ref, p in PARTS.items():
         x, y, rot = PLACE[ref]
         fp = load_fp(p["fp"])
         lib, name = p["fp"].split(":", 1)
@@ -170,17 +183,21 @@ def build():
                 f = fp.GetFieldByName(k)
                 f.SetVisible(False); f.SetLayer(pcbnew.F_Fab)
         r = fp.Reference()
-        r.SetLayer(pcbnew.F_Fab); r.SetTextSize(VECTOR2I(FromMM(0.7), FromMM(0.7))); r.SetTextThickness(FromMM(0.1))
+        r.SetLayer(pcbnew.F_Fab); r.SetTextSize(VECTOR2I(FromMM(0.5), FromMM(0.5))); r.SetTextThickness(FromMM(0.08))
         fp.Value().SetLayer(pcbnew.F_Fab); fp.Value().SetVisible(False)
         # footprint silk -> fab; board-level labels are added by hand and DRC-checked
         for gi in list(fp.GraphicalItems()):
             if gi.GetLayer() == pcbnew.F_SilkS:
                 gi.SetLayer(pcbnew.F_Fab)
         for pad in fp.Pads():
-            if pad.HasHole() and pad.GetDrillSize().x < FromMM(0.3):   # ESP EP thermal vias -> JLC 0.3 mm
+            if pad.HasHole() and pad.GetDrillSize().x < FromMM(0.3):
                 pad.SetDrillSize(VECTOR2I(FromMM(0.3), FromMM(0.3)))
-                if pad.GetSize(pcbnew.F_Cu).x < FromMM(0.5):
-                    pad.SetSize(pcbnew.F_Cu, VECTOR2I(FromMM(0.5), FromMM(0.5)))
+        if ref in ("J1", "J2"):
+            # DORABO DB125-3.5-XXP-C-S drawing (LCSC C2757925): "PCB Hole Diameter 1.20",
+            # pin 0.50 x 0.85 (diagonal 0.99). The easyeda footprint has 1.30.
+            for pad in fp.Pads():
+                pad.SetDrillSize(VECTOR2I(FromMM(1.2), FromMM(1.2)))
+                pad.SetSize(pcbnew.F_Cu, VECTOR2I(FromMM(2.1), FromMM(2.1)))
         board.Add(fp)
         for pad in fp.Pads():
             n = pad.GetNumber()
@@ -189,28 +206,16 @@ def build():
                 want = p["pins"].get(n)
                 if want and want != schnet[(ref, n)]:
                     raise SystemExit("net mismatch %s.%s: design %s vs schematic %s" % (ref, n, want, schnet[(ref, n)]))
-        if ref in ("J1", "J2", "J3"):  # DORABO DB128L datasheet hole 1.6 mm
-            for pad in fp.Pads():
-                pad.SetDrillSize(VECTOR2I(FromMM(1.6), FromMM(1.6)))
-                pad.SetSize(pcbnew.F_Cu, VECTOR2I(FromMM(2.6), FromMM(2.6))) if hasattr(pad, "SetSize") and pad.GetSize().x < FromMM(2.6) else None
 
-    for i, (x, y) in enumerate(FIDS, 1):
-        fp = pcbnew.FootprintLoad(str(FP_DIR / "Fiducial.pretty"), "Fiducial_1mm_Mask2mm")
-        fp.SetReference("FID%d" % i); fp.SetValue("FID")
-        fp.SetBoardOnly(True); fp.SetExcludedFromBOM(True); fp.SetExcludedFromPosFiles(False)
-        fp.Reference().SetVisible(False); fp.Value().SetVisible(False)
-        fp.SetPosition(VECTOR2I(FromMM(x), FromMM(y)))
-        board.Add(fp)
-        ka = pcbnew.ZONE(board)          # keep tracks/vias/pour 1.5 mm away from the fiducial
-        ka.SetIsRuleArea(True); ka.SetDoNotAllowTracks(True); ka.SetDoNotAllowVias(True)
-        ka.SetDoNotAllowCopperPour(True); ka.SetDoNotAllowPads(False); ka.SetDoNotAllowFootprints(False)
-        ka.SetLayerSet(pcbnew.LSET.AllCuMask())
-        ka.Outline().NewOutline()
-        for k in range(16):
-            a = 2 * 3.14159265 * k / 16
-            ka.Outline().Append(FromMM(x + 1.6 * __import__("math").cos(a)), FromMM(y + 1.6 * __import__("math").sin(a)))
-        board.Add(ka)
+    def padpos(ref, num):
+        fp = board.FindFootprintByReference(ref)
+        for pd in fp.Pads():
+            if pd.GetNumber() == num:
+                p = pd.GetPosition()
+                return pcbnew.ToMM(p.x), pcbnew.ToMM(p.y)
+        raise SystemExit("no pad %s.%s" % (ref, num))
 
+    # ---- board outline
     def seg(x1, y1, x2, y2, layer=pcbnew.Edge_Cuts, w=0.1):
         s = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_SEGMENT)
         s.SetLayer(layer)
@@ -221,94 +226,130 @@ def build():
     for a, b in (((0, 0), (W, 0)), ((W, 0), (W, H)), ((W, H), (0, H)), ((0, H), (0, 0))):
         seg(*a, *b)
 
-    def silk(txt, x, y, size=1.0, rot=0, layer=pcbnew.F_SilkS):
+    # ---- antenna keep-out (module antenna + 2 mm each side), all copper
+    ka = pcbnew.ZONE(board)
+    ka.SetIsRuleArea(True); ka.SetDoNotAllowTracks(True); ka.SetDoNotAllowVias(True)
+    ka.SetDoNotAllowCopperPour(True); ka.SetDoNotAllowPads(True); ka.SetDoNotAllowFootprints(False)
+    ka.SetLayerSet(pcbnew.LSET.AllCuMask())
+    ka.SetZoneName("ANTENNA_KEEPOUT")
+    ka.Outline().NewOutline()
+    x0, y0, x1, y1 = ANT
+    for x, y in ((x0, y0 - 0.5), (x1, y0 - 0.5), (x1, y1), (x0, y1)):
+        ka.Outline().Append(FromMM(x), FromMM(y))
+    board.Add(ka)
+    # Freerouting ignores the 0.3 mm copper-to-edge rule: fence tracks/vias 0.4 mm from the edge
+    e = 0.4
+    for (xa, ya, xb, yb) in ((0, 0, W, e), (0, H - e, W, H), (0, 0, e, H), (W - e, 0, W, H)):
+        ke = pcbnew.ZONE(board)
+        ke.SetIsRuleArea(True); ke.SetDoNotAllowTracks(True); ke.SetDoNotAllowVias(True)
+        ke.SetDoNotAllowCopperPour(False); ke.SetDoNotAllowPads(False); ke.SetDoNotAllowFootprints(False)
+        ke.SetLayerSet(pcbnew.LSET.AllCuMask())
+        ke.Outline().NewOutline()
+        for x, y in ((xa, ya), (xb, ya), (xb, yb), (xa, yb)):
+            ke.Outline().Append(FromMM(x), FromMM(y))
+        board.Add(ke)
+
+    # ---- pre-routes (locked)
+    def trk(pts, layer, netname, w):
+        for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+            t = pcbnew.PCB_TRACK(board)
+            t.SetStart(VECTOR2I(FromMM(xa), FromMM(ya))); t.SetEnd(VECTOR2I(FromMM(xb), FromMM(yb)))
+            t.SetWidth(FromMM(w)); t.SetLayer(layer); t.SetNet(nets[netname]); t.SetLocked(True)
+            board.Add(t)
+
+    def via(x, y, netname, d=0.7, drill=0.35):
+        v = pcbnew.PCB_VIA(board)
+        v.SetPosition(VECTOR2I(FromMM(x), FromMM(y))); v.SetWidth(pcbnew.F_Cu, FromMM(d)); v.SetDrill(FromMM(drill))
+        v.SetNet(nets[netname]); v.SetLocked(True)
+        board.Add(v)
+
+    # USB-C: tie the two VBUS pad pairs (A4/B9 and A9/B4) behind the connector on B.Cu
+    vb = [padpos("J3", "A4"), padpos("J3", "A9")]
+    vx = vb[0][0] - 1.55
+    for (px, py) in vb:
+        trk([(px, py), (vx, py)], pcbnew.F_Cu, "VBUS", 0.4)
+        via(vx, py, "VBUS")
+    trk([(vx, vb[0][1]), (vx, vb[1][1])], pcbnew.B_Cu, "VBUS", 0.4)
+
+    # module: tie the top GND pad row (36..48, next to the antenna keep-out, unreachable for the
+    # pour) together and down to the exposed pad 49
+    top = [padpos("U3", str(n)) for n in (48, 36)]
+    trk(top, pcbnew.F_Cu, "GND", 0.4)
+    trk([(MX, top[0][1]), (MX, MY - 1.97)], pcbnew.F_Cu, "GND", 0.4)
+
+    # USB-C D+/D-: the pads are interleaved (B6 DP, A7 DN, A6 DP, B7 DN). Join DP on the inner
+    # side (under the receptacle body) and DN on the outer side, both on F.Cu, so they never cross.
+    a6, b6, a7, b7 = (padpos("J3", n) for n in ("A6", "B6", "A7", "B7"))
+    inner = a6[0] + 1.1      # pad length 1.45 -> pad end at +0.725, 0.275 mm clearance to A7
+    outer = a6[0] - 1.1
+    trk([b6, (inner, b6[1]), (inner, a6[1]), a6], pcbnew.F_Cu, "USB_DP", 0.2)
+    trk([a7, (outer, a7[1]), (outer, b7[1]), b7], pcbnew.F_Cu, "USB_DN", 0.2)
+
+    # 12V_IN and GND straight through J1 <-> J2 on B.Cu, WIDE mm.
+    # J1 (pin 1 top) and J2 (pin 1 bottom) are mirrored, so 12V passes between J2.4/J2.3 and
+    # runs down outside J2's pads (under the terminal body) to J2.1; GND enters J2.2 from the left.
+    p11, p12 = padpos("J1", "1"), padpos("J1", "2")
+    p21, p22, p23, p24 = (padpos("J2", n) for n in "1234")
+    ymid = (p24[1] + p23[1]) / 2
+    xo = p21[0] + 2.35
+    trk([p11, (p11[0] + 1.75, ymid), (p24[0] - 2.0, ymid), (p24[0], ymid), (xo, ymid), (xo, p21[1]), p21],
+        pcbnew.B_Cu, "12V_IN", WIDE)
+    trk([p12, (p22[0] - 6.0, p12[1]), (p22[0] - 2.5, p22[1]), p22], pcbnew.B_Cu, "GND", WIDE)
+
+    # ---- silk
+    def silk(txt, x, y, size=0.8, rot=0, layer=pcbnew.F_SilkS, bold=False):
         t = pcbnew.PCB_TEXT(board)
         t.SetText(txt); t.SetLayer(layer)
         t.SetPosition(VECTOR2I(FromMM(x), FromMM(y)))
-        t.SetTextSize(VECTOR2I(FromMM(size), FromMM(size))); t.SetTextThickness(FromMM(size * 0.15))
+        t.SetTextSize(VECTOR2I(FromMM(size), FromMM(size)))
+        t.SetTextThickness(FromMM(size * (0.2 if bold else 0.15)))
         t.SetTextAngle(EDA_ANGLE(rot, DEGREES_T))
         if layer == pcbnew.B_SilkS:
             t.SetMirrored(True)
         board.Add(t)
 
-    # Pre-route: tie the two USB-C VBUS pad pairs (A4/B9 left, A9/B4 right) on B.Cu, locked.
-    vb = nets["VBUS"]
-    def trk(x1, y1, x2, y2, layer, w=0.4):
-        t = pcbnew.PCB_TRACK(board)
-        t.SetStart(VECTOR2I(FromMM(x1), FromMM(y1))); t.SetEnd(VECTOR2I(FromMM(x2), FromMM(y2)))
-        t.SetWidth(FromMM(w)); t.SetLayer(layer); t.SetNet(vb); t.SetLocked(True)
-        board.Add(t)
-    def via(x, y):
-        v = pcbnew.PCB_VIA(board)
-        v.SetPosition(VECTOR2I(FromMM(x), FromMM(y))); v.SetWidth(FromMM(0.7)); v.SetDrill(FromMM(0.35))
-        v.SetNet(vb); v.SetLocked(True)
-        board.Add(v)
-    j4 = PLACE["J4"]
-    padsy = j4[1] - 4.045
-    vy = padsy - 1.75
-    for dx in (-2.45, 2.45):
-        x = j4[0] + dx
-        trk(x, padsy, x, vy, pcbnew.F_Cu)
-        via(x, vy)
-    trk(j4[0] - 2.45, vy, j4[0] + 2.45, vy, pcbnew.B_Cu)
-
-    # Pre-route: LED_12V trunk joining the D9-D11 cathodes to F2 pad 2 (0.5 mm, diode transients only)
-    l12 = nets["LED_12V"]
-    f2x = PLACE["F2"][0] + 3.3
-    trunk_x = PLACE["D11"][0] - 1.05 - 0.55
-    pts = [(trunk_x, PLACE["D11"][1]), (trunk_x, PLACE["D9"][1] + 0.9), (f2x, PLACE["D9"][1] + 0.9), (f2x, PLACE["F2"][1] - 2.0)]
-    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
-        t = pcbnew.PCB_TRACK(board)
-        t.SetStart(VECTOR2I(FromMM(x1), FromMM(y1))); t.SetEnd(VECTOR2I(FromMM(x2), FromMM(y2)))
-        t.SetWidth(FromMM(0.5)); t.SetLayer(pcbnew.F_Cu); t.SetNet(l12); t.SetLocked(True)
-        board.Add(t)
-    for d_ in ("D9", "D10", "D11"):
-        dx_, dy_, _ = PLACE[d_]
-        t = pcbnew.PCB_TRACK(board)
-        t.SetStart(VECTOR2I(FromMM(trunk_x), FromMM(dy_))); t.SetEnd(VECTOR2I(FromMM(dx_ - 1.05), FromMM(dy_)))
-        t.SetWidth(FromMM(0.5)); t.SetLayer(pcbnew.F_Cu); t.SetNet(l12); t.SetLocked(True)
-        board.Add(t)
-    # Pre-route: freewheel diode anode -> FET drain, passing between pin 1 (gate) and pin 2 (source)
-    for q, d_ in (("Q3", "D9"), ("Q4", "D10"), ("Q5", "D11")):
-        qx, qy, _ = PLACE[q]; dx_, dy_, _ = PLACE[d_]
-        nn = nets[PARTS[q]["pins"]["3"]]
-        for (x1, y1), (x2, y2) in (((dx_ + 1.05, dy_), (qx - 2.0, qy)), ((qx - 2.0, qy), (qx + 0.94, qy))):
-            t = pcbnew.PCB_TRACK(board)
-            t.SetStart(VECTOR2I(FromMM(x1), FromMM(y1))); t.SetEnd(VECTOR2I(FromMM(x2), FromMM(y2)))
-            t.SetWidth(FromMM(0.4)); t.SetLayer(pcbnew.F_Cu); t.SetNet(nn); t.SetLocked(True)
-            board.Add(t)
-
-    silk("vita-sauna-controller rev 2  frahlg/vita-sauna-re", W / 2, H - 1.2, 0.8, layer=pcbnew.B_SilkS)
-    # Terminal pin labels. Top: short names above each terminal; back: full pinout beside each pad.
-    B = pcbnew.B_SilkS
-    silk("PANEL", 5.6, 27.6, 1.0)
-    silk("AGGREGAT", 80.4, 52.4, 0.8)
-    for y, t in ((47.62, "12V"), (42.54, "GND"), (37.46, "VIT"), (32.38, "GRON")):
-        silk(t, 9.4, y, 0.9, layer=B)
-    for y, t in ((32.38, "12V"), (37.46, "GND"), (42.54, "VIT"), (47.62, "GRON")):
-        silk(t, 76.6, y, 0.9, layer=B)
-    silk("PANEL", 5.6, 27.6, 1.0, layer=B)
-    silk("AGGREGAT", 80.4, 52.4, 0.8, layer=B)
-    silk("12V  GND", 16.5, 52.6, 0.9, layer=B)
-    silk("SPK+ SPK-", 48.0, 53.4, 0.8, layer=B)
-    silk("IR (DNP)", 57.5, 53.4, 0.8, layer=B)
-    silk("RGB", 82.0, 12.6, 1.0)
-    silk("RGB", 82.0, 12.6, 1.0, layer=B)
-    for y, t in ((26.25, "+12V"), (22.75, "R"), (19.25, "G"), (15.75, "B")):
-        silk(t, 77.8, y, 0.9, layer=B)
-    silk("SCL SDA 3V3 GND", 72.0, 50.8, 0.8, layer=B)
-    silk("GAIN R19: 0R=12dB 100k=15dB open=9dB", 43.0, 31.5, 0.8, layer=B)
-    silk("IR RX", 11.0, 9.8, 0.8)
-    silk("BOOT", 61.5, 26.0, 0.8)
-    silk("RST", 61.5, 12.0, 0.8)
+    names = {"1": "12V", "2": "GND", "3": "VIT", "4": "GRON"}
+    for layer in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+        for n, nm in names.items():
+            x, y = padpos("J1", n)
+            silk(nm, LBL1, y, 0.8, 90, layer)
+            x, y = padpos("J2", n)
+            silk(nm, LBL2, y, 0.8, 90, layer)
+        silk("PANEL", JX1, PANEL_Y, 1.0, 0, layer, True)
+        silk("AGGREGAT", JX2 - 0.3, AGG_Y, 0.8, 0, layer, True)
+    for t, (x, y, s, r) in SILK_TOP.items():
+        silk(t, x, y, s, r)
+    for t, (x, y, s, r) in SILK_BOT.items():
+        silk(t, x, y, s, r, pcbnew.B_SilkS)
     board.Save(str(path))
     return board, path
+
+
+# silk positions (tuned to the placement above, checked by DRC silk_over_copper / silk_overlap)
+LBL1, LBL2 = 8.15, W - 8.15
+PANEL_Y, AGG_Y = 18.4, 18.3
+SILK_TOP = {
+    "USB": (W - 2.2, 17.2, 0.8, 0),
+    "BOOT": (18.3, 30.1, 0.8, 0),
+    "RST": (12.3, 30.1, 0.8, 0),
+    "LED": (24.0, 21.0, 0.8, 0),
+}
+SILK_BOT = {
+    "frahlg/vita-sauna-re": (24.0, 23.0, 1.0, 0),
+    "dongle rev 1": (24.0, 25.0, 1.0, 0),
+    "vit: K1 NC = bypass": (24.0, 27.0, 0.8, 0),
+}
+
+
+OIT = "0.05"   # Freerouting optimisation improvement threshold
 
 
 def autoroute(board, path, reuse=False):
     dsn = Path("/tmp/%s.dsn" % PROJ)
     ses = ROOT / "routing" / ("%s.ses" % PROJ)
     ses.parent.mkdir(exist_ok=True)
+    log = ROOT / "logs" / "freerouting.log"
+    log.parent.mkdir(exist_ok=True)
     if reuse and ses.exists():
         if not pcbnew.ImportSpecctraSES(board, str(ses)):
             raise SystemExit("SES import failed")
@@ -317,11 +358,15 @@ def autoroute(board, path, reuse=False):
         ses.unlink()
     if not pcbnew.ExportSpecctraDSN(board, str(dsn)):
         raise SystemExit("DSN export failed")
-    cmd = ["xvfb-run", "-a", "java", "-jar", str(FREEROUTING), "-de", str(dsn), "-do", str(ses), "-mp", "60"]
+    cmd = ["xvfb-run", "-a", "java", "-jar", str(FREEROUTING), "-de", str(dsn), "-do", str(ses), "-mp", "100", "-oit", OIT]
     print(" ".join(cmd))
-    subprocess.run(cmd, check=False, timeout=1500, stdout=open("/tmp/freerouting.log", "w"), stderr=subprocess.STDOUT)
+    try:   # the optimiser can stall for a long time; -oit stops it once gains get small
+        subprocess.run(cmd, check=False, timeout=600, stdout=open(log, "w"), stderr=subprocess.STDOUT)
+    except subprocess.TimeoutExpired:
+        subprocess.run(["pkill", "-f", FREEROUTING.name])
+        raise SystemExit("Freerouting timed out, see %s" % log)
     if not ses.exists():
-        raise SystemExit("Freerouting produced no SES, see /tmp/freerouting.log")
+        raise SystemExit("Freerouting produced no SES, see %s" % log)
     if not pcbnew.ImportSpecctraSES(board, str(ses)):
         raise SystemExit("SES import failed")
 
@@ -331,7 +376,7 @@ def pour(board):
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
         z = pcbnew.ZONE(board)
         z.SetLayer(layer); z.SetNet(gnd)
-        z.SetLocalClearance(FromMM(0.3))
+        z.SetLocalClearance(FromMM(0.25))
         z.SetMinThickness(FromMM(0.25))
         z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
         z.SetThermalReliefGap(FromMM(0.3)); z.SetThermalReliefSpokeWidth(FromMM(0.4))
@@ -340,36 +385,108 @@ def pour(board):
         for x, y in ((0.3, 0.3), (W - 0.3, 0.3), (W - 0.3, H - 0.3), (0.3, H - 0.3)):
             o.Append(FromMM(x), FromMM(y))
         board.Add(z)
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_NEVER)   # first fill keeps islands
     for fp in board.Footprints():
         for pad in fp.Pads():
             if pad.GetNetname() == "GND" and not pad.HasHole():
                 sz = pad.GetSize(pcbnew.F_Cu)
                 if min(sz.x, sz.y) < FromMM(1.0):
                     pad.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
-    for fp in board.Footprints():
-        for pad in fp.Pads():
             if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
                 pad.SetLocalClearance(FromMM(0.3))
     board.BuildConnectivity()
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    stitch(board, gnd)
+    for z in board.Zones():
+        if not z.GetIsRuleArea():
+            z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+    board.BuildConnectivity()
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+
+
+STITCH_PITCH = 3.5     # mm between GND stitching vias
+STITCH_VIA = (0.6, 0.3)
+
+
+def stitch(board, gnd):
+    """GND vias wherever both pours (islands included) have room, so no B.Cu island is lost.
+    The fill already keeps the zone clearance to every other net, so a via whose whole pad
+    (plus 0.1 mm) lies inside both fills is legal; holes are checked separately."""
+    fills = [z.GetFilledPolysList(z.GetLayer()) for z in board.Zones() if not z.GetIsRuleArea()]
+    holes = []
+    for fp in board.Footprints():
+        for pd in fp.Pads():
+            if pd.HasHole():
+                p = pd.GetPosition()
+                holes.append((pcbnew.ToMM(p.x), pcbnew.ToMM(p.y), pcbnew.ToMM(max(pd.GetDrillSize().x, pd.GetDrillSize().y)) / 2))
+    for t in board.GetTracks():
+        if t.Type() == pcbnew.PCB_VIA_T:
+            p = t.GetPosition()
+            holes.append((pcbnew.ToMM(p.x), pcbnew.ToMM(p.y), pcbnew.ToMM(t.GetDrillValue()) / 2))
+    keep = [(fp.GetPosition(), fp) for fp in board.Footprints() if fp.GetReference() in ("J3", "SW1", "SW2")]
+    r = STITCH_VIA[0] / 2 + 0.1
+    ring = [(r * math.cos(2 * math.pi * k / 12), r * math.sin(2 * math.pi * k / 12)) for k in range(12)] + [(0, 0)]
+    placed = []
+    x0, y0, x1, y1 = ANT
+    y = 1.0
+    while y <= H - 1.0:
+        x = 1.0
+        while x <= W - 1.0:
+            ok = not (x0 - 1 < x < x1 + 1 and y < y1 + 1)
+            ok = ok and all(math.hypot(x - a, y - b) >= STITCH_PITCH for a, b in placed)
+            ok = ok and all(math.hypot(x - a, y - b) >= hr + STITCH_VIA[1] / 2 + 0.35 for a, b, hr in holes)
+            if ok:
+                for _, fp in keep:
+                    if fp.GetCourtyard(pcbnew.F_CrtYd).Contains(VECTOR2I(FromMM(x), FromMM(y))):
+                        ok = False
+            if ok:
+                for f in fills:
+                    if not all(f.Contains(VECTOR2I(FromMM(x + dx), FromMM(y + dy))) for dx, dy in ring):
+                        ok = False
+                        break
+            if ok:
+                v = pcbnew.PCB_VIA(board)
+                v.SetPosition(VECTOR2I(FromMM(x), FromMM(y)))
+                v.SetWidth(pcbnew.F_Cu, FromMM(STITCH_VIA[0])); v.SetDrill(FromMM(STITCH_VIA[1]))
+                v.SetNet(gnd)
+                board.Add(v)
+                placed.append((x, y))
+                holes.append((x, y, STITCH_VIA[1] / 2))
+            x += 0.25
+        y += 0.25
+    print("GND stitching vias:", len(placed))
 
 
 def models(board):
-    j4 = board.FindFootprintByReference("J4")
-    ms = j4.Models()
+    j3 = board.FindFootprintByReference("J3")
+    ms = j3.Models()
     while len(ms):
         ms.pop()
     m = pcbnew.FP_3DMODEL()
     m.m_Filename = "${KIPRJMOD}/lib/lcsc.3dshapes/USB-C_SMD-TYPE-C-31-M-12_1.step"
     m.m_Offset = pcbnew.VECTOR3D(0, 1.42, 0)
     ms.append(m)
-    for fp in board.Footprints():
-        for m in fp.Models():
-            m.m_Filename = m.m_Filename.replace("lib/lcsc.3dshapes", "${KIPRJMOD}/lib/lcsc.3dshapes") \
-                if m.m_Filename.startswith("lib/") else m.m_Filename
+    # easyeda DB125 model: the library entry (rotate 180, offset 0) puts the body 5.25 mm off the
+    # pads. With rotation 0 and +5.25 mm along the pin row the body sits on the pads and the wire
+    # openings face the local +y side, where the footprint's entry arrows are (checked in renders).
+    for ref in ("J1", "J2"):
+        ms = board.FindFootprintByReference(ref).Models()
+        files = [m.m_Filename for m in ms]
+        while len(ms):
+            ms.pop()
+        for fn in files:
+            m = pcbnew.FP_3DMODEL()
+            m.m_Filename = fn
+            m.m_Rotation = pcbnew.VECTOR3D(0, 0, 0)
+            m.m_Offset = pcbnew.VECTOR3D(MODEL_DX, 0, 0)
+            ms.append(m)
+
+
+MODEL_DX = 5.25
 
 
 def main():
+    write_netclasses()
     board, path = build()
     if "--no-route" not in sys.argv:
         autoroute(board, path, reuse="--reuse-ses" in sys.argv)
@@ -377,6 +494,7 @@ def main():
     models(board)
     board.BuildConnectivity()
     board.Save(str(path))
+    write_netclasses()
     print("saved", path)
 
 
