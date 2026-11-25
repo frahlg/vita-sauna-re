@@ -1,27 +1,53 @@
-* Shared models for the Vita sauna controller simulations (ngspice 44).
-* Values from datasheets where available; otherwise marked ASSUMPTION.
+* Shared models for the vita-sauna-dongle simulations (ngspice 44).
+* Copied from ../controller/sim/models.lib and extended. Values from datasheets where
+* available; everything else is ANTAGET (see SIM.md). Parameters that run_sim.py fits
+* (PESD, SMAJ15A) are passed in as .param from the generated netlists.
 
-* AO3400A (Vth 0.65..1.45 V, Rds(on) 48 mOhm @2.5 V) - level-1 fit, not vendor model
+* AO3400A: JLC attribute Vth max 1.45 V, Rds(on) 48 mOhm @ 2.5 V, Ciss 630 pF, Crss 50 pF, Coss 75 pF.
+* Level-1 fit (ANTAGET VTO 1.05 V typ), not the vendor model.
 .model AO3400A NMOS (LEVEL=1 VTO=1.05 KP=12 LAMBDA=0.01 RD=0.02 RS=0.02 CGSO=6e-10 CGDO=8e-11 CBD=7.5e-11)
-* 1N4148W
+* 1N4148W (standard SPICE model; JLC: 1 V @ 50 mA, 75 V)
 .model D1N4148 D (IS=2.52n RS=0.568 N=1.752 BV=100 IBV=100u CJO=4p TT=20n)
-* SS34 / B5819W Schottky (approx: 0.5 V @ 3 A)
+* SS34 Schottky (JLC: 550 mV @ 3 A, 40 V). ANTAGET fit.
 .model DSS34 D (IS=3u RS=0.04 N=1.1 CJO=200p BV=40 IBV=1m)
-* SMAJ15A: VBR 16.7..18.5 V, VC 24.4 V @ 16.4 A -> RS ~ (24.4-17.6)/16.4 = 0.41 Ohm
-.model DSMAJ15A D (IS=1p RS=0.41 N=1 BV=17.6 IBV=1m CJO=1n)
-* PESD5V0S1BA (bidirectional, 35 pF) - only its capacitance matters at 9600 Bd
-* (modelled as 35 pF to GND in the netlists)
+* Body diodes (AP2114H PMOS pass element VOUT->VIN, AP63205 high-side FET SW->VIN): ANTAGET
+.model DBODY D (IS=1n N=1.5 RS=1 CJO=10p)
+* ESP32-C3 pin ESD diodes to VDD and GND: ANTAGET generic silicon junction
+.model DESP D (IS=1e-14 N=1 RS=5 CJO=1p)
+* 74AHCT1G125 output clamp diodes (TI: IOK +-20 mA abs max): ANTAGET generic junction
+.model DCLAMP D (IS=1e-14 N=1 RS=5 CJO=1p)
 
-* 74AHCT1G125: TTL input threshold 1.4 V (VIH 2.0 / VIL 0.8 V), push-pull out, OE# active low.
-* Output resistance ASSUMPTION 50 Ohm (datasheet: VOH 3.8 V @ -8 mA, VCC 4.5 V -> <= 87 Ohm).
-.subckt AHCT125 A OEN Y VCC GND
-Blog n1 GND V = V(VCC) * (0.5 + 0.5*tanh((V(A,GND)-1.4)*20))
-Rdrv n1 n2 50
+* SMAJ15A unidirectional TVS. BV/RS fitted by run_sim.py to VC 24.4 V @ 16.4 A (10/1000 us, JLC).
+.model DSMAJ15A D (IS=1p RS={SMAJ_RS} N=1 BV={SMAJ_BV} IBV=1m CJO=1n)
+* Proposal-only model (SMAJ24A), used only in an INFO run: VBR 26.7..29.5, VC 38.9 V @ 10.3 A
+* (Littelfuse SMAJ table, NOT re-read in this session -> ANTAGET)
+.model DSMAJ24A D (IS=1p RS=1.05 N=1 BV=28.1 IBV=1m CJO=600p)
+
+* PESD5V0S1BA bidirectional: two anti-series junctions, each CJO 70 pF -> 35 pF at 0 V
+* (Nexperia: Cd 35 pF typ). BV/RS fitted by run_sim.py to VCL 10 V @ 1 A and 14 V @ 12 A (8/20 us, max).
+.model DPESDH D (IS=1e-12 N=1 RS={PESD_RS} BV={PESD_BV} IBV=1m CJO=70p M=0.33 VJ=0.7)
+.subckt PESD a b
+Da m a DPESDH
+Db m b DPESDH
+.ends PESD
+
+* 74AHCT1G125: TTL input (VIH 2.0 / VIL 0.8 V -> threshold 1.4 V), push-pull out, OE# active low.
+* Output resistance parameter ROUT: TI SCLS378P VOH >= 3.8 V @ -8 mA, VCC 4.5 V -> <= 87 Ohm;
+* VOL <= 0.44 V @ 8 mA -> <= 55 Ohm. Typical value ANTAGET 50 Ohm.
+.subckt AHCT125 A OEN Y VCC GND params: ROUT=50
+Blog n1 GND V = V(VCC,GND) * (0.5 + 0.5*tanh((V(A,GND)-1.4)*20))
+Rdrv n1 n2 {ROUT}
 Sen n2 Y en GND SWEN
 Ben en GND V = 0.5 - 0.5*tanh((V(OEN,GND)-1.4)*20)
 .model SWEN SW (VT=0.5 VH=0.05 RON=0.5 ROFF=1e9)
 Cy Y GND 4p
+Dhi Y VCC DCLAMP
+Dlo GND Y DCLAMP
 .ends AHCT125
 
-* Voltage-controlled switch used for relay contacts (G6K: 100 mOhm contact)
+* Relay contacts as voltage-controlled switches (G6K: contact resistance 100 mOhm max)
 .model SWC SW (VT=0.5 VH=0.01 RON=0.1 ROFF=1e10)
+* Generic logic-controlled switch (ESP pins alive / Hi-Z), RON = ESP pin drive (ANTAGET, see SIM.md)
+.model SWE SW (VT=0.5 VH=0.05 RON=17 ROFF=1e10)
+* AP63205 UVLO: on at VIN > 3.50 V, off at < 3.06 V (datasheet: rising 3.50 typ, hysteresis 440 mV)
+.model SWUV SW (VT=3.28 VH=0.22 RON=1 ROFF=1e9)

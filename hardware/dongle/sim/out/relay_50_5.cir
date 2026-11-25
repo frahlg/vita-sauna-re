@@ -1,0 +1,25 @@
+* relay drive
+.param PESD_BV=8.7547
+.param PESD_RS=0.175976
+.param SMAJ_BV=17.6
+.param SMAJ_RS=0.399328
+.include /home/box/work/vita-sauna-re/hardware/dongle/sim/models.lib
+
+Vs v5 0 5.0
+Vg gpio 0 PWL(0 0 1m 0 1.00001m 3.3 21m 3.3 21.00001m 0)
+R12 gpio g 1000.0
+R13 g 0 100000.0
+M1 coil g 0 0 AO3400A
+Lk v5 cl 0.05
+Rk cl ci 237
+Vik ci coil 0
+D7 coil v5 D1N4148
+
+.control
+set filetype=ascii
+set wr_singlescale
+set wr_vecnames
+tran 5e-07 0.03 0 5e-07
+wrdata /home/box/work/vita-sauna-re/hardware/dongle/sim/out/relay_50_5.dat v(coil) v(g) i(Vik)
+.endc
+.end

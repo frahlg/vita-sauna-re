@@ -1,0 +1,47 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * power
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+src                                          0
+s1                                 1.03929e-20
+a12                                1.03929e-20
+iesp                                      0.08
+f12                                1.73215e-20
+vin                               -5.04244e-12
+vd2                               -5.04244e-12
+c12a                                         0
+c12b                                         0
+one1                                         1
+en                                 0.000999001
+ss                                     0.00025
+ref5                                      -0.3
+p5                                -8.09915e-18
+ref3                                    -0.375
+p3                                -5.76841e-18
+oe_chain                          -7.06193e-18
+fb_chain                          -4.85508e-18
+bref3#branch                                 0
+bref#branch                                  0
+l12esl#branch                                0
+lcab#branch                       -3.46431e-20
+vone1#branch                      -9.99001e-10
+vd2#branch                         1.44673e-23
+viesp#branch                                 0
+vs#branch                          3.46431e-20
+
+ Reference value :  1.19344e-02
+ Reference value :  2.44483e-02
+ Reference value :  3.67683e-02
+No. of Data Rows : 80051
+Note: Simulation executed from .control section 

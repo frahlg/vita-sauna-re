@@ -1,50 +1,102 @@
 #!/usr/bin/env python3
-"""FDM two-part enclosure for the Vita sauna controller (CadQuery 2.8, run with /home/box/cqvenv).
+"""FDM two-part enclosure for vita-sauna-dongle (48 x 34 mm board).
+CadQuery, run with: /home/box/cqvenv/bin/python scripts/make_case.py
 
-Print (no supports): PETG/PLA, 0.4 mm nozzle, 0.2 mm layers, ~2 mm walls, 0.2 mm fit clearance.
-  bottom: open side up (standoffs up), wall ears flat on the bed
-  lid:    roof on the bed, sleeve up
-Every cable opening is an open-top slot in the bottom wall; the lid sleeve closes the top 4 mm.
-The antenna and IR windows are plastic: the wall/roof is thinned to 1.0 mm from the inside
-(antenna) or opened (IR receiver: 10 mm roof hole over the top-view dome plus a side window), never metal.
+Design (all dimensions mm):
+  * bottom: floor + 2 mm walls, open top. Board rests on 2 screw standoffs (H1, H2) + 5 support pins.
+    The top 3 mm of the wall is a rabbet (outer 1 mm removed); the lid skirt slips over it, so the
+    outside stays flush (no overhanging lid).
+  * lid: 2 mm roof + 0.8 mm skirt. Two screw tubes go down to the board at H1/H2: one M2x8 screw per
+    tube goes lid -> board -> standoff -> M2 nut in a hex pocket in the floor underside. Two screws
+    clamp lid, board and bottom together.
+  * openings: open-top wire slots at J1 (west) and J2 (east), USB-C window at J3 (east),
+    LED light tube (D8, fits 1.75 mm clear filament as light pipe), BOOT/RST poke tubes (SW1/SW2).
+  * a small cable-tie block with a tunnel under each wire slot (outside the wall).
+  * antenna: the C3 module antenna (board north edge, x 15.4..32.6) has only plastic around it
+    (2 mm wall, 2 mm roof); the nearest screw head (H2) is ~11 mm outside the antenna keepout.
+Print without supports: bottom open side up; lid roof on the bed (the exported lid STL is already flipped).
+
+Geometry is read from the PCB (pcbnew) and the board STEP; nothing guessed except the plug overmold
+size of a typical USB-C cable (ANTAGET 12.4 x 6.5 mm).
 """
 from __future__ import annotations
-import json, sys
+import json, subprocess, sys
 from pathlib import Path
 
-sys.path.insert(0, "/home/box/cqvenv/lib/python3.13/site-packages")
 import cadquery as cq
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "case"
 OUT.mkdir(exist_ok=True)
-NAME = "vita-sauna-controller-case"
+NAME = "vita-sauna-dongle-case"
+PCB = ROOT / "vita-sauna-dongle.kicad_pcb"
+STEP = ROOT / "3d" / "vita-sauna-dongle.step"
 
-# Board (KiCad coordinates: x right, y down, origin top-left; y=0 is the antenna edge)
-BL, BW, BT = 86.0, 62.0, 1.6
-HOLES = [(3.5, 3.5), (82.5, 3.5), (3.5, 58.5), (82.5, 58.5)]
-TALLEST = 14.0          # DB128L above the board top (measured from the board STEP)
-PINS_BELOW = 3.5        # THT pins below the board bottom
 
+# ---------------------------------------------------------------- read the board (pcbnew, system python)
+PCB_QUERY = r"""
+import json, sys, pcbnew
+b = pcbnew.LoadBoard(sys.argv[1]); mm = pcbnew.ToMM
+e = b.GetBoardEdgesBoundingBox()
+d = dict(edge=[mm(e.GetLeft()), mm(e.GetTop()), mm(e.GetRight()), mm(e.GetBottom())],
+         thickness=mm(b.GetDesignSettings().GetBoardThickness()), fp={})
+for f in b.GetFootprints():
+    p = f.GetPosition(); bb = f.GetBoundingBox(False, False)
+    d["fp"][f.GetReference()] = dict(pos=[mm(p.x), mm(p.y)],
+        bbox=[mm(bb.GetLeft()), mm(bb.GetTop()), mm(bb.GetRight()), mm(bb.GetBottom())],
+        pads=[[mm(q.GetPosition().x), mm(q.GetPosition().y), mm(q.GetSize().x), mm(q.GetSize().y),
+               int(q.GetAttribute() != pcbnew.PAD_ATTRIB_SMD)] for q in f.Pads()])
+d["keepout"] = [[mm(z.GetBoundingBox().GetLeft()), mm(z.GetBoundingBox().GetTop()),
+                 mm(z.GetBoundingBox().GetRight()), mm(z.GetBoundingBox().GetBottom())]
+                for z in b.Zones() if z.GetIsRuleArea()]
+print(json.dumps(d))
+"""
+PCBD = json.loads(subprocess.run(["/usr/bin/python3", "-c", PCB_QUERY, str(PCB)],
+                                 check=True, capture_output=True, text=True).stdout)
+FP = PCBD["fp"]
+EX0, EY0, EX1, EY1 = [round(v, 2) for v in PCBD["edge"]]       # includes half edge line width
+BL, BW = round(EX1 - EX0 - 0.1, 2), round(EY1 - EY0 - 0.1, 2)  # 48.0 x 34.0
+BT = PCBD["thickness"]
+
+
+def step_extents():
+    """Per-part extents from the board STEP (STEP: x right, y = -KiCad y, z=0 board bottom)."""
+    a = cq.importers.importStep(str(STEP))
+    allbb = a.val().BoundingBox()
+    return a, allbb
+
+
+BOARD, ABB = step_extents()
+# physical extents in KiCad coordinates (x, y down), measured from the STEP:
+PHYS_X0, PHYS_X1 = ABB.xmin, ABB.xmax          # J1 body -0.05, J3 receptacle 48.23 (sticks out 0.23)
+PHYS_Y0, PHYS_Y1 = -ABB.ymax, -ABB.ymin        # 0 .. 34.30 (J2 body sticks out 0.30 at the south edge)
+PINS_BELOW = -ABB.zmin                         # 1.905 (J1/J2 THT pins below the board)
+TALLEST = ABB.zmax                             # 10.095 above board bottom (J1/J2 screw tops)
+
+# ---------------------------------------------------------------- case parameters
 WALL, FIT = 2.0, 0.2
-STANDOFF_H, STANDOFF_D = 5.0, 7.0
-HOLE_D, NUT_AF, NUT_H = 2.4, 4.0, 1.6
-CLEAR_ABOVE = TALLEST + 1.0
-INNER_L, INNER_W = BL + 2 * FIT, BW + 2 * FIT
-INNER_H = STANDOFF_H + BT + CLEAR_ABOVE
-OUTER_L, OUTER_W, OUTER_H = INNER_L + 2 * WALL, INNER_W + 2 * WALL, INNER_H + WALL
-OX, OY, OZ = WALL + FIT, WALL + FIT, WALL + STANDOFF_H   # board bottom-left corner in case coords
-BTOP = OZ + BT                                           # board top surface height
-THIN = 1.0              # antenna window thickness
-LID_LIP, LID_CLEAR = 4.0, 0.2
+FLOOR = 2.0
+STANDOFF_H = 3.0                     # board bottom 3.0 above floor: pins (1.9) clear by 1.1
+CLEAR_TOP = 1.0                      # roof above the tallest part
+RAB_H, RAB_T = 3.0, 1.0              # rabbet height, outer wall part removed
+SKIRT_T, SKIRT_GAP = RAB_T - FIT, 0.2  # 0.8 mm skirt, 0.2 mm fit (side) / 0.2 mm (vertical)
+
+IX0, IX1 = PHYS_X0 - FIT, PHYS_X1 + FIT        # interior in KiCad x
+IY0, IY1 = PHYS_Y0 - FIT, PHYS_Y1 + FIT        # interior in KiCad y
+INNER_L, INNER_W = round(IX1 - IX0, 2), round(IY1 - IY0, 2)
+OUTER_L, OUTER_W = INNER_L + 2 * WALL, INNER_W + 2 * WALL
+OZ = FLOOR + STANDOFF_H                        # board bottom height in case
+BTOP = OZ + BT
+OH = round(OZ + TALLEST + CLEAR_TOP, 2)        # bottom part height = roof underside
+TOTAL_H = OH + WALL
 
 
-def X(x):               # board x -> case X
-    return OX + x
+def X(x):            # KiCad x -> case X
+    return WALL + (x - IX0)
 
 
-def Y(y):               # board y (down) -> case Y (up); antenna edge is case north
-    return OY + (BW - y)
+def Y(y):            # KiCad y (down) -> case Y (up); board north edge (antenna) = case +Y
+    return WALL + (IY1 - y)
 
 
 def box(x0, y0, z0, x1, y1, z1):
@@ -52,102 +104,166 @@ def box(x0, y0, z0, x1, y1, z1):
             .translate((min(x0, x1), min(y0, y1), min(z0, z1))))
 
 
-# Openings, in board coordinates (x range or y range), measured from footprint courtyards
-SLOTS_SOUTH = {          # board y = 62 edge (case south): J3, USB-C, J6+J7, J8
-    "J3 12V AUX": (10.2, 22.2, BTOP + 1.0),
-    "J4 USB-C": (25.5, 38.5, BTOP - 2.0),     # plug overmold ~12.4 x 6.5 mm, centred 1.6 mm above board
-    "J6 SPK + J7 IR-LED": (43.4, 62.1, BTOP + 1.0),
-    "J8 Grove": (64.9, 79.1, BTOP + 1.0),
-}
-SLOT_WEST = ("J1 PANEL", 28.2, 51.3, BTOP + 1.0)    # board y range
-SLOT_EAST = ("J9 RGB + J2 AGGREGAT", 13.0, 51.8, BTOP + 1.0)   # one slot: J9 y 13.5..28.1, J2 y 29.7..50.9
-IR_WIN = (7.5, 14.5, BTOP - 0.5)                    # side window in the north wall next to U7
-IR_ROOF = (11.6, 4.6, 10.0)                         # U7 is a top-view receiver: dome centre, roof hole dia
-ANT_WIN_X = (30.0, 56.0)                            # module antenna x 34..52 + 4 mm
-LED = (79.0, 9.0)
-BUTTONS = {"RESET": (61.5, 15.5), "BOOT": (61.5, 22.5)}
+def cyl(cx, cy, z0, z1, d):
+    return cq.Workplane("XY").workplane(offset=z0).center(cx, cy).circle(d / 2).extrude(z1 - z0)
+
+
+def pad_span(ref, axis):
+    """min/max centre coordinate of the THT pads of a footprint along axis 0=x/1=y."""
+    v = [p[axis] for p in FP[ref]["pads"] if p[4]]
+    return min(v), max(v)
+
+
+# ---------------------------------------------------------------- features (KiCad coordinates)
+H1, H2 = FP["H1"]["pos"], FP["H2"]["pos"]
+J1Y = pad_span("J1", 1)          # 21.7 .. 32.2
+J2Y = pad_span("J2", 1)
+PITCH = 3.5
+WIRE_Z0 = OZ + 2.6               # slot bottom: wire entry is 3.1..4.8 above board bottom (side render)
+SLOT_J1 = (J1Y[0] - PITCH / 2 - 0.2, J1Y[1] + PITCH / 2 - 0.1)    # y range
+SLOT_J2 = (J2Y[0] - PITCH / 2 - 0.2, J2Y[1] + PITCH / 2 - 0.1)
+J3 = FP["J3"]["pos"]                                             # (44.35, 10.70), receptacle on top
+USB_ZC = OZ + (0.74 + 4.85) / 2                                  # receptacle z 0.74..4.85 (STEP)
+USB_W, USB_H, USB_R = 12.8, 7.0, 1.5                             # ANTAGET plug overmold 12.4 x 6.5 + margin
+LED = FP["D8"]["pos"]                                            # (24.0, 19.8), top 2.7 above board bottom
+LED_TOP = OZ + 2.7
+SW = {"RST (SW2)": FP["SW2"]["pos"], "BOOT (SW1)": FP["SW1"]["pos"]}
+SW_TOP = OZ + 3.54
+SUPPORT_PINS = [(2.5, 2.5), (2.5, 15.0), (12.0, 27.0), (24.0, 10.0), (46.2, 18.4)]   # bottom side is bare
+STANDOFF_D, HOLE_D, NUT_AF, NUT_H = 5.0, 2.3, 4.0, 1.6
+TUBE_OD, TUBE_BORE, BASE_OD, BASE_H, BASE_HOLE = 5.6, 4.2, 4.6, 1.5, 2.4
+TIE_OUT, TIE_W, TIE_H = 5.0, 3.0, 1.6     # cable-tie block depth, tunnel size (2.5 mm ties)
 
 
 def bottom():
-    body = box(0, 0, 0, OUTER_L, OUTER_W, OUTER_H)
-    body = body.cut(box(WALL, WALL, WALL, WALL + INNER_L, WALL + INNER_W, OUTER_H + 1))
-    top = OUTER_H + 0.5
-    for x0, x1, z0 in SLOTS_SOUTH.values():
-        body = body.cut(box(X(x0), -0.5, z0, X(x1), WALL + 0.5, top))
-    _, y0, y1, z0 = SLOT_WEST
-    body = body.cut(box(-0.5, Y(y1), z0, WALL + 0.5, Y(y0), top))
-    _, y0, y1, z0 = SLOT_EAST
-    body = body.cut(box(OUTER_L - WALL - 0.5, Y(y1), z0, OUTER_L + 0.5, Y(y0), top))
-    x0, x1, z0 = IR_WIN
-    body = body.cut(box(X(x0), OUTER_W - WALL - 0.5, z0, X(x1), OUTER_W + 0.5, top))
-    # antenna: north wall thinned to THIN from the inside (vertical cut, prints without support)
-    body = body.cut(box(X(ANT_WIN_X[0]), OUTER_W - WALL - 0.01, BTOP - 1.0, X(ANT_WIN_X[1]), OUTER_W - THIN, top))
-    for hx, hy in HOLES:
+    body = box(0, 0, 0, OUTER_L, OUTER_W, OH)
+    body = body.cut(box(WALL, WALL, FLOOR, WALL + INNER_L, WALL + INNER_W, OH + 1))
+    # rabbet: remove the outer RAB_T of the wall in the top RAB_H
+    ring = box(-1, -1, OH - RAB_H, OUTER_L + 1, OUTER_W + 1, OH + 1).cut(
+        box(RAB_T, RAB_T, OH - RAB_H - 1, OUTER_L - RAB_T, OUTER_W - RAB_T, OH + 2))
+    body = body.cut(ring)
+    top = OH + 1
+    # wire slots (open top; the lid skirt closes the top 3 mm)
+    body = body.cut(box(-1, Y(SLOT_J1[1]), WIRE_Z0, WALL + 0.5, Y(SLOT_J1[0]), top))
+    body = body.cut(box(OUTER_L - WALL - 0.5, Y(SLOT_J2[1]), WIRE_Z0, OUTER_L + 1, Y(SLOT_J2[0]), top))
+    # USB-C window, rounded rectangle in the east wall
+    usb = (cq.Workplane("YZ").workplane(offset=OUTER_L - WALL - 0.5).center(Y(J3[1]), USB_ZC)
+           .rect(USB_W, USB_H).extrude(WALL + 1).edges("|X").fillet(USB_R))
+    body = body.cut(usb)
+    # cable-tie blocks under the wire slots, tunnel along Y
+    for (y0, y1), x_wall, sgn in ((SLOT_J1, 0.0, -1), (SLOT_J2, OUTER_L, 1)):
+        blk = box(x_wall, Y(y1), 0, x_wall + sgn * TIE_OUT, Y(y0), WIRE_Z0)
+        xc = x_wall + sgn * (TIE_OUT / 2 + 0.2)
+        tun = box(xc - TIE_W / 2, Y(y1) - 1, WIRE_Z0 - 1.6 - TIE_H, xc + TIE_W / 2, Y(y0) + 1, WIRE_Z0 - 1.6)
+        body = body.union(blk).cut(tun)
+    # standoffs with M2 nut pocket from below
+    for hx, hy in (H1, H2):
         cx, cy = X(hx), Y(hy)
-        body = body.union(cq.Workplane("XY").workplane(offset=WALL - 0.01).center(cx, cy)
-                          .circle(STANDOFF_D / 2).extrude(STANDOFF_H + 0.01))
-        body = body.cut(cq.Workplane("XY").center(cx, cy).circle(HOLE_D / 2).extrude(OZ + 0.5))
-        body = body.cut(cq.Workplane("XY").workplane(offset=OZ - NUT_H).center(cx, cy)
-                        .polygon(6, (NUT_AF + 0.3) * 2 / 3 ** 0.5).extrude(NUT_H + 0.5))
-    # wall ears on the west and east sides, flat on the bed, 4.5 mm holes
-    for x, sgn in ((0.0, -1), (OUTER_L, 1)):
-        for yc in (10.0, OUTER_W - 10.0):
-            ear = box(x, yc - 7, 0, x + sgn * 11, yc + 7, WALL)
-            hole = cq.Workplane("XY").center(x + sgn * 6, yc).circle(2.25).extrude(WALL + 1)
-            body = body.union(ear).cut(hole)
+        body = body.union(cyl(cx, cy, FLOOR - 0.01, OZ, STANDOFF_D))
+        body = body.cut(cyl(cx, cy, -1, OZ + 1, HOLE_D))
+        body = body.cut(cq.Workplane("XY").workplane(offset=-0.01).center(cx, cy)
+                        .polygon(6, (NUT_AF + 0.3) * 2 / 3 ** 0.5).extrude(NUT_H + 0.2 + 0.01))
+    for px, py in SUPPORT_PINS:
+        body = body.union(cyl(X(px), Y(py), FLOOR - 0.01, OZ, 3.0))
     return body
 
 
-def lid():
-    """Cap: roof on the bed, sleeve LID_LIP high over the bottom's rim. Built roof-down (z=0 roof)."""
-    il, iw = OUTER_L + 2 * LID_CLEAR, OUTER_W + 2 * LID_CLEAR
-    ol, ow = il + 2 * WALL, iw + 2 * WALL
-    body = box(0, 0, 0, ol, ow, WALL + LID_LIP)
-    body = body.cut(box(WALL, WALL, WALL, WALL + il, WALL + iw, WALL + LID_LIP + 1))
-    # mapping: lid printed roof-down, so it is the case top mirrored in X when flipped on.
-    # Lid coordinates of a case point (X, Y): (ol - (WALL + LID_CLEAR + X), WALL + LID_CLEAR + Y)
-    def L(xc, yc):
-        return ol - (WALL + LID_CLEAR + xc), WALL + LID_CLEAR + yc
-    # antenna window: roof thinned to THIN from the inside over board y 0..9
-    ax0, ay0 = L(X(ANT_WIN_X[0]), Y(9.0))
-    ax1, ay1 = L(X(ANT_WIN_X[1]), OUTER_W)
-    body = body.cut(box(ax0, ay0, THIN, ax1, ay1 - 0.01, WALL + 0.01))
-    # status LED light hole and BOOT/RESET poke holes
-    for (bx, by), d in [((IR_ROOF[0], IR_ROOF[1]), IR_ROOF[2]), (LED, 3.0)] + [(p, 2.6) for p in BUTTONS.values()]:
-        lx, ly = L(X(bx), Y(by))
-        body = body.cut(cq.Workplane("XY").center(lx, ly).circle(d / 2).extrude(WALL + 0.5).translate((0, 0, -0.2)))
-    # labels engraved 0.4 mm into the outer (bed) face would need mirrored text; skipped on purpose
-    return body, ol, ow
+def lid_in_place():
+    """Lid in assembled position (case coordinates)."""
+    roof = box(0, 0, OH, OUTER_L, OUTER_W, OH + WALL)
+    skirt = box(0, 0, OH - RAB_H + SKIRT_GAP, OUTER_L, OUTER_W, OH + 0.01).cut(
+        box(SKIRT_T, SKIRT_T, OH - RAB_H, OUTER_L - SKIRT_T, OUTER_W - SKIRT_T, OH + 1))
+    lid = roof.union(skirt)
+    interior = box(WALL + 0.01, WALL + 0.01, OZ, WALL + INNER_L - 0.01, WALL + INNER_W - 0.01, OH + 0.01)
+    # screw tubes at H1/H2: base presses on the board top, head sits on the base
+    for hx, hy in (H1, H2):
+        cx, cy = X(hx), Y(hy)
+        t = cyl(cx, cy, BTOP, BTOP + BASE_H + 0.01, BASE_OD).union(
+            cyl(cx, cy, BTOP + BASE_H, OH + 0.01, TUBE_OD)).intersect(interior)
+        lid = lid.union(t)
+        lid = lid.cut(cyl(cx, cy, BTOP - 1, OH + WALL + 1, BASE_HOLE))
+        lid = lid.cut(cyl(cx, cy, BTOP + BASE_H, OH + WALL + 1, TUBE_BORE))
+    # LED light tube (1.75 mm clear filament fits as a light pipe), stops 1.7 mm above the LED
+    lx, ly = X(LED[0]), Y(LED[1])
+    lid = lid.union(cyl(lx, ly, LED_TOP + 1.7, OH + 0.01, 4.0)).cut(cyl(lx, ly, LED_TOP, OH + WALL + 1, 2.2))
+    # BOOT/RST poke tubes (paper clip / SIM tool), stop 0.8 mm above the button
+    for sx, sy in SW.values():
+        cx, cy = X(sx), Y(sy)
+        lid = lid.union(cyl(cx, cy, SW_TOP + 0.8, OH + 0.01, 3.6)).cut(cyl(cx, cy, SW_TOP, OH + WALL + 1, 1.6))
+    return lid
+
+
+def board_in_case():
+    # STEP origin = board top-left, y negative (= -KiCad y), z=0 board bottom
+    return BOARD.translate((X(0), Y(0), OZ))
+
+
+def interference(a, b):
+    try:
+        return round(a.intersect(b).val().Volume(), 3)
+    except Exception:
+        return 0.0
 
 
 def main():
     b = bottom()
-    l, ol, ow = lid()
-    # assembled: flip lid onto the bottom
-    lid_on = (l.rotate((0, 0, 0), (0, 1, 0), 180)
-              .translate((ol - WALL - LID_CLEAR, -(WALL + LID_CLEAR), OUTER_H + WALL)))
-    for part, n in ((b, "bottom"), (l, "lid")):
-        cq.exporters.export(part, str(OUT / ("%s-%s.step" % (NAME, n))))
-        cq.exporters.export(part, str(OUT / ("%s-%s.stl" % (NAME, n))), tolerance=0.05, angularTolerance=0.2)
-    asm = b.union(lid_on)
-    cq.exporters.export(asm, str(OUT / ("%s-assembly.step" % NAME)))
-    cq.exporters.export(asm, str(OUT / ("%s-assembly.stl" % NAME)), tolerance=0.05, angularTolerance=0.2)
-    lid_on_stl = Path("/tmp/%s-lid-in-place.stl" % NAME)
-    cq.exporters.export(lid_on, str(lid_on_stl), tolerance=0.05, angularTolerance=0.2)
-    # board placed in the case (board STEP has origin at board top-left, y negative, z=0 board bottom)
-    brd = ROOT / "3d" / "vita-sauna-controller.step"
-    if brd.exists():
-        pcb = cq.importers.importStep(str(brd)).translate((OX, OY + BW, OZ))
-        # render-only (45 MB with all part models), kept out of git
-        cq.exporters.export(pcb, "/tmp/board-in-case.stl", tolerance=0.1, angularTolerance=0.3)
-    bb = b.val().BoundingBox()
-    dims = dict(outer_bottom_mm=[OUTER_L, OUTER_W, OUTER_H], with_ears_mm=[round(bb.xlen, 1), round(bb.ylen, 1)],
-                lid_outer_mm=[ol, ow, WALL + LID_LIP], assembled_height_mm=OUTER_H + WALL,
-                wall=WALL, fit=FIT, standoff=STANDOFF_H, board_origin_in_case_mm=[OX, OY, OZ],
-                board_top_z=BTOP, antenna_window_thickness=THIN,
-                slots=dict(south=SLOTS_SOUTH, west=SLOT_WEST, east=SLOT_EAST, ir=IR_WIN))
+    l = lid_in_place()
+    pcb = board_in_case()
+    # print orientation of the lid: flip around X, roof on the bed
+    l_print = l.rotate((0, 0, 0), (1, 0, 0), 180)
+    bb = l_print.val().BoundingBox()
+    l_print = l_print.translate((-bb.xmin, -bb.ymin, -bb.zmin))
+
+    for part, n in ((b, "bottom"), (l_print, "lid")):
+        cq.exporters.export(part, str(OUT / f"{NAME}-{n}.step"))
+        cq.exporters.export(part, str(OUT / f"{NAME}-{n}.stl"), tolerance=0.02, angularTolerance=0.15)
+    asm = cq.Assembly(name=NAME)
+    asm.add(b, name="bottom", color=cq.Color(0.22, 0.24, 0.27))
+    asm.add(l, name="lid", color=cq.Color(0.85, 0.86, 0.88))
+    asm.save(str(OUT / f"{NAME}-assembly.step"))
+    cq.exporters.export(b.union(l), str(OUT / f"{NAME}-assembly.stl"), tolerance=0.02, angularTolerance=0.15)
+    # render helpers (not part of the deliverable)
+    tmp = Path("/tmp/dongle-case"); tmp.mkdir(exist_ok=True)
+    cq.exporters.export(l, str(tmp / "lid-in-place.stl"), tolerance=0.02, angularTolerance=0.15)
+
+    # collision check against the board STEP (all parts, incl. THT pins)
+    sol = pcb.solids().vals()
+    hits = {}
+    bbx, lbx = b.val().BoundingBox(), l.val().BoundingBox()
+    for i, s in enumerate(sol):
+        sb = s.BoundingBox()
+        for nm, part, pb in (("bottom", b, bbx), ("lid", l, lbx)):
+            v = interference(part, cq.Workplane().add(s))
+            if v > 0.001:
+                hits.setdefault(nm, []).append(dict(solid=i, vol_mm3=v, bbox=[round(sb.xmin, 2), round(sb.ymin, 2),
+                                                                                round(sb.zmin, 2), round(sb.xmax, 2),
+                                                                                round(sb.ymax, 2), round(sb.zmax, 2)]))
+    bbb = b.val().BoundingBox()
+    dims = dict(
+        source="scripts/make_case.py (CadQuery), board data from vita-sauna-dongle.kicad_pcb + 3d/vita-sauna-dongle.step",
+        board_mm=[BL, BW, BT],
+        board_physical_extent_kicad_mm=dict(x=[round(PHYS_X0, 2), round(PHYS_X1, 2)], y=[round(PHYS_Y0, 2), round(PHYS_Y1, 2)],
+                                            pins_below=round(PINS_BELOW, 2), tallest_above_board_bottom=round(TALLEST, 2)),
+        inner_mm=[INNER_L, INNER_W, round(OH - FLOOR, 2)],
+        outer_box_mm=[OUTER_L, OUTER_W, TOTAL_H],
+        outer_with_tie_blocks_mm=[round(bbb.xlen, 2), round(bbb.ylen, 2), TOTAL_H],
+        bottom_height_mm=OH, lid_mm=[OUTER_L, OUTER_W, WALL + RAB_H - SKIRT_GAP],
+        wall=WALL, floor=FLOOR, fit=FIT, rabbet=[RAB_H, RAB_T], lid_skirt=SKIRT_T,
+        board_bottom_z=OZ, board_top_z=BTOP, board_origin_in_case_mm=[X(0), Y(0), OZ],
+        screws="2 x M2x8 (DIN 912/ISO 7380) + 2 x M2 nut, lid tube -> board H1/H2 -> standoff -> nut pocket under the floor",
+        openings=dict(
+            west_J1_slot=dict(kicad_y=[round(v, 2) for v in SLOT_J1], z_from=WIRE_Z0, z_to_under_lid=OH - RAB_H + SKIRT_GAP),
+            east_J2_slot=dict(kicad_y=[round(v, 2) for v in SLOT_J2], z_from=WIRE_Z0, z_to_under_lid=OH - RAB_H + SKIRT_GAP),
+            east_usb_c=dict(center_kicad_y=J3[1], center_z=round(USB_ZC, 2), w=USB_W, h=USB_H, r=USB_R),
+            led_light_tube=dict(kicad=LED, hole_d=2.2, tube_od=4.0, tube_bottom_z=round(LED_TOP + 1.7, 2)),
+            poke_holes={k: dict(kicad=v, hole_d=1.6, tube_od=3.6, tube_bottom_z=round(SW_TOP + 0.8, 2)) for k, v in SW.items()},
+            cable_tie_tunnels=dict(w=TIE_W, h=TIE_H, block_out=TIE_OUT, note="2.5 mm cable ties")),
+        antenna="module antenna at board north edge (keepout x 15.4..32.6, y -0.5..5.65): only 2 mm PETG/PLA wall + 2 mm roof; nearest screw/nut H2 at x 45.4",
+        collisions_with_board_step=hits,
+    )
     (OUT / "dimensions.json").write_text(json.dumps(dims, indent=1, ensure_ascii=False))
-    print(json.dumps(dims["outer_bottom_mm"]), dims["with_ears_mm"], dims["assembled_height_mm"])
+    print("outer", dims["outer_box_mm"], "with tie blocks", dims["outer_with_tie_blocks_mm"])
+    print("collisions", json.dumps(hits))
 
 
 if __name__ == "__main__":

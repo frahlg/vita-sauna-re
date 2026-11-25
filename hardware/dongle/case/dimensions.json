@@ -1,0 +1,119 @@
+{
+ "source": "scripts/make_case.py (CadQuery), board data from vita-sauna-dongle.kicad_pcb + 3d/vita-sauna-dongle.step",
+ "board_mm": [
+  48.0,
+  34.0,
+  1.6
+ ],
+ "board_physical_extent_kicad_mm": {
+  "x": [
+   -0.05,
+   48.23
+  ],
+  "y": [
+   -0.0,
+   34.3
+  ],
+  "pins_below": 1.91,
+  "tallest_above_board_bottom": 10.1
+ },
+ "inner_mm": [
+  48.68,
+  34.7,
+  14.09
+ ],
+ "outer_box_mm": [
+  52.68,
+  38.7,
+  18.09
+ ],
+ "outer_with_tie_blocks_mm": [
+  62.68,
+  38.7,
+  18.09
+ ],
+ "bottom_height_mm": 16.09,
+ "lid_mm": [
+  52.68,
+  38.7,
+  4.8
+ ],
+ "wall": 2.0,
+ "floor": 2.0,
+ "fit": 0.2,
+ "rabbet": [
+  3.0,
+  1.0
+ ],
+ "lid_skirt": 0.8,
+ "board_bottom_z": 5.0,
+ "board_top_z": 6.6,
+ "board_origin_in_case_mm": [
+  2.2500000000000013,
+  36.50000000000003,
+  5.0
+ ],
+ "screws": "2 x M2x8 (DIN 912/ISO 7380) + 2 x M2 nut, lid tube -> board H1/H2 -> standoff -> nut pocket under the floor",
+ "openings": {
+  "west_J1_slot": {
+   "kicad_y": [
+    19.75,
+    33.85
+   ],
+   "z_from": 7.6,
+   "z_to_under_lid": 13.29
+  },
+  "east_J2_slot": {
+   "kicad_y": [
+    19.75,
+    33.85
+   ],
+   "z_from": 7.6,
+   "z_to_under_lid": 13.29
+  },
+  "east_usb_c": {
+   "center_kicad_y": 10.7,
+   "center_z": 7.79,
+   "w": 12.8,
+   "h": 7.0,
+   "r": 1.5
+  },
+  "led_light_tube": {
+   "kicad": [
+    24.0,
+    19.8
+   ],
+   "hole_d": 2.2,
+   "tube_od": 4.0,
+   "tube_bottom_z": 9.4
+  },
+  "poke_holes": {
+   "RST (SW2)": {
+    "kicad": [
+     12.3,
+     32.4
+    ],
+    "hole_d": 1.6,
+    "tube_od": 3.6,
+    "tube_bottom_z": 9.34
+   },
+   "BOOT (SW1)": {
+    "kicad": [
+     18.3,
+     32.4
+    ],
+    "hole_d": 1.6,
+    "tube_od": 3.6,
+    "tube_bottom_z": 9.34
+   }
+  },
+  "cable_tie_tunnels": {
+   "w": 3.0,
+   "h": 1.6,
+   "block_out": 5.0,
+   "note": "2.5 mm cable ties"
+  }
+ },
+ "antenna": "module antenna at board north edge (keepout x 15.4..32.6, y -0.5..5.65): only 2 mm PETG/PLA wall + 2 mm roof; nearest screw/nut H2 at x 45.4",
+ "collisions_with_board_step": {}
+}

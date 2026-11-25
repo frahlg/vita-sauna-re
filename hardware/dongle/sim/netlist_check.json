@@ -1,7 +1,7 @@
 {
  "expected_pins": 197,
  "schematic_pins": 197,
- "pcb_pins": 0,
+ "pcb_pins": 197,
  "nets": 33,
  "invariants": {
   "panel and TX never share a node": true,
@@ -19,5 +19,5 @@
  },
  "errors": [],
  "passed": true,
- "mode": "schematic-only"
+ "mode": "schematic+pcb"
 }

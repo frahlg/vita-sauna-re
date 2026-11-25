@@ -1,0 +1,18 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * ghost
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+No. of Data Rows : 1
+v(p3) = 1.068839e+00
+v(p5) = 5.729516e-01
+v(vit_agg) = 4.910719e+00
+i(vik) = 4.100609e-04
+i(vpan) = -4.05745e-04
+i(vgr) = -3.17322e-04
+Note: Simulation executed from .control section 

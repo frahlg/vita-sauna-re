@@ -1,0 +1,38 @@
+* ESD agg1k
+.param PESD_BV=8.7547
+.param PESD_RS=0.175976
+.param SMAJ_BV=17.6
+.param SMAJ_RS=0.399328
+.include /home/box/work/vita-sauna-re/hardware/dongle/sim/models.lib
+Vp3 p3s 0 3.3
+Rp3 p3s p3 0.05
+Cp3 p3 0 10u
+Vp5 p5s 0 5
+Rp5 p5s p5 0.05
+Cp5 p5 0 10u
+Besd 0 vit_agg I = time > 0 ? 30*1.03776*(exp(-time/8.21685e-08)-exp(-time/4.95558e-10)) : 0
+Rgun vit_agg 0 330
+Vtv vit_agg tvn 0
+XD5 tvn 0 PESD
+R11 vit_agg p5 47000
+Sno vit_agg txdrv one 0 SWC
+Vone one 0 1
+R1 txdrv tx5i 1000
+Vie tx5i tx5 0
+Vtx tx3 0 3.3
+Voen oen 0 0
+X2 tx3 oen tx5 p5 0 AHCT125 ROUT=50
+Ccaa vit_agg 0 100p
+Lca vit_agg ca_m 1u
+Rca ca_m afar 0.1
+Ccab afar 0 100p
+Ragg afar p5 10k
+
+.control
+set filetype=ascii
+set wr_singlescale
+set wr_vecnames
+tran 2e-11 4e-07 0 2e-11
+wrdata /home/box/work/vita-sauna-re/hardware/dongle/sim/out/esd_agg1k.dat v(vit_agg) i(Vtv) i(Vie) v(tx5)
+.endc
+.end
