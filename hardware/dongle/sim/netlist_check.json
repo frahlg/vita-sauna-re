@@ -6,9 +6,11 @@
  "invariants": {
   "panel and TX never share a node": true,
   "aggregate white is relay COM A": true,
-  "NC contact goes to panel white": true,
+  "rest: panel white reaches aggregate via NC_A": true,
   "buffer OE# pulled up to 5V": true,
-  "OE# only pulled low by contact B NO": true,
+  "rest: OE# not pulled low (only NO_B)": true,
+  "coil polarity: + to +5V, - to Q1 drain": true,
+  "K1 matches datasheet (sim/datasheet_relay_pins.json)": true,
   "relay gate pulled down": true,
   "flyback across coil": true,
   "green line straight through": true,

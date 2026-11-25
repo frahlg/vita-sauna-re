@@ -95,7 +95,7 @@ SIM_COPY = {
 }
 SIM_MPN = {
     "F1": ("1812L110/33MR", {"12V_IN", "12V_FUSED"}), "D1": ("SS34", {"12V_FUSED", "VIN"}),
-    "D2": ("SMAJ15A", {"VIN", "GND"}), "D3": ("PESD5V0S1BA,115", {"VIT_PANEL", "GND"}),
+    "D2": ("SMAJ18A", {"VIN", "GND"}), "D3": ("PESD5V0S1BA,115", {"VIT_PANEL", "GND"}),
     "D4": ("PESD5V0S1BA,115", {"GRON", "GND"}), "D5": ("PESD5V0S1BA,115", {"VIT_AGG", "GND"}),
     "D7": ("1N4148W", {"+5V", "RELAY_COIL"}), "Q1": ("AO3400A", {"RELAY_G", "GND", "RELAY_COIL"}),
     "U1": ("AP63205WU-7", {"+5V", "VIN", "GND", "SW", "BST"}), "U4": ("AP2114H-3.3TRG1", {"GND", "+3V3", "+5V"}),
@@ -103,8 +103,37 @@ SIM_MPN = {
     "K1": ("G6K-2F-Y-5V", {"+5V", "RELAY_COIL", "VIT_AGG", "VIT_PANEL", "TX_DRV", "GND", "TX_OE_N"}),
     "U3": ("ESP32-C3-MINI-1-N4", None),
 }
-# relay pin roles (G6K top view, design.py comment): 3 COM_A, 4 NC_A, 2 NO_A, 6 COM_B, 7 NO_B
-SIM_RELAY_PINS = {"3": "VIT_AGG", "4": "VIT_PANEL", "2": "TX_DRV", "6": "GND", "7": "TX_OE_N", "1": "+5V", "8": "RELAY_COIL"}
+# K1 (steg 10). Pin roles from the Omron datasheet, kept in sim/datasheet_relay_pins.json (hand-written,
+# page 6 G6K-2F-Y top view): 1 coil+, 8 coil-, A: 3 COM / 2 NC / 4 NO, B: 6 COM / 7 NC / 5 NO.
+# Until steg 9 this table had NC/NO swapped (4/5 as NC) like design.py, so the simulation agreed with the
+# wrong board. Now: SIM_RELAY_PINS is this script's own copy, compared with design.py AND with the
+# datasheet file; and the relay contacts in every netlist are generated from design.py's K1 pins via the
+# datasheet roles (k1_contacts), so a swapped pin changes what the simulation sees.
+DS_RELAY = json.loads((HERE / "datasheet_relay_pins.json").read_text())
+SIM_RELAY_PINS = {"1": "+5V", "8": "RELAY_COIL", "3": "VIT_AGG", "2": "VIT_PANEL", "4": "TX_DRV",
+                  "6": "GND", "7": None, "5": "TX_OE_N"}
+
+
+def k1_contacts(nodes, nc_ctl, no_ctl, tag="K"):
+    """SPICE switches for K1's two changeover poles. nodes: design net -> SPICE node for the nets that
+    exist in this netlist. Each pole: COM-NC closed when v(nc_ctl) > 0.5, COM-NO when v(no_ctl) > 0.5.
+    Which pad is COM/NC/NO comes from the datasheet file, which net sits on that pad from design.py.
+    A net that this netlist does not model becomes an isolated node (1 GOhm to ground)."""
+    P, pins = DS_RELAY["pins"], PARTS["K1"]["pins"]
+    out, floating = [], set()
+
+    def node(role):
+        net = pins[P[role]]
+        if net in nodes:
+            return nodes[net]
+        n = "k1%s_p%s" % (tag.lower(), P[role]); floating.add(n)
+        return n
+    for pole in "AB":
+        com = node("COM_" + pole)
+        for kind, ctl in (("NC", nc_ctl), ("NO", no_ctl)):
+            out.append("S%s%s%s %s %s %s 0 SWC" % (tag, kind, pole, com, node(kind + "_" + pole), ctl))
+    out += ["Rflt_%s %s 0 1G" % (n, n) for n in sorted(floating)]
+    return "\n".join(out) + "\n"
 
 V = {ref: parse_val(PARTS[ref]["value"]) for ref in SIM_COPY}  # values actually used in netlists
 
@@ -133,7 +162,9 @@ LIMITS = {
     "v5_max": (5.25, "Projektgräns +5 V +5 % (AP2114 VIN max 6,0 V)"),
     "vin_rec": (32.0, "AP63205 datablad: VIN 3,8-32 V (rekommenderat)"),
     "vin_abs400": (40.0, "AP63205 datablad abs max: 40 V (400 ms), 35 V DC"),
-    "smaj_vrwm": (15.0, "SMAJ15A VRWM 15 V (JLC-attribut)"),
+    "smaj_vrwm": (18.0, "SMAJ18A VRWM 18 V (MDD SMAJ-datablad, LCSC C173513)"),
+    "vin_abs_dc": (35.0, "AP63205 datablad abs max VIN 35 V DC"),
+    "c12_v": (35.0, "C12 RVT47UF35V: märkspänning 35 V (JLC)"),
     "relay_vop": (4.0, "G6K-2F-Y 5 VDC: must operate 80 % av 5 V (Omron G6K-datablad)"),
     "relay_vrel": (0.5, "G6K-2F-Y 5 VDC: must release 10 % av 5 V min (Omron)"),
     "relay_top": (3e-3, "G6K: operate time 3 ms max (Omron)"),
@@ -167,10 +198,12 @@ ASSUMED = [
     ("ESP-last", "80 mA vid ≥ 2,8 V, resistiv under; Wi-Fi-toppar 500 mA 2 ms/10 ms", "JLC-attribut anger 350 mA sändning; 500 mA är uppdragets marginal."),
     ("Strömlös ESP", "Last på +3V3 svept 35 Ω–1 MΩ", "Strömförbrukning hos en ESP32-C3 utan ordentlig matning är okänd."),
     ("Relä-, 5 V-last", "21,1 mA spole (datablad) + 4,7k/32k OE#-kedja", "Från design.py och G6K-datablad."),
-    ("ESD-källa", "Dubbelexponentiell ström 30 A topp, 1 ns 10–90 %, 50 % vid 60 ns, parallellt 330 Ω", "Förenklad IEC 61000-4-2 8 kV kontakt (uppdraget). Ingen ledningsinduktans på kortet."),
-    ("Surge", "8/20 µs 100 A rakt in i VIN", "Uppdragets puls. SMAJ15A:s 8/20-tålighet saknas i underlaget."),
+    ("ESD-källa", "Dubbelexponentiell ström 30 A topp, 1 ns 10–90 %, 50 % vid 60 ns, parallellt 330 Ω", "Förenklad IEC 61000-4-2 8 kV kontakt (uppdraget). Huvudkörningen (6 ESD) utan ledningsinduktans; känslighetskörningen med 10 nH/mm × stubblängd ur PCB + 0,5 nH per via."),
+    ("Ledningsinduktans", "10 nH/mm spår, 0,5 nH via", "Tumregel (uppdraget), inte beräknad för kortets uppbyggnad."),
+    ("Aggregatets ingång", "10k upp-pull till 5 V (huvudfall) eller ingen + 1 MΩ", "Inte uppmätt. 3f visar båda."),
+    ("Surge", "8/20 µs 100 A rakt in i VIN", "Uppdragets puls. SMAJ18A:s 8/20-tålighet saknas i underlaget (bara 10/1000 µs)."),
     ("PESD-modell", "Två antiseriella dioder, anpassade till VCL max 10 V @ 1 A och 14 V @ 12 A", "Ger databladets värsta klämspänning, inte typvärdet."),
-    ("SMAJ15A-modell", "BV 17,6 V (mitt i 16,7–18,5 V), RS anpassad till VC 24,4 V @ 16,4 A", "VC gäller 10/1000 µs; linjär extrapolering till 100 A är osäker."),
+    ("SMAJ18A-modell", "BV 21,05 V @ 1 mA (mitt i 20,0–22,1 V), RS anpassad till VC 29,2 V @ 13,7 A", "VBR/VC ur MDD-databladet; VC gäller 10/1000 µs; linjär extrapolering till 100 A är osäker. Tidigare SMAJ15A (BV 17,6 V, RS 0,399 Ω) bara i jämförelser."),
     ("Matning 12 V tolerans", "10,8–13,2 V (±10 %)", "Aggregatets 12 V är bara uppmätt som nominellt 12 V."),
 ]
 
@@ -193,7 +226,7 @@ def info(module, name, value, note=""):
 
 
 # ------------------------------------------------------------------ ngspice helpers
-PARAMS = dict(PESD_BV=8.7, PESD_RS=0.18, SMAJ_BV=17.6, SMAJ_RS=0.4)
+PARAMS = dict(PESD_BV=8.7, PESD_RS=0.18, SMAJ_BV=21.05, SMAJ_RS=0.6)
 
 
 def header(title):
@@ -358,13 +391,19 @@ def check_design():
         if nets is not None and set(n for n in p["pins"].values() if n) != nets:
             errs.append("%s: nät %s" % (ref, sorted(set(p["pins"].values()))))
     for pin, net in SIM_RELAY_PINS.items():
-        if PARTS["K1"]["pins"][pin] != net:
-            errs.append("K1.%s = %s, sim antar %s" % (pin, PARTS["K1"]["pins"][pin], net))
+        if PARTS["K1"]["pins"].get(pin, "saknas") != net:
+            errs.append("K1.%s = %s, sim antar %s" % (pin, PARTS["K1"]["pins"].get(pin, "saknas"), net))
+    for role, pin in DS_RELAY["pins"].items():
+        want = DS_RELAY["design_intent"][role]
+        if PARTS["K1"]["pins"].get(pin, "saknas") != want:
+            errs.append("K1 %s = datablad stift %s: design.py %s, datablad+funktion %s" % (role, pin, PARTS["K1"]["pins"].get(pin, "saknas"), want))
+        if SIM_RELAY_PINS.get(pin, "saknas") != want:
+            errs.append("SIM_RELAY_PINS stift %s (%s) != datablad+funktion %s" % (pin, role, want))
     if not PARTS["R2"]["dnp"]:
         errs.append("R2 inte DNP")
     if PARTS["U3"]["pins"]["6"] != "RELAY_EN" or PARTS["U3"]["pins"]["19"] != "RX_W_3V3" or PARTS["U3"]["pins"]["20"] != "RX_G_3V3":
         errs.append("ESP-pinnar ändrade")
-    n = len(SIM_COPY) + len(SIM_MPN) + len(SIM_RELAY_PINS)
+    n = len(SIM_COPY) + len(SIM_MPN) + len(SIM_RELAY_PINS) + len(DS_RELAY["pins"])
     check("0 design", "Simuleringens värden/nät/MPN = scripts/design.py", not errs,
           "%d poster, %d avvikelser" % (n, len(errs)), "0 avvikelser", "; ".join(errs))
 
@@ -391,20 +430,24 @@ def fit_pesd():
 
 
 def fit_smaj():
-    bv, rs = 17.6, 0.4
-    for _ in range(5):
+    """D2 SMAJ18A (steg 9b): VBR 20,00-22,10 V @ 1 mA, VC 29,2 V @ 13,7 A (MDD datasheet)."""
+    bv, rs = 21.05, 0.6
+    for _ in range(8):
         PARAMS.update(SMAJ_BV=bv, SMAJ_RS=rs)
-        net = header("SMAJ fit") + "Itest 0 a DC 0\nD1 0 a DSMAJ15A\n"
+        net = header("SMAJ fit") + "Itest 0 a DC 0\nD1 0 a DSMAJ18A\n"
         d = dc("smaj_fit", net, "Itest", 1e-3, 20.0, 1e-3, ["v(a)"])
         i, va = d[list(d)[0]], d["v(a)"]
-        e = np.interp(16.4, i, va) - 24.4
-        rs -= e / 16.4
-        if abs(e) < 5e-3:
+        e = np.interp(13.7, i, va) - 29.2
+        e1 = np.interp(1e-3, i, va) - 21.05
+        rs -= e / 13.7
+        bv -= e1
+        if abs(e) < 5e-3 and abs(e1) < 5e-3:
             break
     vbr1 = float(np.interp(1e-3, i, va))
-    RESULTS["info"]["smaj_model"] = dict(BV=bv, RS=rs, VC_16A4=float(np.interp(16.4, i, va)), VBR_1mA=vbr1)
-    check("5 Kraft", "SMAJ15A-modell: VC @ 16,4 A / VBR @ 1 mA", abs(np.interp(16.4, i, va) - 24.4) < 0.05 and 16.7 <= vbr1 <= 18.5,
-          "%.2f V / %.2f V" % (np.interp(16.4, i, va), vbr1), "24,4 V max / 16,7–18,5 V")
+    vc = float(np.interp(13.7, i, va))
+    RESULTS["info"]["smaj_model"] = dict(BV=bv, RS=rs, VC_13A7=vc, VBR_1mA=vbr1)
+    check("5 Kraft", "SMAJ18A-modell: VC @ 13,7 A / VBR @ 1 mA", abs(vc - 29.2) < 0.05 and 20.0 <= vbr1 <= 22.1,
+          "%.2f V / %.2f V" % (vc, vbr1), "29,2 V max / 20,0–22,1 V")
 
 
 def fit_dexp(rise_1090, t_half, front_def=False):
@@ -475,7 +518,8 @@ def sim_rx():
             if r2:
                 net += "R2 vit_panel p5 %g\n" % V["R2"]
             if relay == "bypass":
-                net += ("Snc vit_panel vit_agg one 0 SWC\nVone one 0 1\nR11 vit_agg p5 %g\nXD5 vit_agg 0 PESD\n" % V["R11"]
+                net += (k1_contacts({"VIT_PANEL": "vit_panel", "VIT_AGG": "vit_agg", "GND": "0"}, "one", "0")
+                        + "Vone one 0 1\nR11 vit_agg p5 %g\nXD5 vit_agg 0 PESD\n" % V["R11"]
                         + cable("ca", "vit_agg", "agg_in") + "Ragg agg_in vext 10k\nCagg agg_in 0 10p\n")
             probe, sent, ldriv = "v(vit_panel)", WHITE, "VIT_PANEL"
         else:
@@ -536,7 +580,8 @@ def tx_net(frame_pwl, vcc, rout, r1=None, rpu=10e3):
     return (header("TX") + "Vcc vcc 0 %g\nVp3 p3 0 3.3\nVext vext 0 5\n" % vcc
             + "Vtx gp 0 %s\nRgpio gp tx3 17\nR7 tx3 p3 %g\nCin tx3 0 4p\n" % (frame_pwl, V["R7"])
             + "Voen oen 0 0\nX2 tx3 oen tx5 vcc 0 AHCT125 ROUT=%g\n" % rout
-            + "Vit tx5 tx5b 0\nR1 tx5b txdrv %g\nSno txdrv vit_agg one 0 SWC\nVone one 0 1\n" % r1
+            + "Vit tx5 tx5b 0\nR1 tx5b txdrv %g\nVone one 0 1\n" % r1
+            + k1_contacts({"TX_DRV": "txdrv", "VIT_AGG": "vit_agg", "GND": "0"}, "0", "one")
             + "XD5 vit_agg 0 PESD\nR11 vit_agg vcc %g\n" % V["R11"]
             + cable("ca", "vit_agg", "agg_in") + "Ragg agg_in vext %g\nCagg agg_in 0 10p\n" % rpu)
 
@@ -604,7 +649,7 @@ def sim_tx():
 C_DERATE = dict(C1=0.5, C4=0.7, C5=0.7, C6=0.6, C7=0.6, C8=0.6)
 
 
-def power_block(esr=1.0, c12=True, tvs="DSMAJ15A", ptc=0.2):
+def power_block(esr=1.0, c12=True, tvs="DSMAJ18A", ptc=0.2):
     s = ("Rptc a12 f12 %g\nD1 f12 vin DSS34\nVd2 vin vd2 0\nD2 0 vd2 %s\n" % (ptc, tvs)
          + "C1 vin 0 %g\nC2 vin 0 %g\n" % (V["C1"] * C_DERATE["C1"], V["C2"]))
     if c12:
@@ -697,10 +742,7 @@ D7 coil p5 D1N4148
 * ---- contacts (timing ANTAGET, see contact_pwl) ----
 Vnc nc_ctl 0 {pwl_str(nc)}
 Vno no_ctl 0 {pwl_str(no)}
-SNCA vit_panel vit_agg nc_ctl 0 SWC
-SNOA tx_drv vit_agg no_ctl 0 SWC
-SNOB tx_oe_n 0 no_ctl 0 SWC
-R8b tx_oe_n p5 {V['R8']}
+{k1_contacts({"VIT_PANEL": "vit_panel", "VIT_AGG": "vit_agg", "TX_DRV": "tx_drv", "TX_OE_N": "tx_oe_n", "GND": "0"}, "nc_ctl", "no_ctl")}R8b tx_oe_n p5 {V['R8']}
 R9b tx_oe_n relay_fb {V['R9']}
 R10b relay_fb 0 {V['R10']}
 X2 tx3 tx_oe_n tx5 p5 0 AHCT125 ROUT=50
@@ -836,6 +878,57 @@ R6 rx_g 0 {V['R6']}
     save(fig, "relay_changeover_zoom.png")
 
 
+def sim_k1_rest():
+    """Steg 10: K1 built from design.py pins + datasheet roles (k1_contacts), three static states while
+    the panel sends a frame. Proves what the K1 fix is about: with the coil unpowered the panel reaches
+    the aggregate directly and the TX buffer cannot drive VIT_AGG; with the coil energised the reverse."""
+    pw, tend = uart_pwl(WHITE, 5.0, 0.0, 200e-6)
+    tstop = tend + 300e-6
+    k1n = {"VIT_PANEL": "vit_panel", "VIT_AGG": "vit_agg", "TX_DRV": "tx_drv", "TX_OE_N": "tx_oe_n", "GND": "0"}
+    cases = (
+        ("off", "Dongel strömlös (+5V = +3V3 = 0 V), spole strömlös", 0.0, 0.0, "one", "0"),
+        ("reset", "+5V finns, ESP i reset/kraschad, spole strömlös, GPIO4 låg (värsta fall)", 5.0, 3.3, "one", "0"),
+        ("on", "Spole draget (ESP-läge), GPIO4 vilar hög", 5.0, 3.3, "0", "one"),
+    )
+    res = {}
+    for key, lab, v5, v3, ncc, noc in cases:
+        tx = "0" if key != "on" else "3.3"
+        net = header("K1 rest %s" % key) + "Vp5 p5 0 %g\nVp3 p3 0 %g\nVext vext 0 5\nVone one 0 1\n" % (v5, v3)
+        net += driver("pan", "src", "p0", "pp", pwl_str(pw)) + cable("cp", "p0", "vit_panel")
+        net += "XD3 vit_panel 0 PESD\nR3 vit_panel rx %g\nR4 rx 0 %g\n" % (V["R3"], V["R4"]) + esp_pin("w", "rx")
+        net += k1_contacts(k1n, ncc, noc)
+        net += "Vtx tx3 0 %s\nX2 tx3 tx_oe_n tx5 p5 0 AHCT125 ROUT=50\nVir tx5 tx5b 0\nR1 tx5b tx_drv %g\n" % (tx, V["R1"])
+        net += "R8 tx_oe_n p5 %g\nR9 tx_oe_n relay_fb %g\nR10 relay_fb 0 %g\n" % (V["R8"], V["R9"], V["R10"])
+        net += "R11 vit_agg p5 %g\nXD5 vit_agg 0 PESD\n" % V["R11"] + cable("ca", "vit_agg", "agg_in") + "Ragg agg_in vext 10k\nCagg agg_in 0 10p\n"
+        d = tran("k1_rest_%s" % key, net, ["v(vit_panel)", "v(agg_in)", "v(tx_oe_n)", "i(Vir)"], 0.1e-6, tstop)
+        res[key] = (lab, d)
+        t, va = d["time"], d["v(agg_in)"]
+        VIH, VIL = LIMITS["agg_vih"][0], LIMITS["agg_vil"][0]
+        got = decode_uart(t, va, VIH, VIL, 150e-6, 6)
+        ir = float(np.max(np.abs(d["i(Vir)"][t > 50e-6])))
+        oe = float(np.min(d["v(tx_oe_n)"][t > 50e-6]))
+        if key in ("off", "reset"):
+            check("3e K1 vila", "%s: panelramen når aggregatet direkt (NC_A = K1.%s)" % (lab, DS_RELAY["pins"]["NC_A"]), got == WHITE,
+                  hexs(got), hexs(WHITE), "kontakter ur design.py + datablad (sim/datasheet_relay_pins.json)")
+            check("3e K1 vila", "%s: ingen väg TX-buffert → VIT_AGG (ström i R1)" % lab, ir < 1e-6, "%.3g µA" % (ir * 1e6), "< 1 µA")
+            if key == "reset":
+                check("3e K1 vila", "%s: TX-bufferten av (OE# ≥ 2,0 V)" % lab, oe >= 2.0, "min %.2f V" % oe, "≥ 2,0 V (VIH 74AHCT)")
+        else:
+            check("3e K1 vila", "%s: panelen bortkopplad, aggregatet ser ingen panelram" % lab, float(np.min(va[t > 150e-6])) > VIH and not any(b is not None for b in got),
+                  "min %.3f V" % float(np.min(va[t > 150e-6])), "> 3,5 V hela ramen")
+            check("3e K1 vila", "%s: TX-bufferten på (OE# ≤ 0,8 V via NO_B = K1.%s)" % (lab, DS_RELAY["pins"]["NO_B"]), float(np.max(d["v(tx_oe_n)"][t > 50e-6])) <= 0.8,
+                  "max %.3f V" % float(np.max(d["v(tx_oe_n)"][t > 50e-6])), "≤ 0,8 V (VIL 74AHCT)")
+    fig, ax = plt.subplots(3, 1, figsize=(11, 7), sharex=True)
+    for a, key in zip(ax, ("off", "reset", "on")):
+        lab, d = res[key]
+        a.plot(d["time"] * 1e3, d["v(vit_panel)"], lw=0.8, label="VIT_PANEL")
+        a.plot(d["time"] * 1e3, d["v(agg_in)"], lw=0.8, label="aggregatingång")
+        a.plot(d["time"] * 1e3, d["v(tx_oe_n)"], lw=0.8, ls="--", label="TX_OE_N")
+        limline(a, LIMITS["agg_vih"][0], "VIH 3,5 V"); a.set_title(lab, loc="left"); a.set_ylabel("V"); a.set_ylim(-0.3, 5.6)
+    ax[0].legend(loc="lower right", ncol=3); ax[-1].set_xlabel("ms")
+    save(fig, "k1_rest.png")
+
+
 def sim_ghost():
     """DC: 12 V absent, panel white and green idle high (5 V), relay released. How far can the
     board be powered backwards through R3/R5 (ESP pin diodes) and R11?"""
@@ -847,8 +940,7 @@ Vext vext 0 5
 Vpan ps 0 5
 Rsp ps vit_panel 220
 Rcp vit_panel x 0.1
-Snc x vit_agg one 0 SWC
-Vone one 0 1
+{k1_contacts({"VIT_PANEL": "x", "VIT_AGG": "vit_agg", "TX_OE_N": "oe", "GND": "0"}, "one", "0")}Vone one 0 1
 Ragg vit_agg vext 10k
 R11 vit_agg p5 {V['R11']}
 R3 vit_panel rx_w {V['R3']}
@@ -966,7 +1058,7 @@ D7 coil v5 D1N4148
 
 
 # ------------------------------------------------------------------ 5. power chain
-def power_net(src, rs=0.3, lcab=2e-6, esr=1.0, c12=True, tvs="DSMAJ15A", ptc=0.06, iesp="0.08"):
+def power_net(src, rs=0.3, lcab=2e-6, esr=1.0, c12=True, tvs="DSMAJ18A", ptc=0.06, iesp="0.08"):
     return (header("power") + "Vs src 0 %s\nRsrc src s1 %g\nLcab s1 a12 %g\n" % (src, rs, lcab)
             + "Viesp iesp 0 %s\n" % iesp + power_block(esr, c12, tvs, ptc)
             + "Rrel p5 0 237\n")
@@ -1030,16 +1122,31 @@ def sim_power():
                   "4,75–5,25 / 3,0–3,6 V")
             if kind == "puls":
                 info("5b Kraft", tag + ": TVS toppström / energi", "%.2f A / %.0f mJ" % (float(np.max(itv)), e * 1e3),
-                     "SMAJ15A 400 W @ 10/1000 µs ≈ 0,58 J (400 W × 1,44 ms, ANTAGET ekvivalens)")
+                     "SMAJ18A 400 W @ 10/1000 µs ≈ 0,58 J (400 W × 1,44 ms, ANTAGET ekvivalens)")
             else:
                 iss = float(np.median(itv[after])); pss = float(np.median((itv * vin)[after])); iin = float(np.median(-d["i(Vs)"][after]))
-                check("5b Kraft", tag + ": SMAJ15A leder inte varaktigt", iss < 1e-3, "%.2f A, %.1f W i TVS; ingång %.2f A" % (iss, pss, iin),
-                      "≈ 0 (24 V > VRWM 15 V)", "Varaktigt > ~16 V är inte tillåtet (README/DESIGN): PTC 1812L110 löser vid 1,95 A (tid okänd); TVS:en tål inte %.0f W i sekunder" % pss,
+                check("5b Kraft", tag + ": SMAJ18A leder inte varaktigt", iss < 1e-3, "%.2f A, %.1f W i TVS; ingång %.2f A" % (iss, pss, iin),
+                      "≈ 0 (24 V > VRWM 18 V)", "Varaktigt > 18 V är inte tillåtet (README/DESIGN): PTC 1812L110 löser vid 1,95 A (tid okänd); TVS:en tål inte %.0f W i sekunder" % pss,
                       limitation=True)
-    # D2 stays SMAJ15A (steg 7 decision). Hot-plug straight onto 24 V, for information only.
-    dh15 = tran("pwr_hotplug24_smaj15a", power_net("PWL(0 0 0.1m 0 0.100001m 24)", rs=0.3), PV, 0.05e-6, 8e-3, 0.05e-6)
-    info("5b Kraft", "Hot-plug direkt på 24 V, 0,3 Ω: VIN max (SMAJ15A)", "%.2f V" % float(np.max(dh15["v(vin)"])),
-         "AP63205 abs max 35 V DC / 40 V 400 ms; varaktigt 24 V är ändå inte tillåtet")
+    # steg 9b: D2 = SMAJ18A. An unregulated 12 V supply may idle at 14-17 V (review point 8, not measured):
+    # steady 18 V (= VRWM, the highest allowed steady voltage) and hot-plug onto 18 V must work.
+    for rs in (1.0, 0.05):
+        d18 = tran("pwr_18v_steady_%g" % rs, power_net("PWL(0 0 0.1m 0 0.100001m 18)", rs=rs, ptc=0.2), PV, 0.05e-6, 20e-3, 0.5e-6)
+        t = d18["time"]; vin = d18["v(vin)"]; late = t > 15e-3
+        itv = float(np.max(d18["i(Vd2)"][late]))
+        check("5b Kraft", "Varaktig 18 V (= VRWM), hot-plug från %.2f Ω: VIN max" % rs, float(np.max(vin)) < LIMITS["vin_rec"][0] and float(np.max(vin)) < LIMITS["c12_v"][0],
+              "%.2f V" % float(np.max(vin)), "< 32 V (AP63205 rek.) och < 35 V (C12)")
+        check("5b Kraft", "Varaktig 18 V, källa %.2f Ω: TVS-ström efter insvängning" % rs, itv < 1e-3, "%.3g mA" % (itv * 1e3),
+              "< 1 mA (IR ≤ 1 µA @ VRWM enligt datablad; modellen är grov under VBR)")
+        ok5 = LIMITS["v5_min"][0] <= np.min(d18["v(p5)"][t > 10e-3]) and np.max(d18["v(p5)"][t > 10e-3]) <= LIMITS["v5_max"][0]
+        check("5b Kraft", "Varaktig 18 V, källa %.2f Ω: +5V/+3V3 inom gräns" % rs, ok5 and 3.0 <= np.min(d18["v(p3)"][t > 10e-3]) <= np.max(d18["v(p3)"][t > 10e-3]) <= 3.6,
+              "%.3f / %.3f V" % (float(np.min(d18["v(p5)"][t > 10e-3])), float(np.min(d18["v(p3)"][t > 10e-3]))), "4,75–5,25 / 3,0–3,6 V")
+    # Hot-plug straight onto 24 V: VIN must stay below the AP63205 35 V DC abs max with the higher-clamping SMAJ18A.
+    dh = tran("pwr_hotplug24_smaj18a", power_net("PWL(0 0 0.1m 0 0.100001m 24)", rs=0.3), PV, 0.05e-6, 8e-3, 0.05e-6)
+    check("5b Kraft", "Hot-plug direkt på 24 V, 0,3 Ω: VIN max (SMAJ18A)", float(np.max(dh["v(vin)"])) < LIMITS["vin_abs_dc"][0],
+          "%.2f V" % float(np.max(dh["v(vin)"])), "< 35 V (AP63205 abs max DC, även C12 35 V)", "varaktigt 24 V är ändå inte tillåtet")
+    dh15 = tran("pwr_hotplug24_smaj15a", power_net("PWL(0 0 0.1m 0 0.100001m 24)", rs=0.3, tvs="DSMAJ15A"), PV, 0.05e-6, 8e-3, 0.05e-6)
+    info("5b Kraft jämförelse", "Hot-plug direkt på 24 V, 0,3 Ω: VIN max med tidigare SMAJ15A", "%.2f V" % float(np.max(dh15["v(vin)"])), "steg 7-värdet")
     fig, ax = plt.subplots(2, 2, figsize=(12, 6.5), sharex=True)
     for j, kind in enumerate(("puls", "steg")):
         for i, rs in enumerate((1.0, 0.3)):
@@ -1130,7 +1237,8 @@ def sim_esd():
             net += cable("cg", "gron", "gfar") + "Ragg gfar 0 220\n" + cable("cq", "gron", "qfar") + "Rpq qfar p5 10k\n"
         else:
             r1 = 100 if key == "agg100" else 1000 if key == "agg1k" else V["R1"]
-            net += "Vtv vit_agg tvn 0\nXD5 tvn 0 PESD\nR11 vit_agg p5 %g\nSno vit_agg txdrv one 0 SWC\nVone one 0 1\nR1 txdrv tx5i %g\nVie tx5i tx5 0\n" % (V["R11"], r1)
+            net += "Vtv vit_agg tvn 0\nXD5 tvn 0 PESD\nR11 vit_agg p5 %g\nVone one 0 1\nR1 txdrv tx5i %g\nVie tx5i tx5 0\n" % (V["R11"], r1)
+            net += k1_contacts({"TX_DRV": "txdrv", "VIT_AGG": "vit_agg", "GND": "0"}, "0", "one")
             net += "Vtx tx3 0 3.3\nVoen oen 0 0\nX2 tx3 oen tx5 p5 0 AHCT125 ROUT=50\n" + cable("ca", "vit_agg", "afar") + "Ragg afar p5 10k\n"
         d = tran("esd_%s" % key, net, ["v(%s)" % node, "i(Vtv)", "i(Vie)"] + (["v(rx)"] if key in ("vit", "gron") else ["v(tx5)"]), 0.02e-9, 400e-9, 0.02e-9)
         runs[key] = (lab, d, node)
@@ -1174,28 +1282,155 @@ def sim_esd():
     RESULTS["info"]["surge_pulse"] = dict(tau_us=tau * 1e6, T1_us=T1 * 1e6, T2_us=T2 * 1e6, peak=float(w.max()))
     sexpr = "100*((time-10m)/%g)**3*exp(3-(time-10m)/%g)/27" % (tau, tau)
     res = {}
-    for tvs, lab in (("DSMAJ15A", "SMAJ15A"),):
-        net = power_net("PWL(0 0 0.1m 0 0.10001m 12)", rs=0.3, ptc=0.2) + "Bsurge 0 vin I = time > 10m ? %s : 0\n" % sexpr
-        d = tran("surge_vin", net, PV, 0.05e-6, 10.2e-3, 0.05e-6)
+    for tvs, lab in (("DSMAJ18A", "SMAJ18A"), ("DSMAJ15A", "SMAJ15A")):
+        net = power_net("PWL(0 0 0.1m 0 0.10001m 12)", rs=0.3, ptc=0.2, tvs=tvs) + "Bsurge 0 vin I = time > 10m ? %s : 0\n" % sexpr
+        d = tran("surge_vin_%s" % lab, net, PV, 0.05e-6, 10.2e-3, 0.05e-6)
         t = d["time"]; m = t > 9.99e-3
         vpk = float(np.max(d["v(vin)"][m])); ipk = float(np.max(d["i(Vd2)"][m]))
         e = float(np.trapezoid((d["i(Vd2)"] * d["v(vin)"])[m], t[m]))
-        check("6 Surge", "8/20 µs 100 A in i VIN: VIN max", vpk <= LIMITS["vin_abs400"][0], "%.1f V (TVS %.0f A, %.0f mJ)" % (vpk, ipk, e * 1e3),
-              "≤ 40 V (AP63205 abs max 400 ms)", "SMAJ15A:s 8/20-tålighet saknas i underlaget; modellens RS är anpassad vid 16 A. 100 A-surge ligger utanför vad dongeln är byggd för (README/DESIGN)",
-              limitation=True)
-        p5 = d["v(p5)"][m]
-        info("6 Surge", "8/20 µs 100 A: +5V / +3V3 under pulsen", "%.3f–%.3f / %.3f–%.3f V" % (p5.min(), p5.max(), d["v(p3)"][m].min(), d["v(p3)"][m].max()),
-             "medelvärdesmodellen följer inte 20 µs-dynamiken i regulatorn")
+        if lab == "SMAJ18A":
+            check("6 Surge", "8/20 µs 100 A in i VIN: VIN max", vpk <= LIMITS["vin_abs400"][0], "%.1f V (TVS %.0f A, %.0f mJ)" % (vpk, ipk, e * 1e3),
+                  "≤ 40 V (AP63205 abs max 400 ms)", "SMAJ18A:s 8/20-tålighet saknas i underlaget; modellens RS är anpassad vid 13,7 A. 100 A-surge ligger utanför vad dongeln är byggd för (README/DESIGN)",
+                  limitation=True)
+            p5 = d["v(p5)"][m]
+            info("6 Surge", "8/20 µs 100 A: +5V / +3V3 under pulsen", "%.3f–%.3f / %.3f–%.3f V" % (p5.min(), p5.max(), d["v(p3)"][m].min(), d["v(p3)"][m].max()),
+                 "medelvärdesmodellen följer inte 20 µs-dynamiken i regulatorn")
+        else:
+            info("6 Surge jämförelse", "8/20 µs 100 A in i VIN med tidigare SMAJ15A: VIN max", "%.1f V (TVS %.0f A)" % (vpk, ipk), "steg 7-värdet")
         res[lab] = d
     fig, ax = plt.subplots(figsize=(9, 3.8))
-    d = res["SMAJ15A"]; t = d["time"]; z = (t > 9.995e-3) & (t < 10.08e-3)
-    ax.plot((t[z] - 10e-3) * 1e6, d["v(vin)"][z], label="VIN"); ax.plot((t[z] - 10e-3) * 1e6, d["i(Vd2)"][z], label="TVS-ström (A)"); ax.plot((t[z] - 10e-3) * 1e6, d["v(p5)"][z], label="+5V")
-    limline(ax, 40, "AP63205 abs max 40 V"); ax.set_xlabel("µs"); ax.legend(loc="upper right")
-    ax.set_title("8/20 µs 100 A in i VIN (SMAJ15A + C1/C12)", loc="left")
+    for i, lab in enumerate(("SMAJ18A", "SMAJ15A")):
+        d = res[lab]; t = d["time"]; z = (t > 9.995e-3) & (t < 10.08e-3)
+        ax.plot((t[z] - 10e-3) * 1e6, d["v(vin)"][z], color=SER[i], ls="-" if i == 0 else "--", label="VIN, %s%s" % (lab, "" if i == 0 else " (tidigare)"))
+        if i == 0:
+            ax.plot((t[z] - 10e-3) * 1e6, d["i(Vd2)"][z], color=SER[2], label="TVS-ström (A), SMAJ18A")
+    limline(ax, 40, "AP63205 abs max 40 V (400 ms)"); limline(ax, 35, "35 V DC (AP63205, C12)"); ax.set_xlabel("µs"); ax.legend(loc="upper right")
+    ax.set_title("8/20 µs 100 A in i VIN (D2 + C1/C12), dokumenterad begränsning", loc="left")
     save(fig, "surge_vin.png")
 
 
 # ------------------------------------------------------------------ 7. sensitivity (RX divider, tolerances)
+L_PER_MM = 10e-9   # ANTAGET: 10 nH/mm for a 0.5 mm track over a ground plane (rule of thumb, task spec)
+L_VIA = 0.5e-9     # ANTAGET: one 0.6/0.3 mm via through 1.6 mm
+
+
+def sim_esd_l():
+    """Steg 10 (review point 10): ESD sensitivity with the PCB inductance of the ESD stub. Stub lengths
+    come from the PCB (logs/esd_stubs.json, written by gen_pcb.py): terminal pad -> diode pad (centre
+    to centre) and diode GND pad -> nearest GND via. Two topologies, because the router decides where
+    the protected circuit taps the net: 'plint' = circuit tapped at the terminal pad (worst: stub L is
+    only in the diode branch), 'diod' = tapped at the diode pad (stub L in series, filters).
+    For comparison the old placement from the review (D3 ~25 mm, D5 ~8 mm, D4 assumed like D3)."""
+    stubs = json.loads((ROOT / "logs" / "esd_stubs.json").read_text())
+    t1, t2, k, _ = fit_dexp(1e-9, 60e-9)
+    expr = "30*%g*(exp(-time/%g)-exp(-time/%g))" % (k, t2, t1)
+    old = {"D3": 25.0, "D4": 25.0, "D5": 8.0}
+    rows = []
+    for d, key, node in (("D3", "vit", "vit_panel"), ("D4", "gron", "gron"), ("D5", "agg", "vit_agg")):
+        st = stubs[d]
+        for place, lmm, gmm in (("ny", st["centre_mm"], st["gnd_via_mm"]), ("granskning", old[d], 2.0)):
+            for tap in ("plint", "diod"):
+                if place == "granskning" and tap == "diod":
+                    continue
+                actual = place == "ny" and tap == st.get("tap")
+                ls, lg = L_PER_MM * lmm, L_PER_MM * gmm + L_VIA
+                tp = node if tap == "plint" else "tvn"
+                net = header("ESD L %s %s %s" % (d, place, tap)) + "Vp3 p3s 0 3.3\nRp3 p3s p3 0.05\nCp3 p3 0 10u\nVp5 p5s 0 5\nRp5 p5s p5 0.05\nCp5 p5 0 10u\n"
+                net += "Besd 0 %s I = time > 0 ? %s : 0\nRgun %s 0 330\n" % (node, expr, node)
+                net += "Vtv %s tvl 0\nLstub tvl tvn %g\nXD tvn tg PESD\nLgnd tg 0 %g\n" % (node, ls, lg)
+                if key == "vit":
+                    net += "R3 %s rx %g\nR4 rx 0 %g\nCesp rx 0 8p\nVie rx rxd 0\nDesph rxd p3 DESP\nDespl 0 rxd DESP\n" % (tp, V["R3"], V["R4"])
+                    net += cable("cp", node, "pfar") + "Rpan pfar 0 220\n"
+                elif key == "gron":
+                    net += "R5 %s rx %g\nR6 rx 0 %g\nCesp rx 0 8p\nVie rx rxd 0\nDesph rxd p3 DESP\nDespl 0 rxd DESP\n" % (tp, V["R5"], V["R6"])
+                    net += cable("cg", node, "gfar") + "Ragg gfar 0 220\n" + cable("cq", node, "qfar") + "Rpq qfar p5 10k\n"
+                else:
+                    net += "R11 %s p5 %g\nVone one 0 1\nR1 txdrv tx5i %g\nVie tx5i tx5 0\n" % (tp, V["R11"], V["R1"])
+                    net += k1_contacts({"TX_DRV": "txdrv", "VIT_AGG": tp, "GND": "0"}, "0", "one", tag="L")
+                    net += "Vtx tx3 0 3.3\nVoen oen 0 0\nX2 tx3 oen tx5 p5 0 AHCT125 ROUT=50\n" + cable("ca", node, "afar") + "Ragg afar p5 10k\n"
+                dd = tran("esdl_%s_%s_%s" % (d, place, tap), net, ["v(%s)" % node, "v(tvn)", "i(Vtv)", "i(Vie)"], 0.01e-9, 300e-9, 0.01e-9)
+                t = dd["time"]; ie = np.abs(dd["i(Vie)"])
+                over = float(np.sum(np.diff(t)[ie[:-1] > LIMITS["ahct_iok"][0]])) if key == "agg" else 0.0
+                r = dict(diode=d, net=node.upper(), placement=place, tap=tap, actual=actual, stub_mm=lmm, gnd_mm=gmm, L_stub_nH=ls * 1e9, L_gnd_nH=lg * 1e9,
+                         v_term=float(np.max(dd["v(%s)" % node])), v_diode=float(np.max(dd["v(tvn)"])), i_prot_mA=float(np.max(ie)) * 1e3,
+                         q_prot_nC=float(np.trapezoid(ie, t)) * 1e9, over20_ns=over * 1e9)
+                rows.append(r)
+                prot = "74AHCT" if key == "agg" else "ESP-pinne"
+                info("6 ESD känslighet", "%s %s, %s placering (stubb %.1f mm = %.0f nH, GND %.0f nH), krets ansluten vid %s%s: topp plint / ström in i %s" % (
+                     d, r["net"], place, lmm, ls * 1e9, lg * 1e9, tap, " (= kortet)" if actual else "", prot),
+                     "%.0f V / %.1f mA%s" % (r["v_term"], r["i_prot_mA"], (" (> 20 mA i %.1f ns, %.2f nC)" % (r["over20_ns"], r["q_prot_nC"])) if key == "agg" else ""),
+                     "10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans")
+    RESULTS["info"]["esd_l"] = rows
+    fig, ax = plt.subplots(figsize=(10, 4))
+    labs = ["%s %s\n%s%s" % (r["diode"], r["placement"], r["tap"], " *" if r["actual"] else "") for r in rows]
+    ax.bar(range(len(rows)), [r["i_prot_mA"] for r in rows], color=[SER[0] if r["placement"] == "ny" else SER[1] for r in rows])
+    ax.set_xticks(range(len(rows))); ax.set_xticklabels(labs, fontsize=7); ax.set_yscale("log"); ax.set_ylabel("mA topp in i ESP-diod / 74AHCT")
+    limline(ax, 20, "IOK 20 mA (74AHCT)")
+    ax.set_title("ESD 8 kV med stubbinduktans ur PCB (blå = ny placering, orange = granskningens; * = kortets topologi)", loc="left")
+    save(fig, "esd_stub_l.png")
+
+
+def sim_oc_unpowered():
+    """Steg 10 (review point 9): dongle unpowered (relay released, bypass), panel white output open-
+    collector with an unknown pull-up Rp in the panel. The dongle still loads the line: R3+R4 (61k) to
+    GND via the ESP pin diode, R11 47k to a back-fed +5V. When does the aggregate stop seeing VIH?"""
+    rows = []
+    for agg_pu in (None, 10e3):
+        for rp in (4.7e3, 10e3, 15e3, 22e3, 30e3, 47e3, 100e3):
+            for resp in (1e3, 1e6):
+                net = header("OC unpowered") + "Vext vext 0 5\nVone one 0 1\nRpp vext x %g\n" % rp
+                net += k1_contacts({"VIT_PANEL": "x", "VIT_AGG": "vit_agg", "TX_OE_N": "oe", "GND": "0"}, "one", "0", tag="O")
+                net += ("Ragg vit_agg vext 10k\n" if agg_pu else "") + "Rin vit_agg 0 1Meg\n"
+                net += f"""R11 vit_agg p5 {V['R11']}
+R3 x rx_w {V['R3']}
+R4 rx_w 0 {V['R4']}
+Desph1 rx_w p3 DESP
+Vgr gs 0 5
+Rgs gs gron 220
+Rpg gron vext 10k
+R5 gron rx_g {V['R5']}
+R6 rx_g 0 {V['R6']}
+Desph2 rx_g p3 DESP
+Dldo p3 p5 DBODY
+Dbk p5 vin DBODY
+Rvin vin 0 1Meg
+R8 p5 oe {V['R8']}
+R9 oe fb {V['R9']}
+R10 fb 0 {V['R10']}
+Bli p5 0 I = 65u*min(1, v(p5)/2)
+Resp p3 0 {resp}
+"""
+                r = op("oc_unp_%s_%g_%g" % ("pu" if agg_pu else "nopu", rp, resp), net, ["v(vit_agg)", "v(p5)"])
+                rows.append(dict(agg_pu=agg_pu, rp=rp, resp=resp, v=r["v(vit_agg)"], p5=r["v(p5)"]))
+    RESULTS["info"]["oc_unpowered"] = rows
+    VIH = LIMITS["agg_vih"][0]
+
+    def worst(agg_pu, rp):
+        return min(r["v"] for r in rows if r["agg_pu"] == agg_pu and r["rp"] == rp)
+    # main case = same assumption as V2/V6 (aggregate input has its own 10k pull-up, ANTAGET); without it
+    # the line is only as strong as the panel's pull-up -> documented limitation (README: measure first)
+    for agg_pu in (10e3, None):
+        for rp in (10e3, 30e3):
+            v = worst(agg_pu, rp)
+            check("3f Strömlös OC", "Dongel strömlös (bypass), panel open-collector med %s upp-pull, aggregatets upp-pull %s: VIT_AGG hög" % (fr(rp), "10k (ANTAGET)" if agg_pu else "ingen"),
+                  v >= VIH, "%.2f V" % v, "≥ 3,5 V (VIH ANTAGET)",
+                  "dongelns last: R3+R4 61k mot GND, R11 47k mot baklängesmatad +5V; R2 hjälper inte strömlöst. Mät panelutgång och aggregatingång (README)",
+                  limitation=agg_pu is None)
+    for agg_pu in (None, 10e3):
+        rps = sorted(set(r["rp"] for r in rows)); vs = [worst(agg_pu, x) for x in rps]
+        thr = next((rps[i - 1] + (rps[i] - rps[i - 1]) * (vs[i - 1] - VIH) / (vs[i - 1] - vs[i]) for i in range(1, len(rps)) if vs[i] < VIH <= vs[i - 1]), None)
+        info("3f Strömlös OC", "Största panel-upp-pull som ger VIH vid aggregatet, strömlös dongel, aggregatets upp-pull %s" % ("10k (ANTAGET)" if agg_pu else "ingen"),
+             ("≈ %.0f kΩ" % (thr / 1e3)) if thr else ("> 100 kΩ" if vs[-1] >= VIH else "< 4,7 kΩ"),
+             "; ".join("%s → %.2f V" % (fr(x), y) for x, y in zip(rps, vs)))
+    fig, ax = plt.subplots(figsize=(8, 3.8))
+    for i, agg_pu in enumerate((None, 10e3)):
+        rps = sorted(set(r["rp"] for r in rows))
+        ax.semilogx([x / 1e3 for x in rps], [worst(agg_pu, x) for x in rps], "o-", color=SER[i], label="aggregatets upp-pull: %s" % ("10k (ANTAGET)" if agg_pu else "ingen"))
+    limline(ax, VIH, "VIH 3,5 V (ANTAGET)"); ax.set_xlabel("panelens upp-pull (kΩ)"); ax.set_ylabel("V vid VIT_AGG (hög)"); ax.legend(loc="lower left")
+    ax.set_title("Strömlös dongel, bypass: panelens open-collector-utgång hög", loc="left")
+    save(fig, "oc_unpowered.png")
+
+
 def sim_sens():
     tol = 0.01
     vdd_hi, vdd_lo = VDD_NOM * (1 + LIMITS["ldo_tol"][0]), VDD_NOM * (1 - LIMITS["ldo_tol"][0])
@@ -1262,13 +1497,14 @@ def write_simmd():
     n_fail = sum(1 for c in ch if c["status"] == "FALLERAD")
     n_lim = sum(1 for c in ch if c["status"] == LIMITATION)
     L = []
-    L.append("# SIM – vita-sauna-dongle, steg 7 (ngspice 44)\n")
+    L.append("# SIM – vita-sauna-dongle, steg 10 (ngspice 44)\n")
     L.append("Genererad av `python3 sim/run_sim.py` (kör från `hardware/dongle/`). Rådata: `sim/out/`, resultat: `sim/results.json`, plottar: `sim/plots/` "
              "(kopior: `/workspace/sauna/sim/dongle-*.png`). **Ingenting är provat på hårdvara.** Allt som inte är ett databladsvärde är märkt ANTAGET.\n")
     L.append("## Sammanfattning\n")
     L.append("- Kontroller med gräns: **%d**: %d godkända, **%d FALLERADE**, **%d %s** (skulle vara fallerade mot gränsen, men är en känd och dokumenterad begränsning). "
              "Dessutom %d INFO-rader (värden utan gräns, jämförelser, pull-up på)." % (n_chk, n_chk - n_fail - n_lim, n_fail, n_lim, LIMITATION, len(ch) - n_chk))
-    L.append("- Komponentvärden läses ur `scripts/design.py` och jämförs med en hårdkodad kopia i skriptet (kontroll 0). Steg 7: RX 22k/39k, R1 470 Ω, ESP:s interna pull-up på RX-pinnarna AV (huvudfall).")
+    L.append("- Komponentvärden läses ur `scripts/design.py` och jämförs med en hårdkodad kopia i skriptet (kontroll 0). K1:s stiftning jämförs dessutom med databladsfilen `sim/datasheet_relay_pins.json`, och reläkontakterna i alla nätlistor byggs ur design.py-stiften via databladets roller (COM/NC/NO).")
+    L.append("- Steg 10: K1 NC/NO rättade (var omkastade fram till steg 9; simuleringen hade samma fel och kunde inte se det). Nya kontroller 3e (strömlöst/reset/draget med verklig stiftning), 3f (strömlös bypass med open-collector), ESD-känslighet med stubbinduktans ur PCB:n, D2 = SMAJ18A.")
     fails = [c for c in ch if c["status"] == "FALLERAD"]
     if fails:
         L.append("- Fallerade:")
@@ -1289,14 +1525,17 @@ def write_simmd():
     L.append("| Nyckel | Värde | Källa |\n|---|---|---|")
     for k, (v, s) in LIMITS.items():
         L.append("| `%s` | %g | %s |" % (k, v, s))
-    L.append("\nDatablad som lästes i den här sessionen: ESP32-C3 Series Datasheet v2.5 (tabell 5-1, 5-2, 5-4), Omron G6K (Ratings/Characteristics), "
+    L.append("\nDatablad som lästes i den här sessionen: ESP32-C3 Series Datasheet v2.5 (tabell 5-1, 5-2, 5-4), Omron G6K K106-E1-11 (Ratings/Characteristics; s. 6 G6K-2F-Y Terminal Arrangement TOP VIEW, sha256 25d20461…c0bec57), "
              "Diodes AP63200/1/3/5 och AP2114, TI SN74AHCT1G125 SCLS378P, Nexperia PESD5V0S1BA (via sökresultat ur databladet: VBR 5,5–9,5 V @ 1 mA, "
-             "VCL 10 V @ 1 A och 14 V @ 12 A, Cd 35/45 pF). SMAJ15A, SS34, AO3400A, PTC och elektrolyten: JLC-attribut i `sim/jlc_live.json`.\n")
+             "VCL 10 V @ 1 A och 14 V @ 12 A, Cd 35/45 pF). SMAJ18A (MDD, C173513: VRWM 18 V, VBR max 22,1 V, VC 29,2 V @ 13,7 A, 400 W 10/1000 µs; VBR min 20,0 V = standard-SMAJ-tabell, MDD-PDF:en gick inte att hämta), SS34, AO3400A, PTC och elektrolyten: JLC-attribut i `sim/jlc_live.json`.\n")
     L.append("## Plottar\n")
     desc = {
         "rx_vit.png": "RX vit (22k/39k): push-pull ESP-läge, bypass med aggregatlast, open-collector + R2, open-collector med panelens 10k, open-collector utan R2 i bypass",
         "rx_gron.png": "RX grön (22k/39k): push-pull med/utan panelens upp-pull, open-collector, och G1p med ESP:s interna pull-up PÅ (visar varför den stängs av)",
         "rx_edge_oc_r2.png": "Långsammaste RX-flanken (open-collector + R2)",
+        "k1_rest.png": "K1 ur design.py + datablad: strömlös dongel, reset (GPIO4 låg) och draget relä medan panelen sänder",
+        "oc_unpowered.png": "Strömlös dongel i bypass: hög nivå vid aggregatet mot panelens upp-pull (open-collector), med/utan aggregatets upp-pull",
+        "esd_stub_l.png": "ESD 8 kV med stubbinduktans (10 nH/mm × längd ur PCB): ström in i ESP-pinne/74AHCT, ny placering och granskningens",
         "tx_9600.png": "TX genom 74AHCT1G125 + R1 470 Ω + NO_A + 2 m kabel (aggregat 10k upp ANTAGET); utgångsström vid flank (470 Ω och tidigare 100 Ω)",
         "idle_failsafe.png": "Hela förloppet: panel låg vid start, reset, relädrag, ESP sänder, 12 V bort med ESP hängd",
         "relay_changeover_zoom.png": "Zoom på drag och släpp med studs",
@@ -1316,10 +1555,11 @@ def write_simmd():
     pm = RESULTS["info"]["pesd_model"]; sm = RESULTS["info"]["smaj_model"]
     ep = RESULTS["info"]["esd_pulse"]; sp = RESULTS["info"]["surge_pulse"]
     L.append("- `sim/models.lib` (utgår från controllerns). PESD5V0S1BA: två antiseriella dioder, anpassade: BV %.2f V, RS %.3f Ω per diod → VCL %.2f V @ 1 A, %.2f V @ 12 A, VBR %.2f V @ 1 mA." % (pm["BV"], pm["RS"], pm["VCL_1A"], pm["VCL_12A"], pm["VBR_1mA"]))
-    L.append("- SMAJ15A: BV %.1f V, RS %.3f Ω → VC %.2f V @ 16,4 A." % (sm["BV"], sm["RS"], sm["VC_16A4"]))
+    L.append("- D2 SMAJ18A: BV %.2f V, RS %.3f Ω → VC %.2f V @ 13,7 A, VBR %.2f V @ 1 mA. Tidigare SMAJ15A (BV 17,6 V, RS 0,399 Ω) finns kvar bara för jämförelser." % (sm["BV"], sm["RS"], sm["VC_13A7"], sm["VBR_1mA"]))
     L.append("- ESD-puls: i = k(e^(−t/τ2) − e^(−t/τ1)), τ1 = %.3f ns, τ2 = %.1f ns → 10–90 %% %.2f ns, 50 %% vid %.1f ns, topp 30 A." % (ep["tau1_ns"], ep["tau2_ns"], ep["rise_ns"], ep["t50_ns"]))
     L.append("- Surge: 8/20 µs enligt IEEE C62.45-approximationen i = I·(t/τ)³·e^(3−t/τ)/27, τ = %.3f µs → T1 = %.2f µs, T2 = %.2f µs, topp 100 A (dubbelexponential gav ingen lösning för 8/20)." % (sp["tau_us"], sp["T1_us"], sp["T2_us"]))
-    L.append("- Reläets kontakter styrs av PWL från skriptet (tvåpass: pass 1 ger tiden då spolströmmen faller under 10 %, pass 2 använder den). Spolen är 237 Ω + L + 1N4148W.")
+    L.append("- Reläets kontakter: `k1_contacts()` lägger en brytare COM–NC och en COM–NO per pol. Vilken pad som är COM/NC/NO tas ur `sim/datasheet_relay_pins.json`, vilket nät som sitter på paden ur design.py. Ett omkastat stift ger alltså fel beteende i simuleringen (negativtest: 8 av 8 kontroller i 3e fallerar med den gamla stiftningen, se `logs/k1_negtest.log`).")
+    L.append("- I modul 3 styrs kontakterna av PWL från skriptet (tvåpass: pass 1 ger tiden då spolströmmen faller under 10 %, pass 2 använder den). Spolen är 237 Ω + L + 1N4148W.")
     L.append("- AP63205 och AP2114H-3.3 är **medelvärdesmodeller** (ingen switchning, ingen reglerloop). Se ANTAGET nedan.\n")
     it = RESULTS["info"]["idle_timing"]
     L.append("Tidslinjen i modul 3: NO_A sluter %.1f ms, 12 V bort 140 ms, spolström < 10 %% vid %.2f ms, NO_A öppnar %.2f ms. "
@@ -1343,19 +1583,103 @@ def write_simmd():
     L.append("| Vad | Värde | Motivering |\n|---|---|---|")
     for a in ASSUMED:
         L.append("| %s | %s | %s |" % a)
+    L.append(SIM_LIMITS_MD)
     L.append("\n## Vad som INTE är simulerat\n")
     L.append("- Reglerloopar och stabilitet (AP63205, AP2114H); switchrippel och EMI från bucken. Medelvärdesmodellerna visar bara nivåer och energiflöden.")
-    L.append("- EMC (utstrålning, immunitet), kabelns verkliga utbredning (bara en π-länk per 2 m), layoutens induktans i ESD-vägen.")
+    L.append("- EMC (utstrålning, immunitet), kabelns verkliga utbredning (bara en π-länk per 2 m). Layoutens induktans i ESD-vägen bara som känslighetskörning (10 nH/mm ANTAGET), ingen fältlösning.")
     L.append("- Temperatur (reläet −40…+70 °C, PTC-tripptid, elektrolytens ESR i kyla), åldring.")
     L.append("- Verkligt relä: kontaktstuds, överföringstid och spolinduktans är ANTAGET; mekanisk livslängd.")
     L.append("- Verklig panel och verkligt aggregat: drivsteg, ingångssteg, tröskelnivåer och kabelns längd är inte uppmätta.")
     L.append("- ESP32-C3 internt: strömlös förbrukning, uppstart vid låg matning (brownout), pinnarnas injektionsgräns.")
-    L.append("- USB-C-matningen (D6 B5819W) och samtidig USB + 12 V.")
+    L.append("- USB-C-matningen (D6 B5819W), USB utan 12 V (VBUS → D6 → +5V och baklänges genom U1 till VIN ≈ 4,2 V, D1 spärrar mot 12 V; troligen ofarligt, inte simulerat) och samtidig USB + 12 V.")
     L.append("- PTC:ns tripptid och temperaturförlopp vid varaktig överström.")
     (HERE / "SIM.md").write_text("\n".join(L) + "\n")
 
 
 FAIL_ANALYSIS = ""
+STEG10_MD = ""
+SIM_LIMITS_MD = ""
+
+
+def steg10_text():
+    """Steg 10 texts for SIM.md, with this run's numbers."""
+    global STEG10_MD, SIM_LIMITS_MD
+    ch = RESULTS["checks"]
+    k1 = [c for c in ch if c["module"] == "3e K1 vila"]
+    st = json.loads((ROOT / "logs" / "esd_stubs.json").read_text())
+    el = RESULTS["info"].get("esd_l", [])
+    oc = RESULTS["info"].get("oc_unpowered", [])
+    P = DS_RELAY["pins"]
+
+    def e(d, place, tap):
+        r = [x for x in el if x["diode"] == d and x["placement"] == place and x["tap"] == tap]
+        return r[0] if r else None
+
+    def ocv(agg_pu, rp):
+        return min(x["v"] for x in oc if x["agg_pu"] == agg_pu and x["rp"] == rp) if oc else float("nan")
+    thr = {k: _val("Största panel-upp-pull som ger VIH vid aggregatet, strömlös dongel, aggregatets upp-pull %s" % k) for k in ("ingen", "10k (ANTAGET)")}
+    STEG10_MD = (
+        "### Steg 10: K1-stiftningen rättad, ESD-dioder vid plintarna, SMAJ18A\n\n"
+        "1. **K1 NC/NO var omkastade** i design.py, i `expected_connections.csv`, i `check_netlist.py`-invarianterna och i den här simuleringen (SIM_RELAY_PINS) fram till steg 9. "
+        "Omron G6K-datablad s. 6 (G6K-2F-Y, TOP VIEW): COM_A %s, NC_A %s, NO_A %s; COM_B %s, NC_B %s, NO_B %s; spole + %s, − %s. "
+        "Tidigare simulering bekräftade bara samma fel. Nu: reläkontakterna byggs ur design.py-stiften via databladsfilen, och 3e kontrollerar vilotillståndet direkt: %s av %s godkända. "
+        "Med den gamla stiftningen fallerar alla 8 (negativtest, `logs/k1_negtest.log`).\n"
+        "2. **D3/D4/D5 sitter nu vid plintpaddarna** (granskningspunkt 10). Stubb plint → diod %s mm c–c (%s mm kant–kant), diodens GND-pad → via %s mm. "
+        "Kretsen ansluter enligt PCB:n vid %s. Se känslighetskörningen nedan.\n"
+        "3. **D2 SMAJ15A → SMAJ18A** (MDD C173513, live hos JLC 2026-11-25 med %s st i lager). Varaktigt ≤ 18 V tillåtet (tidigare ≤ 15 V). "
+        "Kontroller 5b: varaktig 18 V från 1 Ω och 0,05 Ω, hot-plug på 24 V: %s.\n\n"
+        % (P["COM_A"], P["NC_A"], P["NO_A"], P["COM_B"], P["NC_B"], P["NO_B"], P["COIL_PLUS"], P["COIL_MINUS"],
+           sum(1 for c in k1 if c["status"] == "GODKÄND"), len(k1),
+           "/".join("%.2f" % st[d]["centre_mm"] for d in ("D3", "D4", "D5")), "/".join("%.2f" % st[d]["edge_mm"] for d in ("D3", "D4", "D5")),
+           "/".join("%.2f" % st[d]["gnd_via_mm"] for d in ("D3", "D4", "D5")),
+           ", ".join("%s: %s" % (d, "plinten" if st[d]["tap"] == "plint" else "dioden") for d in ("D3", "D4", "D5")),
+           JLC_STOCK.get("SMAJ18A", "?"),
+           "; ".join("%s: %s %s" % (c["name"].split(":")[0], c["value"], c["status"]) for c in ch
+                     if c["module"] == "5b Kraft" and c["name"].startswith(("Varaktig 18 V", "Hot-plug direkt på 24 V")) and c["status"] != "INFO")))
+    STEG10_MD = STEG10_MD.rstrip("\n") + (
+        " Priset för den högre VBR: 8/20 µs 100 A ger VIN %s med SMAJ18A mot %s med SMAJ15A (båda över 40 V, dokumenterad begränsning); "
+        "hot-plug på 24 V ger %s (SMAJ15A %s).\n\n" % (
+            _val("8/20 µs 100 A in i VIN: VIN max").split(" (")[0], _val("8/20 µs 100 A in i VIN med tidigare SMAJ15A").split(" (")[0],
+            _val("Hot-plug direkt på 24 V, 0,3 Ω: VIN max (SMAJ18A)"), _val("Hot-plug direkt på 24 V, 0,3 Ω: VIN max med tidigare SMAJ15A")))
+    d5 = e("D5", "ny", st["D5"]["tap"]); d5w = e("D5", "ny", "plint"); d5o = e("D5", "granskning", "plint")
+    d3 = e("D3", "ny", st["D3"]["tap"]); d3o = e("D3", "granskning", "plint"); d4 = e("D4", "ny", st["D4"]["tap"])
+    SIM_LIMITS_MD = (
+        "\n## Begränsningar i simuleringen\n\n"
+        "### Omslagskontrollerna bevisar inte break-before-make\n\n"
+        "Kontrollerna 3c \"NC_A och NO_A aldrig slutna samtidigt\" och \"74AHCT av när NC_A är sluten\" kontrollerar bara den kontakt-PWL som skriptet självt lägger på "
+        "(NC öppnar 0,3 ms före NO sluter, ANTAGET). De bevisar inte att reläet bryter före det sluter, och inte att polerna A och B går i takt. "
+        "Det garanteras av komponenten: G6K-2F-Y är ett DPDT-relä med växlande kontakt (form C, \"2c\" i Omrons modellnyckel), där ett kontaktblad rör sig mellan NC och NO "
+        "och inte kan röra båda. Att A och B går i takt är inte specificerat i databladet. Kontakt B styr OE# och kontakt A linjen. Om B sluter lite före A blir "
+        "bufferten aktiv mot en öppen NO_A (ofarligt). Om B öppnar lite efter A vid släpp driver bufferten en öppen kontakt (ofarligt). Det som simuleringen däremot bevisar "
+        "sedan steg 10 är **stiftningen**: 3e använder K1 så som den sitter på kortet.\n\n"
+        "### ESD med ledningsinduktans (känslighetskörning)\n\n"
+        "Huvudkörningen 6 ESD saknar induktans mellan plint och TVS. Känslighetskörningen lägger in 10 nH/mm × stubblängden ur PCB:n (`logs/esd_stubs.json`, mätt av gen_pcb.py) "
+        "i diodgrenen, plus 10 nH/mm × avståndet till GND-vian + 0,5 nH (båda ANTAGET). Två topologier, eftersom routern bestämmer var resten av nätet ansluter: "
+        "vid plintpaden (induktansen bara i diodgrenen, sämst) eller vid diodens pad (induktansen i serie före kretsen).\n\n"
+        "| Diod | Placering | Stubb | Krets vid | Topp vid plint | Ström in i skyddad krets |\n|---|---|---|---|---|---|\n"
+        + "\n".join("| %s %s | %s | %.1f mm (%.0f nH) | %s%s | %.0f V | %.1f mA%s |" % (
+            r["diode"], r["net"], "ny" if r["placement"] == "ny" else "granskningens (≈)", r["stub_mm"], r["L_stub_nH"], r["tap"], " (= kortet)" if r["actual"] else "",
+            r["v_term"], r["i_prot_mA"], (", > 20 mA i %.0f ns, %.1f nC" % (r["over20_ns"], r["q_prot_nC"])) if r["diode"] == "D5" else "") for r in el)
+        + "\n\nSlutsats: med induktans blir strömmen in i den skyddade kretsen mycket större än i huvudkörningen. Den flyttade placeringen hjälper: "
+        "D3 %.0f → %.0f mA in i ESP-pinnen, D5 %.0f → %.0f mA in i 74AHCT. "
+        "**74AHCT1G125 i ESP-läge är fortfarande svagaste punkten:** %.0f mA topp på kortet (%.0f mA om kretsen satt vid plinten), långt över IOK 20 mA. "
+        "Det gäller bara när reläet är draget. I bypass når pulsen inte 74AHCT. Verklig tålighet beror på 74AHCT:s egna ESD-strukturer (inte simulerade). "
+        "Möjliga förbättringar, inte gjorda: R1 1 kΩ (kräver att aggregatets upp-pull är svagare än ≈ 3 kΩ), eller en andra PESD direkt vid U2.4. "
+        "ESP-pinnarna (%.0f/%.0f mA på kortet, D3/D4) skyddas av R3/R5 22k. ESP-databladet anger ingen injektionsgräns.\n\n"
+        % (d3o["i_prot_mA"] if d3o else float("nan"), d3["i_prot_mA"] if d3 else float("nan"), d5o["i_prot_mA"] if d5o else float("nan"), d5["i_prot_mA"] if d5 else float("nan"),
+           d5["i_prot_mA"] if d5 else float("nan"), d5w["i_prot_mA"] if d5w else float("nan"), d3["i_prot_mA"] if d3 else float("nan"), d4["i_prot_mA"] if d4 else float("nan"))
+        + "### Open-collector med svag upp-pull + strömlös dongel (bypass)\n\n"
+        "Utan ström är K1 släppt och panelen går direkt till aggregatet. Dongeln belastar ändå linjen: R3+R4 (61k) mot GND via ESP-pinnens diod, och R11 47k mot "
+        "en baklängesmatad +5V. Om panelens vita utgång är open-collector är den höga nivån en spänningsdelare (3f, `plots/oc_unpowered.png`):\n\n"
+        "| Panelens upp-pull | Aggregat utan upp-pull | Aggregat med 10k upp-pull (ANTAGET) |\n|---|---|---|\n"
+        + "\n".join("| %s | %.2f V | %.2f V |" % (fr(rp), ocv(None, rp), ocv(10e3, rp)) for rp in sorted(set(x["rp"] for x in oc)))
+        + "\n\nAggregatet ser inte VIH 3,5 V (ANTAGET) när panelens upp-pull är svagare än %s utan egen upp-pull i aggregatet, eller %s med 10k i aggregatet. "
+        "R2 hjälper inte när dongeln är strömlös (den går till +5V). Det är ingen simulerad brist i en känd krets, utan en okänd kombination: panelutgången och aggregatingången "
+        "är inte uppmätta. Åtgärd i README: mät panelens vita utgång (tomgång och med 10k mot GND) innan installation.\n"
+        % (thr["ingen"], thr["10k (ANTAGET)"]))
+
+
+JLC_STOCK: dict = {}
 
 
 def _val(prefix):
@@ -1386,6 +1710,7 @@ def analyse_fails():
     esd = RESULTS["info"].get("esd_ahct", {})
     sw = RESULTS["info"].get("tx_pullup_sweep", [])
     parts.append(
+        STEG10_MD +
         "### Steg 7: ändringar sedan steg 3 (då 115 kontroller, 14 fallerade)\n\n"
         "1. **RX-delare R3/R5 10k → 22k, R4/R6 18k → 39k** (kvot 0,639 i stället för 0,643). Open-collector med 10 kΩ upp-pull (R2 monterad, eller panelens egen) "
         "når nu VIH: V4 %s; G3 %s. Toleranshörnen (R ±1 %%, källa 4,75/5,25 V, VDD ±1,5 %%) och OC + R2-hörnen är godkända. Ström in i ESP-pinnen vid ESD: %s "
@@ -1397,7 +1722,7 @@ def analyse_fails():
         "3. **R1 100 Ω → 470 Ω.** ESD 8 kV på VIT_AGG i ESP-läge: ström in i 74AHCT:s klämdiod %.0f mA topp, över 20 mA i %.0f ns, %.2f nC "
         "(tidigare 100 Ω: %s; 1 kΩ: %s). Nivå vid aggregatet med ANTAGEN 10k upp-pull: se T1–T3 (låg nivå ≈ 0,3 V, flank < 0,5 µs). "
         "Svep över aggregatets okända upp-pull (Rut 87 Ω, VCC 4,75 V): %s. Gränsen VIL 1,5 V är ANTAGEN; en upp-pull svagare än ≈ 1,5 kΩ krävs.\n"
-        "4. **D2 SMAJ15A behålls.** Varaktig spänning över ≈ 16 V på 12 V-ingången är inte tillåten (TVS:en leder, PTC:n löser ut). Kontrollerna för varaktig 24 V och "
+        "4. **D2 (steg 10: SMAJ18A).** Varaktig spänning över 18 V på 12 V-ingången är inte tillåten. Kontrollerna för varaktig 24 V och "
         "100 A-surge redovisas som **%s** i stället för FALLERAD. 24 V i 1 ms och hot-plug är fortsatt godkända."
         % ("; ".join("%s %s" % (c["name"].split(": ")[-1], c["value"]) for c in v4 if "hög" in c["name"] or "avkod" in c["name"]),
            "; ".join("%s %s" % (c["name"].split(": ")[-1], c["value"]) for c in g3 if "hög" in c["name"] or "avkod" in c["name"]),
@@ -1429,18 +1754,20 @@ def analyse_fails():
             "### Kvar: ESD på VIT_AGG i ESP-läge: ström in i 74AHCT:s klämdiod (kompromiss)\n\n"
             "%s. R1 470 Ω är ett medvetet val: 1 kΩ skulle ge %s, men höjer låg nivå vid aggregatet och kräver att aggregatets upp-pull är svagare än ≈ 3 kΩ. "
             "TI anger IOK ±20 mA som abs max utan pulslängd. Pulsen är %.0f ns över gränsen och laddningen är %.1f gånger mindre än med 100 Ω. Det är en risk, inte ett säkert fel, "
-            "och den gäller bara när reläet är draget (i bypass går ESD-pulsen inte till 74AHCT)." % (
+            "och den gäller bara när reläet är draget (i bypass går ESD-pulsen inte till 74AHCT). Med stubbinduktans (steg 10) blir strömmen betydligt större, "
+            "se Begränsningar i simuleringen." % (
                 [c["value"] for c in F if "74AHCT-utgången" in c["name"]][0], _val("8 kV på VIT_AGG med R1 = 1 k"),
                 RESULTS["info"]["esd_ahct"]["over20_ns"], float(_val("8 kV på VIT_AGG med tidigare R1 = 100").split(", ")[1].split()[0]) / RESULTS["info"]["esd_ahct"]["charge_nC"]))
     if D:
         parts.append(
             "### Dokumenterade begränsningar (inte dolda, räknas separat)\n\n"
             + "\n".join("- [%s] %s: %s (gräns %s)" % (c["module"], c["name"], c["value"], c["limit"]) for c in D) + "\n\n"
-            "Varaktig 24 V: SMAJ15A har VRWM 15 V och VBR 16,7–18,5 V. Vid varaktigt > ≈ 16 V leder den ampere och PTC:n (1,95 A trip, tid okänd) måste lösa ut "
-            "innan TVS:en förstörs; TVS:er går typiskt sönder som kortslutning. Därför: **dongeln får bara matas med 12 V-systemet (10,8–13,2 V ANTAGET)**; "
-            "varaktigt över ≈ 16 V är inte tillåtet. Korta transienter (24 V i 1 ms, hot-plug) är godkända. "
+            "Varaktig 24 V: D2 SMAJ18A har VRWM 18 V och VBR 20,0–22,1 V. Vid varaktigt > ≈ 20 V leder den ampere och PTC:n (1,95 A trip, tid okänd) måste lösa ut "
+            "innan TVS:en förstörs; TVS:er går typiskt sönder som kortslutning. Därför: **varaktigt högst 18 V på 12 V-ingången** (SMAJ18A VRWM; med tidigare SMAJ15A var gränsen 15 V). "
+            "AP63205 tål 35 V DC abs max (32 V rekommenderat), så det är TVS:en, inte regulatorn, som sätter gränsen. Korta transienter (24 V i 1 ms, hot-plug) är godkända. "
             "100 A 8/20 µs: en IEC 61000-4-5-nivå för långa ledningar. Dongeln sitter på en intern 2 m-kabel; nivån ingår inte i vad den är byggd för. "
-            "Krävs högre tålighet: D2 → SMCJ15A (1500 W, ej simulerad, större kapsel).")
+            "Krävs högre tålighet: D2 → SMCJ18A (1500 W, ej simulerad, större kapsel). "
+            "Strömlös bypass med open-collector-panel och ingen upp-pull i aggregatet (3f): se avsnittet Begränsningar i simuleringen.")
     other = [c for c in F if not any(k in c["name"] for k in ("flanktid", "12 V-bortfall i ESP-läge", "74AHCT-utgången"))]
     for c in other:
         parts.append("### Övrigt: %s\n\n%s (gräns %s). Ej analyserat automatiskt." % (c["name"], c["value"], c["limit"]))
@@ -1451,10 +1778,25 @@ def analyse_fails():
 
 
 # ------------------------------------------------------------------ main
+if __name__ == "__main__" and "--md-only" in sys.argv:
+    # rewrite SIM.md from sim/results.json without running ngspice (text changes only)
+    _r = json.loads((HERE / "results.json").read_text())
+    RESULTS.update(_r); PLOT_LIST.extend(_r.get("plots", [])); RETRIED.extend(_r.get("gear_retried", []))
+    _jl = json.loads((HERE / "jlc_live.json").read_text())
+    JLC_STOCK["SMAJ18A"] = (_jl.get("used", {}).get("SMAJ18A") or {}).get("stock", "?")
+    steg10_text(); analyse_fails(); write_simmd()
+    sys.exit(0)
+
 if __name__ == "__main__":
     check_design()
     fit_pesd(); fit_smaj()
-    sim_rx(); sim_tx(); sim_idle(); sim_ghost(); sim_relay(); sim_power(); sim_esd(); sim_sens()
+    sim_rx(); sim_tx(); sim_idle(); sim_k1_rest(); sim_ghost(); sim_oc_unpowered(); sim_relay(); sim_power(); sim_esd(); sim_esd_l(); sim_sens()
+    try:
+        _jl = json.loads((HERE / "jlc_live.json").read_text())
+        JLC_STOCK["SMAJ18A"] = (_jl.get("used", {}).get("SMAJ18A") or {}).get("stock", "?")
+    except Exception:
+        pass
+    steg10_text()
     analyse_fails()
     ch = RESULTS["checks"]
     RESULTS["n_checks"] = sum(1 for c in ch if c["status"] != "INFO")

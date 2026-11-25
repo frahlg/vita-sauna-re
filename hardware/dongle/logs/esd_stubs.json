@@ -1,0 +1,26 @@
+{
+  "D3": {
+    "terminal": "J1.3",
+    "net": "VIT_PANEL",
+    "centre_mm": 4.41,
+    "edge_mm": 3.06,
+    "gnd_via_mm": 1.66,
+    "tap": "plint"
+  },
+  "D4": {
+    "terminal": "J1.4",
+    "net": "GRON",
+    "centre_mm": 4.41,
+    "edge_mm": 3.06,
+    "gnd_via_mm": 0.95,
+    "tap": "plint"
+  },
+  "D5": {
+    "terminal": "J2.3",
+    "net": "VIT_AGG",
+    "centre_mm": 4.41,
+    "edge_mm": 3.06,
+    "gnd_via_mm": 0.7,
+    "tap": "diod"
+  }
+}

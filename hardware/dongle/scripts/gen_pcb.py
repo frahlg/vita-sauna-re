@@ -35,6 +35,10 @@ ANT = (MX - 6.6 - 2.0, 0.0, MX + 6.6 + 2.0, MY - 5.4)   # keep-out x0, y0, x1, y
 JX1, JX2 = 3.7, W - 3.7
 JY = H - 7.05            # terminal centre: courtyard bottom on the bottom edge
 HOLES = {"H1": (25.0, 31.2), "H2": (W - 2.6, 2.6)}
+# ESD diodes (SOD-323, courtyard +-1.65 mm along the pads): terminal courtyard ends 3.8 mm from the
+# pin row, so the diode centre sits 3.8 + 1.65 + 0.01 mm from it -> pin-1 pad edge 3.05 mm from
+# the terminal pad's copper edge (pad 2.1 mm).
+D_X1, D_X2 = JX1 + 5.46, JX2 - 5.46
 
 # ref: (x, y, rot)
 PLACE = {
@@ -54,16 +58,20 @@ PLACE = {
     "U1": (13.0, 22.5, 0), "C3": (16.0, 22.0, 270), "L1": (19.3, 22.4, 0),
     "C1": (13.0, 25.8, 0), "C2": (13.0, 28.1, 0),
     "C4": (18.4, 25.75, 0), "C5": (18.4, 28.2, 0),
-    # buttons at the bottom edge, LED under the module
-    "SW2": (12.3, 32.4, 0), "SW1": (18.3, 32.4, 0),
+    # buttons at the bottom edge (steg 9b: moved right to make room for D4), LED under the module
+    "SW2": (13.6, 32.4, 0), "SW1": (19.6, 32.4, 0),
     "R20": (24.0, 18.0, 0), "D8": (24.0, 19.8, 0),
     "R18": (27.0, 18.4, 90), "R17": (28.8, 18.4, 90), "R7": (30.4, 18.3, 90),
-    # RX dividers + ESD
-    "R3": (23.5, 22.5, 0), "R4": (23.5, 24.1, 0), "R5": (27.0, 22.5, 0), "R6": (27.0, 24.1, 0),
-    "D3": (23.6, 26.0, 0), "D4": (27.1, 26.0, 0), "R2": (23.5, 27.9, 0),
-    # relay + driver
-    "K1": (34.4, 28.6, 90), "Q1": (32.3, 21.6, 0), "D7": (35.0, 17.9, 0),
-    "R13": (35.3, 21.3, 90), "R12": (37.0, 21.3, 90), "R11": (38.6, 21.3, 90), "D5": (39.3, 17.6, 0),
+    # RX dividers
+    "R3": (23.5, 22.5, 0), "R4": (23.5, 24.1, 0), "R5": (26.6, 22.5, 0), "R6": (26.6, 24.1, 0),
+    "R2": (23.5, 27.9, 0),
+    # ESD diodes right at the terminal pads (steg 9b, review point 10). Pin 1 (signal) faces the
+    # terminal pad, in line with it; courtyard flush with the terminal courtyard. The GND pad gets
+    # vias + a direct F.Cu GND track back to the terminal's GND pin (see ESD_GND below).
+    "D3": (D_X1, 28.7, 0), "D4": (D_X1, 32.2, 0), "D5": (D_X2, 25.2, 180),
+    # relay + driver (steg 9b: K1 1.7 mm to the left so D5 fits between K1 and J2)
+    "K1": (32.7, 28.6, 90), "Q1": (32.3, 21.6, 0), "D7": (35.0, 17.9, 0),
+    "R13": (35.3, 21.3, 90), "R12": (37.0, 21.3, 90), "R11": (38.6, 21.3, 90),
     # TX buffer, top right next to the antenna keep-out
     "U2": (35.0, 2.6, 0), "C11": (38.2, 2.6, 90), "R1": (40.0, 2.6, 90), "R8": (41.7, 2.6, 90),
     "R9": (34.2, 6.4, 0), "R10": (34.2, 8.0, 0),
@@ -296,6 +304,40 @@ def build():
         pcbnew.B_Cu, "12V_IN", WIDE)
     trk([p12, (p22[0] - 6.0, p12[1]), (p22[0] - 2.5, p22[1]), p22], pcbnew.B_Cu, "GND", WIDE)
 
+    # ESD stubs (steg 9b): terminal pad -> ESD diode pin 1, straight, F.Cu, 0.5 mm. GND side: short
+    # F.Cu track + vias into both pours; on the PANEL side also a direct F.Cu GND track back to J1.2,
+    # on the AGGREGAT side the via sits right on the B.Cu GND trunk (y = J2.3 row).
+    for jref, jpin, dref, net in (("J1", "3", "D3", "VIT_PANEL"), ("J1", "4", "D4", "GRON"), ("J2", "3", "D5", "VIT_AGG")):
+        trk([padpos(jref, jpin), padpos(dref, "1")], pcbnew.F_Cu, net, ESD_W)
+        ESD_STUBS[dref] = (jref, jpin)
+    d3g, d4g, d5g = padpos("D3", "2"), padpos("D4", "2"), padpos("D5", "2")
+    trk([d4g, d3g, (d3g[0], p12[1] + 0.8), (d3g[0] - 0.8, p12[1]), p12], pcbnew.F_Cu, "GND", ESD_W)
+    via(d3g[0], d3g[1] - 1.75, "GND")
+    via(d3g[0], (d3g[1] + d4g[1]) / 2, "GND")
+    via(d4g[0] - 0.3, d4g[1] + 0.9, "GND")
+    trk([d4g, (d4g[0] - 0.3, d4g[1] + 0.9)], pcbnew.F_Cu, "GND", ESD_W)
+    trk([d5g, (d5g[0], d5g[1] - 0.7)], pcbnew.F_Cu, "GND", ESD_W)
+    via(d5g[0], d5g[1] - 0.7, "GND")
+
+    # TX buffer corner (steg 9b/10): Freerouting walls R1/R8 in here. Pre-route:
+    #  - TX_5V on F.Cu under C11 (U2.4 -> R1.1);
+    #  - TX_OE_N from U2.1 down the left side of U2 (just right of the antenna keep-out) to R9.1, F.Cu;
+    #    R8.1 -> TX_OE_N is left to Freerouting (it takes F.Cu under the corner);
+    #  - +5V island U2.5/C11.1: via next to C11.1, B.Cu across, via right of R8, F.Cu up to R8.2
+    #    (steg 10: in the first 9b run Freerouting left U2.5/C11.1 unconnected from R8.2).
+    u4, r1a = padpos("U2", "4"), padpos("R1", "1")
+    trk([u4, (u4[0] + 0.75, u4[1] + 0.75), (r1a[0] - 0.7, u4[1] + 0.75), r1a], pcbnew.F_Cu, "TX_5V", 0.25)
+    u1, r9a = padpos("U2", "1"), padpos("R9", "1")
+    xl = 32.85   # U2 pad edge 33.2 - 0.2 clearance - 0.125 half track; keep-out ends at 32.6
+    trk([u1, (xl, u1[1] + 0.35), (xl, r9a[1] - 0.6), r9a], pcbnew.F_Cu, "TX_OE_N", 0.25)
+    c11p, r8p = padpos("C11", "1"), padpos("R8", "2")
+    v1, v2 = (c11p[0] - 0.95, c11p[1] - 0.45), (r8p[0] + 1.2, c11p[1] - 0.45)
+    trk([c11p, v1], pcbnew.F_Cu, "+5V", 0.4)
+    via(*v1, "+5V", 0.6, 0.3)
+    trk([v1, v2], pcbnew.B_Cu, "+5V", 0.4)
+    via(*v2, "+5V", 0.6, 0.3)
+    trk([v2, (v2[0], r8p[1] + 0.3), r8p], pcbnew.F_Cu, "+5V", 0.4)
+
     # ---- silk
     def silk(txt, x, y, size=0.8, rot=0, layer=pcbnew.F_SilkS, bold=False):
         t = pcbnew.PCB_TEXT(board)
@@ -309,12 +351,20 @@ def build():
         board.Add(t)
 
     names = {"1": "12V", "2": "GND", "3": "VIT", "4": "GRON"}
+    # top side: where an ESD diode sits in the label column (J1.3, J1.4, J2.3) the label is
+    # written horizontally just above that diode instead (steg 9b)
+    on_diode = {("J1", "3"): "D3", ("J1", "4"): "D4", ("J2", "3"): "D5"}
     for layer in (pcbnew.F_SilkS, pcbnew.B_SilkS):
         for n, nm in names.items():
-            x, y = padpos("J1", n)
-            silk(nm, LBL1, y, 0.8, 90, layer)
-            x, y = padpos("J2", n)
-            silk(nm, LBL2, y, 0.8, 90, layer)
+            for jref, lx in (("J1", LBL1), ("J2", LBL2)):
+                x, y = padpos(jref, n)
+                d = on_diode.get((jref, n)) if layer == pcbnew.F_SilkS else None
+                if d:
+                    fp = board.FindFootprintByReference(d)
+                    p = fp.GetPosition()
+                    silk(nm, pcbnew.ToMM(p.x), pcbnew.ToMM(p.y) - 1.5, 0.8, 0, layer)
+                else:
+                    silk(nm, lx, y + (-0.3 if (jref, n) == ("J2", "4") and layer == pcbnew.F_SilkS else 0), 0.8, 90, layer)
         silk("PANEL", JX1, PANEL_Y, 1.0, 0, layer, True)
         silk("AGGREGAT", JX2 - 0.3, AGG_Y, 0.8, 0, layer, True)
     for t, (x, y, s, r) in SILK_TOP.items():
@@ -328,10 +378,12 @@ def build():
 # silk positions (tuned to the placement above, checked by DRC silk_over_copper / silk_overlap)
 LBL1, LBL2 = 8.15, W - 8.15
 PANEL_Y, AGG_Y = 18.4, 18.3
+ESD_W = 0.5          # ESD stub / ESD GND track width
+ESD_STUBS: dict = {}  # filled by build(): diode -> (terminal, pin)
 SILK_TOP = {
     "USB": (W - 2.2, 17.2, 0.8, 0),
-    "BOOT": (18.3, 30.1, 0.8, 0),
-    "RST": (12.3, 30.1, 0.8, 0),
+    "BOOT": (19.6, 30.1, 0.8, 0),
+    "RST": (13.6, 30.1, 0.8, 0),
     "LED": (24.0, 21.0, 0.8, 0),
 }
 SILK_BOT = {
@@ -342,6 +394,7 @@ SILK_BOT = {
 
 
 OIT = "0.05"   # Freerouting optimisation improvement threshold
+MAX_PASSES = "100"
 
 
 def autoroute(board, path, reuse=False):
@@ -358,7 +411,7 @@ def autoroute(board, path, reuse=False):
         ses.unlink()
     if not pcbnew.ExportSpecctraDSN(board, str(dsn)):
         raise SystemExit("DSN export failed")
-    cmd = ["xvfb-run", "-a", "java", "-jar", str(FREEROUTING), "-de", str(dsn), "-do", str(ses), "-mp", "100", "-oit", OIT]
+    cmd = ["xvfb-run", "-a", "java", "-jar", str(FREEROUTING), "-de", str(dsn), "-do", str(ses), "-mp", MAX_PASSES, "-oit", OIT]
     print(" ".join(cmd))
     try:   # the optimiser can stall for a long time; -oit stops it once gains get small
         subprocess.run(cmd, check=False, timeout=600, stdout=open(log, "w"), stderr=subprocess.STDOUT)
@@ -499,6 +552,40 @@ MODEL_DX = 5.25
 ESP_MODEL_DY = 2.7   # (-11.0 + 5.6) / 2 = -2.7 mm courtyard centre, PCB y down -> 3D +2.7
 
 
+def measure_esd(board):
+    """Stub length terminal pad -> ESD diode pin 1 (copper edge to copper edge, and centre to
+    centre) plus the diode GND pad -> nearest GND via. Written to logs/esd_stubs.json; the
+    ngspice ESD sensitivity run (sim/run_sim.py) reads it."""
+    def pad(ref, num):
+        for pd in board.FindFootprintByReference(ref).Pads():
+            if pd.GetNumber() == num:
+                return pd
+    out = {}
+    gvias = [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetname() == "GND"]
+    for d, (j, jp) in ESD_STUBS.items():
+        a, b = pad(j, jp), pad(d, "1")
+        pa, pb = a.GetPosition(), b.GetPosition()
+        cc = pcbnew.ToMM((pb - pa).EuclideanNorm())
+        ux = abs(pcbnew.ToMM(pb.x - pa.x)) / cc if cc else 1
+        half_b = pcbnew.ToMM(b.GetBoundingBox().GetWidth()) / 2 if ux > 0.7 else pcbnew.ToMM(b.GetBoundingBox().GetHeight()) / 2
+        edge = cc - pcbnew.ToMM(a.GetSize(pcbnew.F_Cu).x) / 2 - half_b
+        g = pad(d, "2").GetPosition()
+        gv = min(pcbnew.ToMM((v.GetPosition() - g).EuclideanNorm()) for v in gvias)
+        # where does the rest of the net attach? only the stub on the terminal pad -> behind the diode
+        n_at_term = 0
+        for t in board.GetTracks():
+            if t.GetNetCode() != a.GetNetCode():
+                continue
+            ends = [t.GetPosition()] if t.Type() == pcbnew.PCB_VIA_T else [t.GetStart(), t.GetEnd()]
+            if any(a.HitTest(e) for e in ends) and not (t.Type() != pcbnew.PCB_VIA_T and any(b.HitTest(e) for e in ends)):
+                n_at_term += 1
+        out[d] = dict(terminal="%s.%s" % (j, jp), net=b.GetNetname(), centre_mm=round(cc, 2), edge_mm=round(edge, 2),
+                      gnd_via_mm=round(gv, 2), tap="plint" if n_at_term else "diod")
+        print("ESD stub %s -> %s.%s: %.2f mm edge-to-edge (%.2f mm centre), GND via %.2f mm, circuit taps at %s" % (d, j, jp, edge, cc, gv, out[d]["tap"]))
+    (ROOT / "logs").mkdir(exist_ok=True)
+    (ROOT / "logs" / "esd_stubs.json").write_text(json.dumps(out, indent=2) + "\n")
+
+
 def main():
     write_netclasses()
     board, path = build()
@@ -509,6 +596,7 @@ def main():
     board.BuildConnectivity()
     board.Save(str(path))
     write_netclasses()
+    measure_esd(board)
     print("saved", path)
 
 

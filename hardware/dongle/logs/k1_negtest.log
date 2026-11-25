@@ -1,0 +1,20 @@
+K1 negativtest (steg 10, 2026-11-25), check_netlist.py --schematic-only
+Test 1: K1.2<->K1.4 bytta i BADE design.py och expected_connections.csv (samma slags fel som fram till steg 9),
+        schemat regenererat. Resultat: FAIL (7):
+  K1 NC_A (datasheet pin 2) in expected table is TX_DRV, datasheet+intent say VIT_PANEL
+  K1 NC_A (datasheet pin 2) in schematic is TX_DRV, datasheet+intent say VIT_PANEL
+  K1 NO_A (datasheet pin 4) in expected table is VIT_PANEL, datasheet+intent say TX_DRV
+  K1 NO_A (datasheet pin 4) in schematic is VIT_PANEL, datasheet+intent say TX_DRV
+  invariant failed: panel and TX never share a node
+  invariant failed: rest: panel white reaches aggregate via NC_A
+  invariant failed: K1 matches datasheet (sim/datasheet_relay_pins.json)
+Test 2: bara expected_connections.csv, K1.5<->K1.7 bytta. Resultat: FAIL (6):
+  schematic K1.5: expected NC, got TX_OE_N / schematic K1.7: expected TX_OE_N, got NC
+  K1 NC_B (datasheet pin 7) in expected table is TX_OE_N, datasheet+intent say NC
+  K1 NO_B (datasheet pin 5) in expected table is NC, datasheet+intent say TX_OE_N
+  invariant failed: rest: OE# not pulled low (only NO_B)
+  invariant failed: K1 matches datasheet (sim/datasheet_relay_pins.json)
+Aterstallt: PASS, ERC 0.
+Simulering (run_sim.py, i minnet K1 2<->4 och 5<->7 = gamla mappningen): "0 design" FALLERAD (8 avvikelser) och
+alla 8 kontroller i "3e K1 vila" FALLERAD (panelram nar inte aggregatet i vila, 470-570 uA fran TX-bufferten,
+OE# 0 V i reset, panelen kopplad i ESP-lage).

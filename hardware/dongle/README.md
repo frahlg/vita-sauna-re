@@ -4,6 +4,8 @@ En liten ESP32-C3-dongel (48 × 34 mm) som kopplas in i kabelskarven mellan pane
 Med den kan Home Assistant (ESPHome) läsa båda UART-linjerna och, när du slår på det, skicka egna ramar till aggregatet.
 
 **Ingenting är beställt. Ingenting är provat på hårdvara.** Allt nedan kommer från datablad, simulering och KiCad-kontroller.
+
+> **K1-rättelse (steg 10, 2026-11-25):** fram till steg 9 var reläets NC och NO omkastade i konstruktionen. Simuleringen och nätlistkontrollen hade samma fel och kunde inte se det. Följden hade varit inverterad bypass: strömlöst skulle panelen vara bortkopplad och TX-bufferten aktiv mot aggregatet. Nu gäller Omrons datablad (G6K-2F-Y TOP VIEW, s. 6): spole + 1 / − 8, pol A COM 3 / NC 2 / NO 4, pol B COM 6 / NC 7 / NO 5 (`reviews/k1-verify.md`). Databladsfakta ligger separat i `sim/datasheet_relay_pins.json` och kontrolleras av både `check_netlist.py` och `sim/run_sim.py`. Ett negativtest (stift bytta) ger FAIL med rätt orsak (`logs/k1_negtest.log`). Footprintens padnummer stämmer med databladets top view.
 ANTAGET = inte uppmätt eller utan källa. BEKRÄFTAT = uppmätt av Fredrik eller läst i datablad.
 
 ## Vad den gör
@@ -20,12 +22,12 @@ J1 PANEL                                                    J2 AGGREGAT
  2 brun GND ─────────────────────────────────────────────── 2
  4 grön ──────────┬──────────────────────────────────────── 4   (rakt igenom)
                   └─ R5/R6 22k/39k ─→ GPIO6 (lyssna)
- 3 vit ──┬── K1 NC_A ──────────────┐
-         │                        COM_A ─────────────────── 3   (R11 47k upp, D5 ESD)
+ 3 vit ──┬── K1 NC_A (2) ──────────┐
+         │                     COM_A (3) ────────────────── 3   (R11 47k upp, D5 ESD vid plinten)
          ├─ R3/R4 22k/39k → GPIO5  │
-         └─ R2 10k upp (DNP)     NO_A ← R1 470R ← 74AHCT1G125 ← GPIO4
-                                          OE# ← K1 kontakt B (bara när K1 dragit)
-12V → F1 PTC 1,1 A → D1 SS34 → VIN (D2 SMAJ15A, C1 10 µF, C12 47 µF elyt)
+         └─ R2 10k upp (DNP)   NO_A (4) ← R1 470R ← 74AHCT1G125 ← GPIO4
+         (D3 ESD vid plinten)             OE# ← K1 NO_B (5) / COM_B (6) = GND (bara när K1 dragit)
+12V → F1 PTC 1,1 A → D1 SS34 → VIN (D2 SMAJ18A, C1 10 µF, C12 47 µF elyt)
     → U1 AP63205 5 V → U4 AP2114H 3,3 V → ESP32-C3-MINI-1-N4
 USB-C → D6 B5819W → 5 V (bara programmering)
 ```
@@ -59,16 +61,24 @@ PANEL-plinten ska till kabeländen som kommer från panelen, AGGREGAT-plinten ti
 Kontakttyp, pitch och vilken halva som är hane är **inte uppmätt**. Se `CONNECTORS.md`.
 
 ## Säkerhet
-- **Bypass:** K1 är NC. Utan ström, i reset eller vid krasch går panelens vita signal direkt till aggregatet. TX når aggregatet bara via NO_A (break-before-make).
+- **Bypass:** K1 är NC. Utan ström, i reset eller vid krasch går panelens vita signal direkt till aggregatet (NC_A, K1.3–K1.2). TX når aggregatet bara via NO_A (K1.4). Break-before-make inom en pol garanteras av reläets växlande kontakt (DPDT, form C). Simuleringen bevisar det inte (`sim/SIM.md`, Begränsningar).
 - **Vilonivå:** R7 håller TX-ingången hög. R8 håller 74AHCT:s OE# hög, så bufferten är av tills kontakt B har slutit. R11 47k håller VIT_AGG hög under omslaget. R13 håller reläet av i reset.
 - **Firmware:** reläet drar bara när "Styrning via ESP" är på och det finns en färsk panelram (< 2 s). RELAY_FB måste bekräfta inom 100 ms. Vid fel släpper reläet och läget spärras. Task-watchdog 5 s.
 - **Inte täckt:**
   - Firmware som hänger med GPIO3 hög. Bara ESP:ns watchdog skyddar mot det. Det finns ingen hårdvaruwatchdog.
   - RELAY_FB läser bara kontakt B. En fastsvetsad kontakt A syns inte.
 - **12 V-bortfall i ESP-läge:** om dongelns egen matning försvinner medan reläet är draget, kan aggregatet se låg nivå (en UART-break) i **~3 ms** (simulerat 2,9 ms). Därefter släpper reläet och panelen når aggregatet igen. Det händer bara om dongelns matning bryts (F1 löser ut, fel på kortet) medan panel och aggregat är igång. Om aggregatet ignorerar en sådan break är inte verifierat.
-- **SMAJ15A-begränsning:** dongeln är bara byggd för bastuns 12 V-matning (10,8–13,2 V ANTAGET). **Varaktig spänning över ≈ 16 V är inte tillåten.** Då leder TVS-dioden D2 flera ampere tills PTC:n F1 löser ut, och D2 kan förstöras. Korta transienter klarar den: 24 V i 1 ms och hot-plug är simulerade och godkända. Surge på 100 A 8/20 µs (IEC 61000-4-5-nivå för långa ledningar) ligger utanför vad dongeln är byggd för.
-- **ESD på aggregatsidan i ESP-läge:** R1 470R begränsar strömmen in i 74AHCT:s klämdiod till 31 mA topp i 59 ns. Databladet anger 20 mA. Det är en medveten kompromiss mot den låga nivån vid aggregatet (se `sim/SIM.md`).
+- **Spänningsgräns, D2 SMAJ18A (steg 10, var SMAJ15A):** dongeln är byggd för bastuns 12 V-matning. **Varaktigt högst 18 V** (D2:s VRWM; med SMAJ15A var gränsen 15 V). Över ≈ 20 V (VBR 20,0–22,1 V) leder D2 flera ampere tills PTC:n F1 löser ut, och D2 kan förstöras. AP63205 tål 35 V DC (abs max), så det är TVS:en som sätter gränsen. **Aggregatets 12 V är bara uppmätt som nominellt värde.** En oreglerad trafo kan ligga på 14–17 V på tomgång. Mät tomgångsspänningen (och med värmen på) innan dongeln kopplas in. Korta transienter klarar den: 24 V i 1 ms och hot-plug är simulerade och godkända. Surge på 100 A 8/20 µs (IEC 61000-4-5-nivå för långa ledningar) ligger utanför vad dongeln är byggd för.
+- **ESD:** D3/D4/D5 sitter sedan steg 10 vid plintpaddarna (stubb 4,4 mm c–c). På aggregatsidan i ESP-läge är 74AHCT ändå svagaste punkten. Utan ledningsinduktans ger simuleringen 31 mA topp in i klämdioden. Med 10 nH/mm × verklig stubblängd (ANTAGET) blir det flera hundra mA under ≈ 100 ns. IOK är 20 mA. Det gäller bara när reläet är draget (`sim/SIM.md`, Begränsningar). Möjlig förbättring, inte gjord: R1 1 kΩ eller en extra PESD vid U2.
 - **Temperatur:** reläet klarar högst +70 °C. Montera dongeln utanför bastun (`case/README.md`).
+- **Open-collector-panel + strömlös dongel:** om panelens vita utgång är open-collector med svag upp-pull, belastar den strömlösa dongeln linjen (R3+R4 61k, R11 47k mot baklängesmatad +5V). Simulerat (3f): utan upp-pull i aggregatet ser aggregatet VIH 3,5 V (ANTAGET) bara om panelens upp-pull är starkare än ≈ 9 kΩ. Med 10k i aggregatet (ANTAGET) räcker upp till ≈ 57 kΩ. 30k utan upp-pull i aggregatet ger ≈ 2,1 V, och då kan panelen sluta fungera just när dongeln är strömlös. R2 hjälper inte strömlöst. **Mät panelens vita utgång före installation** (tomgångsspänning, och spänningen med 10k mot GND).
+
+## Före första spänningssättning (risker)
+1. **Oreglerad 12 V:** mät gul–brun på tomgång och med värmen på. Varaktigt över 18 V: koppla inte in.
+2. **Kontrollera färgerna** på båda pigtails mot plintmärkningen (1 gul, 2 brun, 3 vit, 4 grön) innan spänning. J1 och J2 är vridna 180° mot varandra. 12 V på stift 3 eller 4 leder direkt genom PESD-dioderna D3–D5 och förstör dem.
+3. **Kontrollera K1** med multimeter på det strömlösa kortet: PANEL vit (J1.3) – AGGREGAT vit (J2.3) ska vara ≈ 0 Ω.
+4. **Lyssna i bypass först:** kör dongeln med "Styrning via ESP" av och kontrollera att panelramar syns på vit linje och aggregatramar på grön (riktningen är ANTAGEN). Slå inte på ESP-läget förrän riktningen är bekräftad.
+5. **Open-collector:** mät panelutgången (se ovan) innan dongeln lämnas installerad.
 
 ## Firmware
 `../../firmware/sauna-dongle.yaml` (ESPHome 2026.11.1, esp-idf). Går igenom `esphome config` och `esphome compile`. Inte provad på kortet.
@@ -78,7 +88,7 @@ RX-pinnarna har `pullup: false`, och `on_boot` anropar `gpio_pullup_dis()` på G
 | Fil | Innehåll |
 |---|---|
 | `BRIEF.md` | Uppdraget |
-| `DESIGN.md` | Komponentval, GPIO, säkerhet, ändringar i steg 7 |
+| `DESIGN.md` | Komponentval, GPIO, säkerhet, ändringar i steg 7 och 10 |
 | `CONNECTORS.md` | Kabelskarvens kontakt: kandidater och vad som ska mätas |
 | `scripts/design.py` | Enda källan för delar, värden, nät och GPIO |
 | `vita-sauna-dongle.kicad_sch/.kicad_pcb/.kicad_pro` | KiCad-projektet (genererat) |
@@ -91,6 +101,9 @@ RX-pinnarna har `pullup: false`, och `on_boot` anropar `gpio_pullup_dis()` på G
 | `renders/` | Bilder av kort och låda |
 | `routing/vita-sauna-dongle.ses` | Freerouting-resultatet |
 | `logs/drc.rpt` | Senaste DRC |
+| `logs/esd_stubs.json` | ESD-stubbarnas längd och anslutning, mätt i PCB:n av gen_pcb.py |
+| `logs/k1_negtest.log` | Negativtest av K1-kontrollen |
+| `sim/datasheet_relay_pins.json` | K1:s stiftning ur Omrons datablad (handskriven, källa + sha256) |
 
 ## Bygg om
 Kör från `hardware/dongle/`:
@@ -132,7 +145,9 @@ Obs: `kicad-cli pcb render --rotate` tar inte negativa vinklar (−45° skrivs 3
 - Reläets studs, överföringstid och spolinduktans (ANTAGET i simuleringen).
 - Wi-Fi-räckvidd genom lådan. Lådans passform.
 - Regulatorernas reglerloop och EMC (bara medelvärdesmodeller).
-- JLC:s rotationer i CPL och feeder-avgifterna (kontrollera i JLC:s preview och kassa).
+- JLC:s rotationer i CPL och feeder-avgifterna (kontrollera i JLC:s preview och kassa). **K1:** orienteringsmärket ska ligga vid pad 1. Vridet 180° byter NC och NO.
+- K1 som fysisk del: att C2982926 verkligen är G6K-2F-Y med Omrons stiftning, och att ritningen visar viloläget (Omron-konvention, inte uttryckligt i texten). **Mät ett löst relä strömlöst: 3–2 och 6–7 ska vara slutna.** Med 5 V på 1(+)/8(−): 3–4 och 6–5 slutna.
+- USB utan 12 V: VBUS går via D6 till +5V och baklänges genom U1 till VIN (≈ 4,2 V). D1 spärrar mot 12 V. Troligen ofarligt, inte simulerat.
 
 ## Ingenting beställt
 Inga kort, komponenter, pigtails eller verktyg är beställda. `ORDER.md` är bara underlag.

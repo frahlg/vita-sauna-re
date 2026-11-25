@@ -1,0 +1,175 @@
+GODKÄND   [0 design] Simuleringens värden/nät/MPN = scripts/design.py               54 poster, 0 avvikelser (gräns 0 avvikelser) 
+GODKÄND   [6 ESD] PESD-modell: VCL @ 1 A / 12 A                                  10.00 / 14.00 V (gräns 10 / 14 V (datablad max)) 
+GODKÄND   [6 ESD] PESD-modell: VBR @ 1 mA inom datablad                          9.29 V (gräns 5,5–9,5 V) 
+GODKÄND   [5 Kraft] SMAJ18A-modell: VC @ 13,7 A / VBR @ 1 mA                       29.20 V / 21.05 V (gräns 29,2 V max / 20,0–22,1 V) 
+GODKÄND   [1 RX] V1 vit push-pull, ESP-läge, ingen upp-pull: hög nivå vid ESP   3.185 V (topp 3.185) (gräns ≥ 2.475 och ≤ 3.60 V) 
+GODKÄND   [1 RX] V1 vit push-pull, ESP-läge, ingen upp-pull: låg nivå vid ESP   0.000 V (gräns ≤ 0.825 V) 
+GODKÄND   [1 RX] V1 vit push-pull, ESP-läge, ingen upp-pull: flanktid 10–90 %   0.33 µs (gräns < 5.2 µs) 
+GODKÄND   [1 RX] V1 vit push-pull, ESP-läge, ingen upp-pull: avkodade byte      41 0F 00 08 00 58 (gräns 41 0F 00 08 00 58) 
+GODKÄND   [1 RX] V2 vit push-pull, bypass: + R11, D5, kabel, aggregat 10k upp: hög nivå vid ESP 3.186 V (topp 3.186) (gräns ≥ 2.475 och ≤ 3.60 V) 
+GODKÄND   [1 RX] V2 vit push-pull, bypass: + R11, D5, kabel, aggregat 10k upp: låg nivå vid ESP 0.148 V (gräns ≤ 0.825 V) 
+GODKÄND   [1 RX] V2 vit push-pull, bypass: + R11, D5, kabel, aggregat 10k upp: flanktid 10–90 % 0.39 µs (gräns < 5.2 µs) 
+GODKÄND   [1 RX] V2 vit push-pull, bypass: + R11, D5, kabel, aggregat 10k upp: avkodade byte 41 0F 00 08 00 58 (gräns 41 0F 00 08 00 58) 
+GODKÄND   [1 RX] V3 vit push-pull, ESP-läge, 10k upp-pull i panelen: hög nivå vid ESP 3.185 V (topp 3.185) (gräns ≥ 2.475 och ≤ 3.60 V) 
+GODKÄND   [1 RX] V3 vit push-pull, ESP-läge, 10k upp-pull i panelen: låg nivå vid ESP 0.069 V (gräns ≤ 0.825 V) 
+GODKÄND   [1 RX] V3 vit push-pull, ESP-läge, 10k upp-pull i panelen: flanktid 10–90 % 0.33 µs (gräns < 5.2 µs) 
+GODKÄND   [1 RX] V3 vit push-pull, ESP-läge, 10k upp-pull i panelen: avkodade byte 41 0F 00 08 00 58 (gräns 41 0F 00 08 00 58) 
+GODKÄND   [1 RX] V4 vit open-collector, R2 10k monterad, ESP-läge: hög nivå vid ESP 2.746 V (topp 2.746) (gräns ≥ 2.475 och ≤ 3.60 V) 
+GODKÄND   [1 RX] V4 vit open-collector, R2 10k monterad, ESP-läge: låg nivå vid ESP 0.016 V (gräns ≤ 0.825 V) 
+GODKÄND   [1 RX] V4 vit open-collector, R2 10k monterad, ESP-läge: flanktid 10–90 % 4.32 µs (gräns < 5.2 µs) 
+GODKÄND   [1 RX] V4 vit open-collector, R2 10k monterad, ESP-läge: avkodade byte 41 0F 00 08 00 58 (gräns 41 0F 00 08 00 58) 
+GODKÄND   [1 RX] V5 vit open-collector, 10k upp i panelen, R2 ej monterad: hög nivå vid ESP 2.746 V (topp 2.746) (gräns ≥ 2.475 och ≤ 3.60 V) 
+GODKÄND   [1 RX] V5 vit open-collector, 10k upp i panelen, R2 ej monterad: låg nivå vid ESP 0.016 V (gräns ≤ 0.825 V) 
+GODKÄND   [1 RX] V5 vit open-collector, 10k upp i panelen, R2 ej monterad: flanktid 10–90 % 4.32 µs (gräns < 5.2 µs) 
+GODKÄND   [1 RX] V5 vit open-collector, 10k upp i panelen, R2 ej monterad: avkodade byte 41 0F 00 08 00 58 (gräns 41 0F 00 08 00 58) 
+GODKÄND   [1 RX] V6 vit open-collector, ingen upp i panel, R2 ej monterad, bypass (bara aggregatets 10k + R11): hög nivå vid ESP 2.816 V (topp 2.816) (gräns ≥ 2.475 och ≤ 3.60 V) 
+GODKÄND   [1 RX] V6 vit open-collector, ingen upp i panel, R2 ej monterad, bypass (bara aggregatets 10k + R11): låg nivå vid ESP 0.019 V (gräns ≤ 0.825 V) 
+FALLERAD  [1 RX] V6 vit open-collector, ingen upp i panel, R2 ej monterad, bypass (bara aggregatets 10k + R11): flanktid 10–90 % 7.40 µs (gräns < 5.2 µs) 
+GODKÄND   [1 RX] V6 vit open-collector, ingen upp i panel, R2 ej monterad, bypass (bara aggregatets 10k + R11): avkodade byte 41 0F 00 08 00 58 (gräns 41 0F 00 08 00 58) 
+GODKÄND   [1 RX] G1 grön push-pull, 10k upp i panelingången: hög nivå vid ESP   3.185 V (topp 3.185) (gräns ≥ 2.475 och ≤ 3.60 V) 
+GODKÄND   [1 RX] G1 grön push-pull, 10k upp i panelingången: låg nivå vid ESP   0.069 V (gräns ≤ 0.825 V) 
+GODKÄND   [1 RX] G1 grön push-pull, 10k upp i panelingången: flanktid 10–90 %   0.39 µs (gräns < 5.2 µs) 
+GODKÄND   [1 RX] G1 grön push-pull, 10k upp i panelingången: avkodade byte      00 00 1D 00 55 72 (gräns 00 00 1D 00 55 72) 
+GODKÄND   [1 RX] G2 grön push-pull, panelingång utan upp-pull: hög nivå vid ESP 3.185 V (topp 3.185) (gräns ≥ 2.475 och ≤ 3.60 V) 
+GODKÄND   [1 RX] G2 grön push-pull, panelingång utan upp-pull: låg nivå vid ESP 0.000 V (gräns ≤ 0.825 V) 
+GODKÄND   [1 RX] G2 grön push-pull, panelingång utan upp-pull: flanktid 10–90 % 0.39 µs (gräns < 5.2 µs) 
+GODKÄND   [1 RX] G2 grön push-pull, panelingång utan upp-pull: avkodade byte    00 00 1D 00 55 72 (gräns 00 00 1D 00 55 72) 
+GODKÄND   [1 RX] G3 grön open-collector, 10k upp i panelingången: hög nivå vid ESP 2.746 V (topp 2.746) (gräns ≥ 2.475 och ≤ 3.60 V) 
+GODKÄND   [1 RX] G3 grön open-collector, 10k upp i panelingången: låg nivå vid ESP 0.016 V (gräns ≤ 0.825 V) 
+FALLERAD  [1 RX] G3 grön open-collector, 10k upp i panelingången: flanktid 10–90 % 8.29 µs (gräns < 5.2 µs) 
+GODKÄND   [1 RX] G3 grön open-collector, 10k upp i panelingången: avkodade byte 00 00 1D 00 55 72 (gräns 00 00 1D 00 55 72) 
+INFO      [1 RX pull-up på] G1p grön push-pull, GPIO6 intern pull-up 45k PÅ (inte huvudfall): hög/låg/flank/byte 3.213 / 0.842 V, 0.33 µs, ingen startbit hittad (gräns –) jämför VIH 2,475 V, VIL 0,825 V, 5,2 µs; firmware stänger av pull-upen (gpio_pullup_dis)
+INFO      [1 RX pull-up på] V5p vit open-collector, 10k upp i panelen, GPIO5 intern pull-up 45k PÅ (inte huvudfall): hög/låg/flank/byte 2.902 / 0.799 V, 4.04 µs, 41 0F 00 08 00 58 (gräns –) jämför VIH 2,475 V, VIL 0,825 V, 5,2 µs; firmware stänger av pull-upen (gpio_pullup_dis)
+GODKÄND   [2 TX] T1 VCC 5,0 V, Rut 50 Ω (typ), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): hög nivå vid aggregatet 5.000 V (gräns ≥ 3,5 V (ANTAGET)) 
+GODKÄND   [2 TX] T1 VCC 5,0 V, Rut 50 Ω (typ), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): låg nivå vid aggregatet 0.277 V (gräns ≤ 1,5 V (ANTAGET)) 
+GODKÄND   [2 TX] T1 VCC 5,0 V, Rut 50 Ω (typ), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): flanktid 10–90 % 0.23 µs (gräns < 5,2 µs) 
+GODKÄND   [2 TX] T1 VCC 5,0 V, Rut 50 Ω (typ), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): avkodad ram vid aggregatet 41 0F 80 08 00 D8 (gräns 41 0F 80 08 00 D8) 
+INFO      [2 TX] T1 VCC 5,0 V, Rut 50 Ω (typ), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): toppström 74AHCT-utgång 10.2 mA (> 25 mA i 0 ns per flank) (gräns –) IO ±25 mA är kontinuerlig abs max (TI); laddning av 200 pF kabel. Medelström ≪ 25 mA.
+GODKÄND   [2 TX] T2 VCC 4,75 V, Rut 87 Ω (värsta VOH), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): hög nivå vid aggregatet 4.763 V (gräns ≥ 3,5 V (ANTAGET)) 
+GODKÄND   [2 TX] T2 VCC 4,75 V, Rut 87 Ω (värsta VOH), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): låg nivå vid aggregatet 0.296 V (gräns ≤ 1,5 V (ANTAGET)) 
+GODKÄND   [2 TX] T2 VCC 4,75 V, Rut 87 Ω (värsta VOH), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): flanktid 10–90 % 0.28 µs (gräns < 5,2 µs) 
+GODKÄND   [2 TX] T2 VCC 4,75 V, Rut 87 Ω (värsta VOH), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): avkodad ram vid aggregatet 41 0F 80 08 00 D8 (gräns 41 0F 80 08 00 D8) 
+INFO      [2 TX] T2 VCC 4,75 V, Rut 87 Ω (värsta VOH), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): toppström 74AHCT-utgång 8.9 mA (> 25 mA i 0 ns per flank) (gräns –) IO ±25 mA är kontinuerlig abs max (TI); laddning av 200 pF kabel. Medelström ≪ 25 mA.
+GODKÄND   [2 TX] T3 VCC 5,25 V, Rut 25 Ω (stark, toppström), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): hög nivå vid aggregatet 5.238 V (gräns ≥ 3,5 V (ANTAGET)) 
+GODKÄND   [2 TX] T3 VCC 5,25 V, Rut 25 Ω (stark, toppström), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): låg nivå vid aggregatet 0.264 V (gräns ≤ 1,5 V (ANTAGET)) 
+GODKÄND   [2 TX] T3 VCC 5,25 V, Rut 25 Ω (stark, toppström), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): flanktid 10–90 % 0.23 µs (gräns < 5,2 µs) 
+GODKÄND   [2 TX] T3 VCC 5,25 V, Rut 25 Ω (stark, toppström), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): avkodad ram vid aggregatet 41 0F 80 08 00 D8 (gräns 41 0F 80 08 00 D8) 
+INFO      [2 TX] T3 VCC 5,25 V, Rut 25 Ω (stark, toppström), R1 470 Ω, aggregatets upp-pull 10k (ANTAGET): toppström 74AHCT-utgång 11.3 mA (> 25 mA i 0 ns per flank) (gräns –) IO ±25 mA är kontinuerlig abs max (TI); laddning av 200 pF kabel. Medelström ≪ 25 mA.
+INFO      [2 TX jämförelse] JÄMFÖRELSE tidigare R1 = 100 Ω, VCC 5,25 V, Rut 25 Ω: nivåer/flank/ram/toppström 5.25/-0.23 V, 0.08 µs, 41 0F 80 08 00 D8, 43.6 mA (gräns –) 
+INFO      [2 TX svep] Aggregatets upp-pull 10k (ANTAGET okänd), R1 470 Ω, Rut 87 Ω: låg nivå / ram 0.296 V / 41 0F 80 08 00 D8 (gräns –) jämför VIL 1,5 V (ANTAGET)
+INFO      [2 TX svep] Aggregatets upp-pull 4.7k (ANTAGET okänd), R1 470 Ω, Rut 87 Ω: låg nivå / ram 0.555 V / 41 0F 80 08 00 D8 (gräns –) jämför VIL 1,5 V (ANTAGET)
+INFO      [2 TX svep] Aggregatets upp-pull 2.2k (ANTAGET okänd), R1 470 Ω, Rut 87 Ω: låg nivå / ram 1.023 V / 41 0F 80 08 00 D8 (gräns –) jämför VIL 1,5 V (ANTAGET)
+INFO      [2 TX svep] Aggregatets upp-pull 1k (ANTAGET okänd), R1 470 Ω, Rut 87 Ω: låg nivå / ram 1.782 V / ingen startbit hittad (gräns –) jämför VIL 1,5 V (ANTAGET)
+GODKÄND   [3 Vila] Tvåpass-konsistens: spolström < 10 % efter 12 V-bortfall       148.408 / 148.408 ms (gräns skillnad < 50 µs) 
+GODKÄND   [3a Vila] Reset/relä släppt: VIT_AGG följer VIT_PANEL 0–57.7 ms          max 0.0015 V (gräns < 0,1 V) 
+GODKÄND   [3a Vila] Paneluppstart (panel driver låg 0–5 ms) syns låg vid aggregatet max 0.130 V (gräns ≤ 1,5 V) 
+GODKÄND   [3a Vila] Panelramar avkodade vid aggregatingången i bypass (3 ramar)    41 0F 00 08 00 58 ×3 (gräns 41 0F 00 08 00 58) 
+GODKÄND   [3b Vila] ESP-läge utan sändning: VIT_AGG hög                            min 4.998 V (gräns > 3,5 V) 
+GODKÄND   [3b Vila] ESP-ram 41 0F 80 08 00 D8 når aggregatet i ESP-läge            41 0F 80 08 00 D8 (gräns 41 0F 80 08 00 D8) 
+GODKÄND   [3b Vila] ESP tar emot panelramen i ESP-läge                             41 0F 00 08 00 58 (gräns 41 0F 00 08 00 58) 
+GODKÄND   [3c Omslag] NC_A och NO_A aldrig slutna samtidigt (även med studs)         överlapp 0 (gräns 0) 
+GODKÄND   [3c Omslag] 74AHCT av (OE# ≥ 2,0 V) när NC_A är sluten och +5V finns       min OE# 3.93 V (gräns ≥ 2,0 V (VIH 74AHCT)) 
+GODKÄND   [3c Omslag] Relädrag (57.5–59.0 ms, studs 0,5 ms): ingen falsk startbit    min 4.982 V (gräns > 3,5 V) 
+FALLERAD  [3c Omslag] 12 V-bortfall i ESP-läge: VIT_AGG hög från bortfall till NC_A sluten (140–150.21 ms) min 0.256 V (gräns > 3,5 V) 74AHCT följer +5V nedåt innan reläet släpper
+INFO      [3c Omslag] Låg nivå vid aggregatet efter 12 V-bortfall i ESP-läge         146.03–148.91 ms (2.89 ms lång); +5V < 3,5 V från 145.94 ms (gräns –) 74AHCT:s höga nivå = VCC = +5V som sjunker medan reläet fortfarande håller (NO_A sluten)
+INFO      [3c Omslag] +5V när NO_A öppnar vid strömbortfall                          1.09 V (gräns –) R11 47k håller ingen nivå om +5V är borta; aggregatets egen upp-pull (ANTAGET 10k) gör det
+GODKÄND   [3d Bortfall] 12 V bort, ESP hänger med GPIO3 hög: VIT_AGG följer VIT_PANEL igen max 0.0015 V (gräns < 0,1 V) släpp 8.91 ms efter bortfallet
+GODKÄND   [3d Bortfall] Panelramar efter släpp avkodade vid aggregatet (2 ramar)       41 0F 00 08 00 58 ×2 (gräns 41 0F 00 08 00 58) 
+GODKÄND   [3d Bortfall] Relä släpper inom 100 ms efter 12 V-bortfall                   8.91 ms (gräns < 100 ms (ANTAGET krav)) 
+GODKÄND   [3 Vila] RELAY_FB med kontakt B öppen (hög)                             3.00 V (gräns 2,475–3,6 V) 
+GODKÄND   [3 Vila] RELAY_FB med kontakt B sluten (låg)                            0.000 V (gräns ≤ 0,825 V) 
+INFO      [3d Bortfall] Spökspänning +3V3 / +5V efter bortfall (ESP som resistiv last) 0.01 / 0.39 V (gräns –) se DC-svepet för andra laster
+GODKÄND   [3e K1 vila] Dongel strömlös (+5V = +3V3 = 0 V), spole strömlös: panelramen når aggregatet direkt (NC_A = K1.2) 41 0F 00 08 00 58 (gräns 41 0F 00 08 00 58) kontakter ur design.py + datablad (sim/datasheet_relay_pins.json)
+GODKÄND   [3e K1 vila] Dongel strömlös (+5V = +3V3 = 0 V), spole strömlös: ingen väg TX-buffert → VIT_AGG (ström i R1) 0.000494 µA (gräns < 1 µA) 
+GODKÄND   [3e K1 vila] +5V finns, ESP i reset/kraschad, spole strömlös, GPIO4 låg (värsta fall): panelramen når aggregatet direkt (NC_A = K1.2) 41 0F 00 08 00 58 (gräns 41 0F 00 08 00 58) kontakter ur design.py + datablad (sim/datasheet_relay_pins.json)
+GODKÄND   [3e K1 vila] +5V finns, ESP i reset/kraschad, spole strömlös, GPIO4 låg (värsta fall): ingen väg TX-buffert → VIT_AGG (ström i R1) 0.000477 µA (gräns < 1 µA) 
+GODKÄND   [3e K1 vila] +5V finns, ESP i reset/kraschad, spole strömlös, GPIO4 låg (värsta fall): TX-bufferten av (OE# ≥ 2,0 V) min 4.36 V (gräns ≥ 2,0 V (VIH 74AHCT)) 
+GODKÄND   [3e K1 vila] Spole draget (ESP-läge), GPIO4 vilar hög: panelen bortkopplad, aggregatet ser ingen panelram min 5.000 V (gräns > 3,5 V hela ramen) 
+GODKÄND   [3e K1 vila] Spole draget (ESP-läge), GPIO4 vilar hög: TX-bufferten på (OE# ≤ 0,8 V via NO_B = K1.5) max 0.000 V (gräns ≤ 0,8 V (VIL 74AHCT)) 
+GODKÄND   [3d Spök] Strömlös: reläspänning kan inte nå must-release (relä kan inte dra) max 0.064 V över spolen (gräns < 0,5 V (10 %, säkert släppt)) 
+GODKÄND   [3d Spök] Strömlös: VIT_AGG hög trots baklängesmatning                   min 4.941 V (gräns > 3,5 V) 
+INFO      [3d Spök] Strömlös: extra ström ur panelens vita utgång                  max 0.268 mA (gräns –) via R3 + R11 + aggregatets 10k
+GODKÄND   [3d Spök] Strömlös: +3V3 ≤ 3,6 V även om ESP drar ~0 (1 MΩ)              2.28 V (35 Ω-last: 0.01 V) (gräns ≤ 3,6 V) spökmatningen ger högst ~0.36 mA
+GODKÄND   [3f Strömlös OC] Dongel strömlös (bypass), panel open-collector med 10k upp-pull, aggregatets upp-pull 10k (ANTAGET): VIT_AGG hög 3.97 V (gräns ≥ 3,5 V (VIH ANTAGET)) dongelns last: R3+R4 61k mot GND, R11 47k mot baklängesmatad +5V; R2 hjälper inte strömlöst. Mät panelutgång och aggregatingång (README)
+GODKÄND   [3f Strömlös OC] Dongel strömlös (bypass), panel open-collector med 30k upp-pull, aggregatets upp-pull 10k (ANTAGET): VIT_AGG hög 3.61 V (gräns ≥ 3,5 V (VIH ANTAGET)) dongelns last: R3+R4 61k mot GND, R11 47k mot baklängesmatad +5V; R2 hjälper inte strömlöst. Mät panelutgång och aggregatingång (README)
+DOKUMENTERAD BEGRÄNSNING [3f Strömlös OC] Dongel strömlös (bypass), panel open-collector med 10k upp-pull, aggregatets upp-pull ingen: VIT_AGG hög 3.32 V (gräns ≥ 3,5 V (VIH ANTAGET)) dongelns last: R3+R4 61k mot GND, R11 47k mot baklängesmatad +5V; R2 hjälper inte strömlöst. Mät panelutgång och aggregatingång (README)
+DOKUMENTERAD BEGRÄNSNING [3f Strömlös OC] Dongel strömlös (bypass), panel open-collector med 30k upp-pull, aggregatets upp-pull ingen: VIT_AGG hög 2.12 V (gräns ≥ 3,5 V (VIH ANTAGET)) dongelns last: R3+R4 61k mot GND, R11 47k mot baklängesmatad +5V; R2 hjälper inte strömlöst. Mät panelutgång och aggregatingång (README)
+INFO      [3f Strömlös OC] Största panel-upp-pull som ger VIH vid aggregatet, strömlös dongel, aggregatets upp-pull ingen ≈ 9 kΩ (gräns –) 4.7k → 4.01 V; 10k → 3.32 V; 15k → 2.88 V; 22k → 2.45 V; 30k → 2.12 V; 47k → 1.68 V; 100k → 1.12 V
+INFO      [3f Strömlös OC] Största panel-upp-pull som ger VIH vid aggregatet, strömlös dongel, aggregatets upp-pull 10k (ANTAGET) ≈ 57 kΩ (gräns –) 4.7k → 4.28 V; 10k → 3.97 V; 15k → 3.81 V; 22k → 3.69 V; 30k → 3.61 V; 47k → 3.52 V; 100k → 3.42 V
+GODKÄND   [4 Relä] Spolspänning i drag vid 4,75 V, 261 Ω, GPIO 2,64 V             4.748 V (18.2 mA) (gräns ≥ 4,0 V (80 % must-operate)) 
+GODKÄND   [4 Relä] Spolström når must-operate före 3 ms (20–100 mH)               max 0.71 ms (gräns < 3 ms (operate max, inkl. mekanik)) elektrisk del; mekaniken ligger ovanpå (ANTAGET ryms i 3 ms)
+GODKÄND   [4 Relä] Drainspik vid frånslag (1N4148W frihjul)                       5.99 V (gräns < 30 V) 
+GODKÄND   [4 Relä] VGS i drag med GPIO VOH min (0,8 × 3,3 = 2,64 V)               2.61 V (gräns ≥ 2,5 V) 
+INFO      [4 Relä] Spolström vid 4,75 V (237 Ω / 261 Ω)                           20.0 / 18.2 mA (gräns –) Omron: 21,1 mA vid 5 V, ±10 %
+INFO      [4 Relä] Tid tills spolströmmen < 10 % efter frånslag (20/50/100 mH)    0.13 / 0.33 / 0.67 ms (gräns –) frihjulsdioden förlänger släppet; ingår inte i Omrons 3 ms (mätt utan diod, ej verifierat)
+GODKÄND   [5a Kraft] Hot-plug 12 V, C12 ESR 0.5 Ω: VIN max                          11.77 V (överslag -2 %) (gräns < 32 V) 
+GODKÄND   [5a Kraft] Hot-plug 12 V, C12 ESR 1.0 Ω: VIN max                          11.76 V (överslag -2 %) (gräns < 32 V) 
+GODKÄND   [5a Kraft] Hot-plug 12 V, C12 ESR 2.0 Ω: VIN max                          11.90 V (överslag -1 %) (gräns < 32 V) 
+INFO      [5a Kraft] Hot-plug 12 V UTAN C12 (bara MLCC): VIN max                    15.60 V (gräns –) visar vad elektrolyten tillför
+GODKÄND   [5a Kraft] Hot-plug 12 V, källa+kabel bara 0,05 Ω (ANTAGET värsta), C12 ESR 2 Ω: VIN max 15.43 V (gräns < 32 V) 
+GODKÄND   [5a Kraft] Uppstart: +5V maxvärde                                         4.998 V (gräns ≤ 5,25 V) 
+GODKÄND   [5a Kraft] Uppstart: +3V3 maxvärde                                        3.298 V (gräns ≤ 3,6 V) 
+GODKÄND   [5a Kraft] Uppstart: tid till +5V ≥ 4,75 V / +3V3 ≥ 3,0 V                 3.80 / 2.71 ms (gräns < 10 ms (soft-start 4 ms)) 
+GODKÄND   [5a Kraft] Uppstart: +3V3 stiger monotont (ingen foldback-låsning)        monoton (gräns monoton) 
+INFO      [5a Kraft] Hot-plug: toppström från källan                                13.14 A (gräns –) laddar C1/C12 genom 2 µH + 0,3 Ω + PTC
+GODKÄND   [5b Kraft] 24 V 1 ms, källa 1.0 Ω: VIN max                                21.98 V (gräns < 32 V) 
+GODKÄND   [5b Kraft] 24 V 1 ms, källa 1.0 Ω: +5V/+3V3 inom gräns under och efter    4.998–4.998 / 3.298–3.298 V (gräns 4,75–5,25 / 3,0–3,6 V) 
+INFO      [5b Kraft] 24 V 1 ms, källa 1.0 Ω: TVS toppström / energi                 1.30 A / 24 mJ (gräns –) SMAJ18A 400 W @ 10/1000 µs ≈ 0,58 J (400 W × 1,44 ms, ANTAGET ekvivalens)
+GODKÄND   [5b Kraft] 24 V steg (varaktigt), källa 1.0 Ω: VIN max                    21.98 V (gräns < 32 V) 
+GODKÄND   [5b Kraft] 24 V steg (varaktigt), källa 1.0 Ω: +5V/+3V3 inom gräns under och efter 4.998–4.998 / 3.298–3.298 V (gräns 4,75–5,25 / 3,0–3,6 V) 
+DOKUMENTERAD BEGRÄNSNING [5b Kraft] 24 V steg (varaktigt), källa 1.0 Ω: SMAJ18A leder inte varaktigt 1.30 A, 28.7 W i TVS; ingång 1.33 A (gräns ≈ 0 (24 V > VRWM 18 V)) Varaktigt > 18 V är inte tillåtet (README/DESIGN): PTC 1812L110 löser vid 1,95 A (tid okänd); TVS:en tål inte 29 W i sekunder
+GODKÄND   [5b Kraft] 24 V 1 ms, källa 0.3 Ω: VIN max                                22.46 V (gräns < 32 V) 
+GODKÄND   [5b Kraft] 24 V 1 ms, källa 0.3 Ω: +5V/+3V3 inom gräns under och efter    4.998–4.998 / 3.298–3.298 V (gräns 4,75–5,25 / 3,0–3,6 V) 
+INFO      [5b Kraft] 24 V 1 ms, källa 0.3 Ω: TVS toppström / energi                 2.11 A / 44 mJ (gräns –) SMAJ18A 400 W @ 10/1000 µs ≈ 0,58 J (400 W × 1,44 ms, ANTAGET ekvivalens)
+GODKÄND   [5b Kraft] 24 V steg (varaktigt), källa 0.3 Ω: VIN max                    22.46 V (gräns < 32 V) 
+GODKÄND   [5b Kraft] 24 V steg (varaktigt), källa 0.3 Ω: +5V/+3V3 inom gräns under och efter 4.998–4.998 / 3.298–3.298 V (gräns 4,75–5,25 / 3,0–3,6 V) 
+DOKUMENTERAD BEGRÄNSNING [5b Kraft] 24 V steg (varaktigt), källa 0.3 Ω: SMAJ18A leder inte varaktigt 2.11 A, 47.5 W i TVS; ingång 2.14 A (gräns ≈ 0 (24 V > VRWM 18 V)) Varaktigt > 18 V är inte tillåtet (README/DESIGN): PTC 1812L110 löser vid 1,95 A (tid okänd); TVS:en tål inte 47 W i sekunder
+GODKÄND   [5b Kraft] Varaktig 18 V (= VRWM), hot-plug från 1.00 Ω: VIN max          17.75 V (gräns < 32 V (AP63205 rek.) och < 35 V (C12)) 
+GODKÄND   [5b Kraft] Varaktig 18 V, källa 1.00 Ω: TVS-ström efter insvängning       2.31e-08 mA (gräns < 1 mA (IR ≤ 1 µA @ VRWM enligt datablad; modellen är grov under VBR)) 
+GODKÄND   [5b Kraft] Varaktig 18 V, källa 1.00 Ω: +5V/+3V3 inom gräns               4.998 / 3.298 V (gräns 4,75–5,25 / 3,0–3,6 V) 
+GODKÄND   [5b Kraft] Varaktig 18 V (= VRWM), hot-plug från 0.05 Ω: VIN max          17.77 V (gräns < 32 V (AP63205 rek.) och < 35 V (C12)) 
+GODKÄND   [5b Kraft] Varaktig 18 V, källa 0.05 Ω: TVS-ström efter insvängning       2.67e-08 mA (gräns < 1 mA (IR ≤ 1 µA @ VRWM enligt datablad; modellen är grov under VBR)) 
+GODKÄND   [5b Kraft] Varaktig 18 V, källa 0.05 Ω: +5V/+3V3 inom gräns               4.998 / 3.298 V (gräns 4,75–5,25 / 3,0–3,6 V) 
+GODKÄND   [5b Kraft] Hot-plug direkt på 24 V, 0,3 Ω: VIN max (SMAJ18A)              22.64 V (gräns < 35 V (AP63205 abs max DC, även C12 35 V)) varaktigt 24 V är ändå inte tillåtet
+INFO      [5b Kraft jämförelse] Hot-plug direkt på 24 V, 0,3 Ω: VIN max med tidigare SMAJ15A   20.70 V (gräns –) steg 7-värdet
+GODKÄND   [5c Kraft] Wi-Fi 80→500 mA, 12.0 V: +3V3                                  3.290–3.298 V (gräns 3,0–3,6 V) medelvärdesmodell: ingen loop/rippel
+GODKÄND   [5c Kraft] Wi-Fi 80→500 mA, 12.0 V: +5V                                   4.990–4.998 V (gräns 4,75–5,25 V) 
+INFO      [5d Kraft] PTC-spänningsfall vid 500 mA-topp (R1max 0,2 Ω)                53 mV vid 0.265 A in (gräns –) PTC 1812L110/33MR: Rmin 60 mΩ, R1max 200 mΩ (JLC)
+GODKÄND   [5d Kraft] PTC + SS34 fall vid topplast, 12 V                             388 mV (gräns < 1 V (ANTAGET marginal)) 
+GODKÄND   [5d Kraft] Ingångsström vid topplast < PTC hållström                      0.265 A (gräns < 1,1 A (hold, JLC)) 
+GODKÄND   [5c Kraft] Wi-Fi 80→500 mA, 10.8 V: +3V3                                  3.290–3.298 V (gräns 3,0–3,6 V) medelvärdesmodell: ingen loop/rippel
+GODKÄND   [5c Kraft] Wi-Fi 80→500 mA, 10.8 V: +5V                                   4.990–4.998 V (gräns 4,75–5,25 V) 
+GODKÄND   [5c Kraft] Wi-Fi 80→500 mA, 13.2 V: +3V3                                  3.290–3.298 V (gräns 3,0–3,6 V) medelvärdesmodell: ingen loop/rippel
+GODKÄND   [5c Kraft] Wi-Fi 80→500 mA, 13.2 V: +5V                                   4.990–4.998 V (gräns 4,75–5,25 V) 
+GODKÄND   [5d Kraft] VIN vid 10,8 V källa och topplast                              10.31 V (gräns > 5,5 V (ANTAGET för 5 V ut)) 
+GODKÄND   [5 Handräkning] Rippelström i C12 vid 1,1 MHz (handräkning)                    17.7 mA rms (gräns < 50 mA (JLC: 50 mA @ 120 Hz, lägsta frekvensen = strängast)) 
+INFO      [5 Handräkning] Ingångsrippel på VIN (C1 5 µF eff., handräkning)               23.8 mV p-p (gräns –) ΔV ≈ Io·D(1−D)/(f·C); ESR i C1 ≈ 5 mΩ ANTAGET ger < 3 mV till
+GODKÄND   [6 ESD] 8 kV kontakt på VIT_PANEL (D3, R3 22k → GPIO5), ESP-läge: klämspänning vid plinten 20.3 V (TVS 29.9 A) (gräns < 30 V (ANTAGET, se not)) 30 A > datablad 12 A @ 8/20 µs; IEC-tålighet ej omläst
+GODKÄND   [6 ESD] 8 kV på VIT_PANEL (D3, R3 22k → GPIO5), ESP-läge: ström in i ESP-pinnens diod 0.40 mA topp, 0.08 nC, pinne 3.93 V (gräns < 5 mA (ANTAGET, ingen injektionsgräns i ESP-datablad)) 
+GODKÄND   [6 ESD] 8 kV kontakt på GRON (D4, R5 22k → GPIO6), kabel båda sidor: klämspänning vid plinten 20.3 V (TVS 29.9 A) (gräns < 30 V (ANTAGET, se not)) 30 A > datablad 12 A @ 8/20 µs; IEC-tålighet ej omläst
+GODKÄND   [6 ESD] 8 kV på GRON (D4, R5 22k → GPIO6), kabel båda sidor: ström in i ESP-pinnens diod 0.40 mA topp, 0.08 nC, pinne 3.93 V (gräns < 5 mA (ANTAGET, ingen injektionsgräns i ESP-datablad)) 
+GODKÄND   [6 ESD] 8 kV på VIT_AGG (D5, R11, NO_A → R1 470 Ω → 74AHCT), ESP-läge: klämspänning 20.3 V (TVS 29.9 A) (gräns < 30 V (ANTAGET)) 
+FALLERAD  [6 ESD] 8 kV på VIT_AGG i ESP-läge: ström in i 74AHCT-utgången         31 mA topp (> 20 mA i 59 ns), 5.37 nC (gräns ≤ 20 mA (IOK abs max, TI)) IOK har ingen pulsgräns i databladet (gäller som DC-gräns); R1 470 Ω är en kompromiss mot låg nivå vid aggregatet
+INFO      [6 ESD jämförelse] 8 kV på VIT_AGG med tidigare R1 = 100 Ω: ström in i 74AHCT     139.4 mA topp (> 20 mA i 400 ns), 23.69 nC (gräns –) jämför IOK 20 mA
+INFO      [6 ESD jämförelse] 8 kV på VIT_AGG med R1 = 1 kΩ: ström in i 74AHCT               14.7 mA topp (> 20 mA i 0 ns), 2.63 nC (gräns –) jämför IOK 20 mA
+DOKUMENTERAD BEGRÄNSNING [6 Surge] 8/20 µs 100 A in i VIN: VIN max                                54.4 V (TVS 57 A, 50 mJ) (gräns ≤ 40 V (AP63205 abs max 400 ms)) SMAJ18A:s 8/20-tålighet saknas i underlaget; modellens RS är anpassad vid 13,7 A. 100 A-surge ligger utanför vad dongeln är byggd för (README/DESIGN)
+INFO      [6 Surge] 8/20 µs 100 A: +5V / +3V3 under pulsen                         4.998–4.998 / 3.298–3.298 V (gräns –) medelvärdesmodellen följer inte 20 µs-dynamiken i regulatorn
+INFO      [6 Surge jämförelse] 8/20 µs 100 A in i VIN med tidigare SMAJ15A: VIN max           45.0 V (TVS 68 A) (gräns –) steg 7-värdet
+INFO      [6 ESD känslighet] D3 VIT_PANEL, ny placering (stubb 4.4 mm = 44 nH, GND 17 nH), krets ansluten vid plint (= kortet): topp plint / ström in i ESP-pinne 677 V / 30.5 mA (gräns –) 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans
+INFO      [6 ESD känslighet] D3 VIT_PANEL, ny placering (stubb 4.4 mm = 44 nH, GND 17 nH), krets ansluten vid diod: topp plint / ström in i ESP-pinne 678 V / 6.0 mA (gräns –) 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans
+INFO      [6 ESD känslighet] D3 VIT_PANEL, granskning placering (stubb 25.0 mm = 250 nH, GND 20 nH), krets ansluten vid plint: topp plint / ström in i ESP-pinne 1219 V / 55.1 mA (gräns –) 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans
+INFO      [6 ESD känslighet] D4 GRON, ny placering (stubb 4.4 mm = 44 nH, GND 10 nH), krets ansluten vid plint (= kortet): topp plint / ström in i ESP-pinne 452 V / 20.2 mA (gräns –) 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans
+INFO      [6 ESD känslighet] D4 GRON, ny placering (stubb 4.4 mm = 44 nH, GND 10 nH), krets ansluten vid diod: topp plint / ström in i ESP-pinne 452 V / 2.3 mA (gräns –) 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans
+INFO      [6 ESD känslighet] D4 GRON, granskning placering (stubb 25.0 mm = 250 nH, GND 20 nH), krets ansluten vid plint: topp plint / ström in i ESP-pinne 807 V / 36.4 mA (gräns –) 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans
+INFO      [6 ESD känslighet] D5 VIT_AGG, ny placering (stubb 4.4 mm = 44 nH, GND 7 nH), krets ansluten vid plint: topp plint / ström in i 74AHCT 607 V / 1266.3 mA (> 20 mA i 147.7 ns, 31.76 nC) (gräns –) 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans
+INFO      [6 ESD känslighet] D5 VIT_AGG, ny placering (stubb 4.4 mm = 44 nH, GND 7 nH), krets ansluten vid diod (= kortet): topp plint / ström in i 74AHCT 628 V / 215.2 mA (> 20 mA i 99.3 ns, 8.18 nC) (gräns –) 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans
+INFO      [6 ESD känslighet] D5 VIT_AGG, granskning placering (stubb 8.0 mm = 80 nH, GND 20 nH), krets ansluten vid plint: topp plint / ström in i 74AHCT 801 V / 1676.3 mA (> 20 mA i 242.1 ns, 49.39 nC) (gräns –) 10 nH/mm och via 0,5 nH ANTAGET; huvudkörningen (6 ESD) har ingen induktans
+GODKÄND   [7 Tolerans] RX hög nivå, källa 4,75 V, R ±1 % värsta, VDD +1,5 %           3.004 V (gräns ≥ 2.512 V (0,75 × 3.349)) 
+GODKÄND   [7 Tolerans] RX hög nivå, källa 5,25 V, R ±1 % värsta, VDD −1,5 %           3.369 V (gräns ≤ 3.550 V (VDD + 0,3)) 
+GODKÄND   [7 Tolerans] Grön låg nivå, GPIO6 intern pull-up AV (firmware, huvudfall)   0.000 V (gräns ≤ 0.813 V) 
+GODKÄND   [7 Tolerans] OC + R2: hög nivå vid +5V 4,95 V och R ±1 % värsta             2.694 V (gräns ≥ 2.512 V) 
+GODKÄND   [7 Tolerans] OC + R2: hög nivå vid +5V 5,05 V och R ±1 % värsta             2.799 V (gräns ≤ 3.550 V) 
+INFO      [7 Tolerans pull-up på] Grön låg nivå med GPIO6 intern pull-up 45k PÅ (reset-läge, eller om firmware inte stänger av den), VDD +1,5 % 0.800 V (marginal 13 mV) (gräns –) jämför VIL 0.813 V; 45k är typvärde, min-värdet är inte omläst
+INFO      [7 Tolerans] Monte Carlo 20 000 (R ±1 % likformig): min/max vid 4,75 / 5,25 V 3.004 / 3.368 V (gräns –) analytiskt, samma ekvation som ngspice-hörnen
+
+133 kontroller, 4 FALLERADE, 5 DOKUMENTERAD BEGRÄNSNING, 40 INFO

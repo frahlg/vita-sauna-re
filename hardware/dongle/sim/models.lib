@@ -17,8 +17,11 @@
 * 74AHCT1G125 output clamp diodes (TI: IOK +-20 mA abs max): ANTAGET generic junction
 .model DCLAMP D (IS=1e-14 N=1 RS=5 CJO=1p)
 
-* SMAJ15A unidirectional TVS. BV/RS fitted by run_sim.py to VC 24.4 V @ 16.4 A (10/1000 us, JLC).
-.model DSMAJ15A D (IS=1p RS={SMAJ_RS} N=1 BV={SMAJ_BV} IBV=1m CJO=1n)
+* D2 SMAJ18A unidirectional TVS (steg 9b). BV/RS fitted by run_sim.py: VBR 21.05 V @ 1 mA (middle of
+* 20.00-22.10 V) and VC 29.2 V @ 13.7 A (10/1000 us). Source: MDD SMAJ series datasheet (LCSC C173513).
+.model DSMAJ18A D (IS=1p RS={SMAJ_RS} N=1 BV={SMAJ_BV} IBV=1m CJO=1n)
+* Previous D2 (SMAJ15A, steg 7 fit: VC 24.4 V @ 16.4 A, VBR 17.6 V @ 1 mA). Comparison runs only.
+.model DSMAJ15A D (IS=1p RS=0.399 N=1 BV=17.6 IBV=1m CJO=1n)
 * Proposal-only model (SMAJ24A), used only in an INFO run: VBR 26.7..29.5, VC 38.9 V @ 10.3 A
 * (Littelfuse SMAJ table, NOT re-read in this session -> ANTAGET)
 .model DSMAJ24A D (IS=1p RS=1.05 N=1 BV=28.1 IBV=1m CJO=600p)

@@ -1,0 +1,8 @@
+./libs/kimath/src/geometry/shape_poly_set.cpp(554): assert ""aOutline.IsClosed()"" failed in AddOutline(): Warning: non-closed outline added to SHAPE_POLY_SET
+./libs/kimath/src/geometry/shape_poly_set.cpp(554): assert ""aOutline.IsClosed()"" failed in AddOutline(): Warning: non-closed outline added to SHAPE_POLY_SET
+xvfb-run -a java -jar /home/box/tools/freerouting/freerouting-1.9.0.jar -de /tmp/vita-sauna-dongle.dsn -do /home/box/work/vita-sauna-re/hardware/dongle/routing/vita-sauna-dongle.ses -mp 100 -oit 0.05
+GND stitching vias: 75
+ESD stub D3 -> J1.3: 3.06 mm edge-to-edge (4.41 mm centre), GND via 1.66 mm
+ESD stub D4 -> J1.4: 3.06 mm edge-to-edge (4.41 mm centre), GND via 0.95 mm
+ESD stub D5 -> J2.3: 3.06 mm edge-to-edge (4.41 mm centre), GND via 0.70 mm
+saved /home/box/work/vita-sauna-re/hardware/dongle/vita-sauna-dongle.kicad_pcb

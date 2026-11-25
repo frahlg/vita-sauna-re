@@ -1,0 +1,5 @@
+GND stitching vias: 75
+ESD stub D3 -> J1.3: 3.06 mm edge-to-edge (4.41 mm centre), GND via 1.66 mm, circuit taps at plint
+ESD stub D4 -> J1.4: 3.06 mm edge-to-edge (4.41 mm centre), GND via 0.95 mm, circuit taps at plint
+ESD stub D5 -> J2.3: 3.06 mm edge-to-edge (4.41 mm centre), GND via 0.70 mm, circuit taps at diod
+saved /home/box/work/vita-sauna-re/hardware/dongle/vita-sauna-dongle.kicad_pcb
