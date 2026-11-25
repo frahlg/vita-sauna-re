@@ -6,3 +6,8 @@ __pycache__/
 captures/*.sr
 captures/*.csv
 !captures/.gitkeep
+
+# KiCad
+*-backups/
+*.kicad_prl
+fp-info-cache

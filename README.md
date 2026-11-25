@@ -45,3 +45,4 @@ från Home Assistant / ESP32 / Sourceful Zap, **parallellt med originalpanelen**
 - `firmware/sniffer.yaml`, `firmware/sniffer-waveshare-s3.yaml`, `firmware/baud-scan.md` – ESPHome-sniffer utan TX.
 - `tools/decode.py` (inkl. `vita`-avkodning av fälten), `tools/test_decode.py` – avkodningsverktyg + test (`python3 tools/test_decode.py`). `tools/saunalog.py` – läs-only-loggern som kördes på RPi4.
 - `PROTOCOL.md` – mall att fylla i. `captures/` – lägg dina inspelningar här (`.sr`/`.csv` ignoreras av git, ändra `.gitignore` om du vill checka in).
+- `hardware/adapter/` – KiCad-adapterkort (M5Stack Dial mellan panel och aggregat), JLCPCB-gerber/BOM/CPL och kopplings-README. Ingenting är beställt.
