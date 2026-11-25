@@ -10,7 +10,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from design import PARTS
+from design import PARTS, PROJ
 import jlc_parts
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,10 +19,12 @@ N = 5
 
 def main():
     groups = defaultdict(list)
+    dnp = sorted(r for r, p in PARTS.items() if p["lcsc"] and p["dnp"])
+    holes = sorted(r for r, p in PARTS.items() if not p["lcsc"])
     for ref, p in PARTS.items():
         if p["lcsc"] and not p["dnp"]:
             groups[p["lcsc"]].append(ref)
-    rows, total, unknown = [], 0.0, []
+    rows, total, unknown, errors = [], 0.0, [], {}
     for (lc, mpn), refs in sorted(groups.items(), key=lambda kv: kv[1][0]):
         q = len(refs)
         try:
@@ -32,6 +34,7 @@ def main():
             d["_pref"] = hit[0].get("preferredComponentFlag") if hit else None   # only the search API carries it
             time.sleep(0.3)
         except Exception as e:  # noqa
+            errors[lc] = repr(e)
             d = None
         if not d:
             unknown.append(lc)
@@ -57,12 +60,13 @@ def main():
     ext_fee = [r for r in ext if r["pref"] is not True]
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     data = dict(fetched=now + " Europe/Stockholm", boards=N, rows=rows, components_usd=round(total, 2),
-                extended=len(ext), extended_feeder=[r["lcsc"] for r in ext_fee], unknown=unknown)
+                extended=len(ext), extended_feeder=[r["lcsc"] for r in ext_fee], unknown=unknown, errors=errors,
+                dnp=dnp, not_placed=holes, source="cart.jlcpcb.com getComponentDetail + jlcpcb.com selectSmtComponentList")
     (ROOT / "jlcpcb" / "prices.json").write_text(json.dumps(data, indent=1, ensure_ascii=False))
     cname = {"base": "Basic", "expand": "Extended"}
-    lines = ["# BOM – vita-sauna-controller", "",
+    lines = ["# BOM – %s" % PROJ, "",
              "Hämtat live från JLCPCB (`cart.jlcpcb.com` `getComponentDetail`) %s (Europe/Stockholm) av `scripts/make_bom.py`. USD." % now, "",
-             "Antal JLC = beställningsantal för %d kort: `max(leastNumber, %d × antal/kort + lossNumber)`. Inte monterade: IR-sändaren Q2, R14, R15, R16, R20, J7 (DNP-option), H1–H4 (hål), FID1–3." % (N, N), "",
+             "Antal JLC = beställningsantal för %d kort: `max(leastNumber, %d × antal/kort + lossNumber)`. Inte monterade: %s (DNP), %s (monteringshål). Kortet har inga fiducials." % (N, N, ", ".join(dnp), ", ".join(holes)), "",
              "| Ref | Antal/kort | LCSC | MPN | Klass | Preferred | Lager | Antal JLC | Styck | Rad |",
              "|---|---:|---|---|---|---|---:|---:|---:|---:|"]
     for r in rows:
