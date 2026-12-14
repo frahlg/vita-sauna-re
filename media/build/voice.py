@@ -8,7 +8,7 @@ import json, os, re, sys, hashlib, subprocess, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.join(HERE, "..", "scripts")
-WORK = os.environ.get("SAUNA_WORK", "/workspace/sauna/video/work")
+WORK = os.environ.get("SAUNA_WORK", os.path.join(os.path.normpath(os.path.join(HERE, "..", "..")), "media", "work"))
 VOICE_ID = os.environ.get("SAUNA_VOICE_ID", "KXmhHmnK4pcBNOqRGoMc")  # "Fredrik", Professional Voice Clone
 MODEL = "eleven_multilingual_v2"
 LANG = os.environ.get("SAUNA_LANG", "sv")

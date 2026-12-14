@@ -8,12 +8,12 @@
 #                                  PCB placement data (setback) get a board; for the others the chain
 #                                  stops after schematic + ERC (their PCB is not routed)
 #   VARIANTS=1 bash build.sh       also check every variant: footprint exists, pads match, ERC 0
-# Nothing is ordered. Needs kicad-cli 9, Freerouting, /home/box/cqvenv (CadQuery), ngspice.
+# Nothing is ordered. Needs kicad-cli 9, Freerouting, a Python with CadQuery (override with CQ=...), ngspice.
 set -euo pipefail
 cd "$(dirname "$0")"
 export CONN="${CONN:-VH396}"
 PROJ=vita-sauna-dongle
-CQ=/home/box/cqvenv/bin/python
+CQ="${CQ:-python3}"
 echo "== CONN=$CONN"
 
 erc() {
@@ -62,6 +62,6 @@ $R --side top -o renders/board-top.png $PROJ.kicad_pcb >/dev/null
 $R --side bottom -o renders/board-bottom.png $PROJ.kicad_pcb >/dev/null
 $R --perspective --zoom 0.9 --rotate 315,0,45 -o renders/board-iso-front.png $PROJ.kicad_pcb >/dev/null   # no negative angles
 $R --perspective --zoom 0.9 --rotate 315,0,225 -o renders/board-iso-back.png $PROJ.kicad_pcb >/dev/null
-if [ -d /workspace/sauna ]; then for f in renders/*.png; do cp "$f" "/workspace/sauna/dongle-$(basename "$f")"; done; fi
+if [ -n "${EXTRA_RENDER_DIR:-}" ] && [ -d "$EXTRA_RENDER_DIR" ]; then for f in renders/*.png; do cp "$f" "$EXTRA_RENDER_DIR/dongle-$(basename "$f")"; done; fi
 [ "${SIM:-1}" = 1 ] && python3 sim/run_sim.py | tail -3
 echo "== done (CONN=$CONN)"

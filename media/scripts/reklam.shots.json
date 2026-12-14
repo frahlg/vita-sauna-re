@@ -26,11 +26,11 @@
    "items": [
     {
      "label": "RGB-list",
-     "img": "/workspace/sauna/controller-closeup-rgb-j9-f2.png"
+     "img": "hardware/controller/renders/closeup-rgb-j9-f2.png"
     },
     {
      "label": "Förstärkare + högtalare",
-     "img": "/workspace/sauna/controller-closeup-bottom-connectors.png"
+     "img": "hardware/controller/renders/closeup-bottom-connectors.png"
     },
     {
      "label": "Music Assistant",
@@ -44,7 +44,7 @@
  "panel": [
   {
    "type": "still",
-   "path": "/workspace/sauna/controller-closeup-relay-tx-j2.png",
+   "path": "hardware/controller/renders/closeup-relay-tx-j2.png",
    "zoom": [
     1.0,
     1.12

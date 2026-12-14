@@ -4,7 +4,7 @@ FDM-låda i två delar för kortet **50 × 34 mm** (steg 11, JST S4P-VH). Skrivs
 Genereras av `scripts/make_case.py` (CadQuery). Måtten läses ur PCB-filen, kortets STEP och `design.CONNECTORS` (VHR-4N-hus ur JST eVH.pdf).
 ANTAGET: USB-C-kontaktens gjutna hölje 12,4 × 6,5 mm, och hur högt VHR-4N sitter relativt stiftaxeln (fönstret är gjort med marginal).
 
-Renders: `scripts/render_case.py` → `../renders/case-*.png` och `/workspace/sauna/dongle-case-*.png`.
+Renders: `scripts/render_case.py` → `../renders/case-*.png`.
 
 **Ingenting är provskrivet. Passformen är overifierad.**
 

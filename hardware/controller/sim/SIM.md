@@ -69,7 +69,6 @@ Ström in vid 12 V (ESP + relä + IR + ljudtopp, medelvärde; RGB-listan ej inr�
 | `plots/rgb_channel.png` | En RGB-kanal: AO3400A low side, 5,6 Ω last (2,05 A), 2 µH kabel, frihjulsdiod D9, 4 kHz PWM, drainspik |
 | `plots/power_12v_24v.png` | VIN, +5 V, +3V3 vid 12 V och 1 ms 24 V-transient, med 500 mA-toppar på 3V3 |
 
-Kopior ligger i `/workspace/sauna/sim/`.
 
 ## Gränsvärden och källor
 

@@ -188,15 +188,15 @@
    "items": [
     {
      "label": "Förstärkare + högtalare",
-     "img": "/workspace/sauna/controller-closeup-bottom-connectors.png"
+     "img": "hardware/controller/renders/closeup-bottom-connectors.png"
     },
     {
      "label": "RGB-list (J9)",
-     "img": "/workspace/sauna/controller-closeup-rgb-j9-f2.png"
+     "img": "hardware/controller/renders/closeup-rgb-j9-f2.png"
     },
     {
      "label": "IR-mottagare",
-     "img": "/workspace/sauna/controller-closeup-ir-receiver.png"
+     "img": "hardware/controller/renders/closeup-ir-receiver.png"
     },
     {
      "label": "USB-C",
@@ -242,7 +242,7 @@
  "skriv-ut": [
   {
    "type": "split",
-   "path": "/workspace/sauna/controller-case-parts.png",
+   "path": "hardware/controller/renders/case-parts.png",
    "bullets": [
     "Botten: öppningen uppåt",
     "Lock: utsidan nedåt",
@@ -254,7 +254,7 @@
  "bestall": [
   {
    "type": "split",
-   "path": "/workspace/sauna/controller-board-top.png",
+   "path": "hardware/controller/renders/board-top.png",
    "bullets": [
     "Gerber (zip)",
     "BOM (csv)",
@@ -462,7 +462,7 @@
  "plintar": [
   {
    "type": "split",
-   "path": "/workspace/sauna/controller-closeup-uart-panel-j1.png",
+   "path": "hardware/controller/renders/closeup-uart-panel-j1.png",
    "bullets": [
     "J1 panel · J2 aggregat",
     "Stift 1: gul, 12 V",
@@ -474,7 +474,7 @@
  "extra": [
   {
    "type": "still",
-   "path": "/workspace/sauna/controller-closeup-bottom-connectors.png",
+   "path": "hardware/controller/renders/closeup-bottom-connectors.png",
    "zoom": [
     1.0,
     1.1
@@ -482,7 +482,7 @@
   },
   {
    "type": "still",
-   "path": "/workspace/sauna/controller-closeup-rgb-j9-f2.png",
+   "path": "hardware/controller/renders/closeup-rgb-j9-f2.png",
    "zoom": [
     1.0,
     1.1
@@ -490,7 +490,7 @@
   },
   {
    "type": "still",
-   "path": "/workspace/sauna/controller-closeup-rgb-j9-f2.png",
+   "path": "hardware/controller/renders/closeup-rgb-j9-f2.png",
    "zoom": [
     1.0,
     1.1
@@ -498,7 +498,7 @@
   },
   {
    "type": "still",
-   "path": "/workspace/sauna/controller-closeup-rgb-j9-f2.png",
+   "path": "hardware/controller/renders/closeup-rgb-j9-f2.png",
    "zoom": [
     1.0,
     1.1
@@ -508,7 +508,7 @@
  "rele": [
   {
    "type": "still",
-   "path": "/workspace/sauna/controller-closeup-relay-tx-j2.png",
+   "path": "hardware/controller/renders/closeup-relay-tx-j2.png",
    "zoom": [
     1.0,
     1.12

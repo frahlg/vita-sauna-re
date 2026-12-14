@@ -9,10 +9,13 @@ Print notes (for the owner, no supports needed):
   - Drop M2 nuts into the standoff traps before fitting the board.
 """
 from __future__ import annotations
+import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, "/tmp/cqvenv/lib/python3.13/site-packages")
+CQ_SITE = os.environ.get("CQ_SITE_PACKAGES")  # optional: site-packages of a CadQuery venv
+if CQ_SITE:
+    sys.path.insert(0, CQ_SITE)
 import cadquery as cq
 
 OUT = Path(__file__).resolve().parents[1] / "case"

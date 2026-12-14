@@ -1,93 +1,66 @@
 # How the Vita 1 protocol was reverse-engineered
 
-This is the story of how the link between the panel and the control box of a Vita 1 IR sauna was decoded, in the order it happened (23–24 November 2026). It sticks to what the repo records. Where something was planned but the repo doesn't say it was done that way, the text says so.
+*The story of two evenings in November 2026, when the link between the panel and the control box of a Vita 1 infrared sauna gave up its protocol. It follows the repo, the saved captures and the project timeline. Anything that is a guess is marked as a guess.*
 
-> **Safety.** The control box on the roof panel switches 230 V to the heaters. Work only on the low-voltage panel cable, unplug the mains before you open or rewire anything, and leave the thermal cut-off, the NTC sensor connector and the 20 A fuse alone.
+> **Safety.** The control box switches 230 V to the heaters. Everything below only touches the low-voltage control cable. Unplug the mains before you open or rewire anything, and leave the thermal cut-off, the NTC sensor connector and the 20 A fuse alone.
 
-## 1. Starting point: what the manual and product page say
+## 23 November: a temperature limit, and a cable with four wires
 
-From the Sparmax product page, the Vita 1 is an infrared cabin with 6 carbon-fibre panels, 1300 W plus a 350 W heat lamp (1650 W max), running on 230 V / 10 A.
+It started with the temperature. The Vita 1 panel stops at 65 °C, and on 23 November the temperature reading was fixed by moving the sensor slightly so it no longer hung down. The bigger question was whether the sauna could be controlled from outside the panel at all, for example from Home Assistant.
 
-The control manual (`docs/refs/C6_manual.pdf`) describes the control box on the roof panel. It has the mains inlet, heater outputs HT1–HT8, 12 V and 24 V outputs, an NTC sensor input, the panel connector and a resettable 20 A fuse. The panel has TEMP ±, TIME ± (5–90 min), light, music and USB, and shows error codes Er1–Er4. **The manual says nothing about the connector pinout or the protocol.**
+The control manual (`docs/refs/C6_manual.pdf`) describes the control box on the roof panel: mains inlet, heater outputs HT1–HT8, 12 V and 24 V outputs, an NTC sensor input, the panel connector and a resettable 20 A fuse. It says **nothing** about the connector pinout or the protocol. Similar generic sauna controllers (JCKZ-03) use 12 V plus two 5 V UART lines at 9600 baud, in ASCII ([Home Assistant community thread](https://community.home-assistant.io/t/integrating-supersauna-infraplus-sauna-or-other-jckz-03-controlled-sauna/1020432)). That was a hint, not evidence. The plan was to measure.
 
-Photos of the installed box showed a white multi-pin JST connector with yellow, green and white wires, probably the panel cable, plus a 2-pin "Temp" (NTC) connector and heater outputs. A red loop glued to a wooden block in the ceiling is probably a thermal cut-off, but that is a guess.
+![Cables behind the sauna, labelled Control and Temp](photos/control-cable-connectors-temp-and-control.jpg)
+*Behind the sauna: the 4-wire cable labelled "Control" with its white connector, and the "Temp" sensor cable.*
 
-The first guess about the protocol came from similar generic boxes. Some JCKZ-03 sauna controllers use 12 V plus two 5 V UART lines at 9600 baud, in ASCII ([Home Assistant community thread](https://community.home-assistant.io/t/integrating-supersauna-infraplus-sauna-or-other-jckz-03-controlled-sauna/1020432)). The plan was to measure rather than assume. The guess turned out to be half right: the baud rate and the two UART lines matched, but the frames are binary, not ASCII.
+The panel connects to the control box through a cable labelled "Control". It has four wires and a white connector, probably JST XH 2.5 mm. Fredrik measured each wire with a multimeter:
 
-The plan had five phases, each with its own note:
-
-| Phase | Goal | Note |
-|---|---|---|
-| 1 | Measure: identify every wire on the panel connector | [`docs/01-matning.md`](01-matning.md) |
-| 2 | Passive capture with a logic analyser | [`docs/02-logikanalysator.md`](02-logikanalysator.md) |
-| 3 | Decode frames, baud rate and checksum | [`../tools/decode.py`](../tools/decode.py), [`../PROTOCOL.md`](../PROTOCOL.md) |
-| 3b | ESP32 sniffer (receive only) | [`docs/03-esp32-sniffer.md`](03-esp32-sniffer.md), [`docs/05-hardvara.md`](05-hardvara.md) |
-| 4 | Send commands alongside the original panel | [`docs/04-injektion.md`](04-injektion.md) |
-
-## 2. Identifying the cable and its wires (23 November)
-
-The panel cable is labelled "Control". It has a 4-pin white connector, probably JST XH 2.5 mm. The repo doesn't record the exact connector series or gender as measured. The later dongle design still lists the connector type as unmeasured.
-
-Each wire was measured with a multimeter against the others ([PROTOCOL.md](../PROTOCOL.md), [docs/05-hardvara.md](05-hardvara.md)):
-
-| Colour | Measured | Interpretation |
+| Colour | Measured | What it turned out to be |
 |---|---|---|
 | Brown | Ground | GND |
 | Yellow | +12 V | Power for the panel |
-| Green | 5 V, idle high | UART, box → panel (status) |
-| White | 5 V, idle high | UART, panel → box (commands) |
+| Green | 5 V, idle high | UART, box → panel (status). Direction is a strong guess |
+| White | 5 V, idle high | UART, panel → box (commands). Direction is a strong guess |
 
-Both signal wires sit at 5 V when idle, which points to TTL UART rather than RS485. The levels are confirmed. Which direction each wire carries was only settled later, from the traffic, and it is still marked as a strong guess rather than proven.
+![Close-up of the 4-pin connector with green, white, brown and yellow wires](photos/control-cable-4pin-connector-wire-colours.jpg)
+*The 4-pin white connector on the Control cable, with the green, white, brown and yellow wires.*
 
-## 3. Tapping the cable without cutting it
+Two wires sitting at 5 V when idle looked like two TTL UART lines, one in each direction, rather than RS485. So the cable was a serial link. What it said was still unknown.
 
-The goal was to listen while the original panel stayed connected, without cutting the cable. The plan in the repo is a **T/Y breakout cable**: matching 4-pin connectors plug in between the box and the panel cable, and a branch lead brings the four wires out to the logger ([docs/05-hardvara.md](05-hardvara.md), [docs/01-matning.md](01-matning.md)). The repo doesn't record exactly which breakout was used for the capture.
+![Caliper measuring a white connector](photos/caliper-measuring-connector.jpg)
+*Measuring a connector with a caliper. The connector series and pitch were never confirmed; later designs still list them as unmeasured.*
 
-The logger was a **Raspberry Pi 4**. Its hardware UARTs read the two signal wires:
+## 24 November, about 18:13: a Raspberry Pi becomes a listener
 
-- white line → Pi `ttyAMA3`
-- green line → Pi `ttyAMA0`
+To hear the traffic, a **Raspberry Pi 4** was set up with two of its hardware UARTs, `ttyAMA0` and `ttyAMA3`, one for each signal wire. The setup was **listen-only**: nothing would be sent to the bus.
 
-The repo doesn't record how the 5 V signals were level-shifted to the Pi's 3.3 V inputs. If you repeat this, use a divider, as described in the [guide](guide-sniff-and-control.md).
+![Raspberry Pi on a breadboard with jumper wires](photos/raspberry-pi-breadboard-uart-tap.jpg)
+*The Raspberry Pi 4 and breadboard used to tap the two signal wires.*
 
-## 4. Sniffing on the Pi (24 November, 18:58–19:10)
+![Raspberry Pi sitting on top of the heater control box](photos/raspberry-pi-tap-on-heater-control-box.jpg)
+*The Pi on top of the heater control box, wired to the Control cable. The white connector at the bottom is the Control cable joint.*
 
-[`tools/saunalog.py`](../tools/saunalog.py) is the read-only logger that ran on the Pi. It opens both UARTs with `O_RDONLY`, so it can never write to the bus. It reads the byte stream, syncs on 6-byte frames whose checksum is valid, and writes a line with a timestamp whenever a frame changes:
+The goal was to keep the original panel connected and not cut the cable. The repo's plan for this is a T/Y breakout made from matching 4-pin pigtails ([docs/05-hardvara.md](05-hardvara.md)). The repo does not record exactly which breakout was used, or how the 5 V signals were brought down to the Pi's 3.3 V inputs.
 
-```
-19:04:17 1d 0f 87 08 00 bb
-```
+## 18:58: connected, and the frames appear
 
-During the session, buttons were pressed on the panel: TEMP down, the lamp on and off, and TIME up. The resulting logs are in [`captures/2026-11-24/`](../captures/2026-11-24/): `live-w.log` for the white line and `live-g.log` for the green line.
-
-## 5. Decoding, field by field
-
-**Framing and baud rate.** Both lines carry a continuous stream of 6-byte frames at 9600 8N1. There are no start or stop markers.
-
-**Checksum.** The last byte is the sum of the first five, modulo 256:
+At 18:58 the Pi was connected and listening. Both lines turned out to speak **9600 baud, 8N1**, not inverted, in **6-byte frames**. There is no start or end byte. Instead, the last byte is the checksum:
 
 ```
-1E 0F 87 08 00 BC     0x1E+0x0F+0x87+0x08+0x00 = 0xBC  ✓
+byte6 = (byte1 + byte2 + byte3 + byte4 + byte5) & 0xFF
 ```
 
-This held for every logged frame. Because the frames have no markers, the checksum is also how you find the frame boundaries in the stream. [`tools/decode.py check`](../tools/decode.py) tests checksum hypotheses (sum, XOR, two's complement, several CRC-8 variants).
+That held for every logged frame, and it is also how the frame boundaries are found in the continuous stream. Both lines repeat the same frame over and over until something changes.
 
-**Direction.** The white line changes immediately when a button is pressed. The green line mirrors it. So white is most likely panel → box (commands and settings) and green is box → panel (status). This is a strong guess.
+The logger used for the session is [`tools/saunalog.py`](../tools/saunalog.py). It opens both UARTs read-only, syncs on frames with a valid checksum, and writes a timestamped line whenever a frame changes. The saved logs in [`captures/2026-11-24/`](../captures/2026-11-24/) start at 19:04, because they only record changes.
 
-### White line: panel → box
+## 19:02: on/off
 
-Idle, sauna off: `41 0F 00 08 00 58`
+The first button gave the first answer. When the sauna was switched on, **white byte 3 went from `00` to `87`**, and **green byte 1 went from `00` to `A7`**. So byte 3 of the white line carries the on/off state, with `0x80` meaning on.
 
-| Byte | Meaning | Evidence |
-|---|---|---|
-| 1 | Setpoint in °C, 1 °C per step | Confirmed. `1E` → `19` is 30 → 25 °C as TEMP− was pressed. Minimum `0x19` = 25 °C, maximum `0x41` = 65 °C |
-| 2 | Timer in minutes | Confirmed for 11–40 min (`0x0B`–`0x28`). The log shows it stepping up one minute at a time from 11 to 40. The upper limit was not tested (the manual says 5–90 min) |
-| 3 | Control bits | Confirmed: `0x80` = sauna on. With the lamp on it is `0x87`, with the lamp off `0x80`. Whether bits 0–2 mean lamp on/off or a lamp level 0–7 is unknown |
-| 4 | Unknown | Constant `0x08` throughout |
-| 5 | Unknown | Constant `0x00` throughout |
-| 6 | Checksum | Confirmed |
+## 19:05: the setpoint, and hints from the green line
 
-From the white-line log, stepping the setpoint down:
+Stepping the temperature down showed that **white byte 1 is the setpoint in °C**, one degree per step, from `0x41` (65 °C) down to `0x19` (25 °C). The saved white-line log shows the last part of that descent:
 
 ```
 19:04:11 1e 0f 87 08 00 bc   setpoint 30 °C, timer 15 min, on, lamp on
@@ -96,45 +69,95 @@ From the white-line log, stepping the setpoint down:
 19:04:18 1b 0f 87 08 00 b9   27 °C
 19:04:18 1a 0f 87 08 00 b8   26 °C
 19:04:19 19 0f 87 08 00 b7   25 °C
+```
+
+The green line changed too:
+
+- **Green byte 3** went from `1D` to `1C` (29 to 28 °C) as the cabin cooled. It is **probably** the measured temperature.
+- **Green bit `0x20`** in byte 1 dropped when the setpoint fell below the room temperature. It is **probably** "heater on". In the log, `A7` means on, lamp on and heating, and `87` means on, lamp on and not heating.
+
+The white line changed immediately on button presses, and the green line mirrored it. So white is most likely panel → box and green box → panel. That is a strong guess, not proven.
+
+## 19:06: the lamp
+
+Toggling the lamp changed the **low bits of white byte 3**: `0x87` with the lamp on, `0x80` with it off.
+
+```
 19:04:56 19 0f 80 08 00 b0   lamp off
 19:05:02 19 0f 87 08 00 b7   lamp on
 ```
 
-### Green line: box → panel
+Whether those bits mean lamp on/off or a lamp level from 0 to 7 is still unknown.
 
-Idle: `00 00 1D 00 55 72`
+## 19:07: the remote's colours are not on the bus
 
-| Byte | Meaning | Evidence |
+Changing LED colour and brightness with the remote control did **not** change any frame. The guess is that the light is controlled separately, through an IR or RF receiver.
+
+## 19:09: the timer
+
+**White byte 2 is the timer in minutes.** The log shows it stepping up one minute at a time:
+
+```
+19:08:18 19 0b 87 08 00 b3   timer 11 min
+19:08:19 19 0d 87 08 00 b5   13 min
+...
+19:09:28 19 25 87 08 00 cd   37 min
+19:09:30 19 28 87 08 00 d0   40 min
+```
+
+This is confirmed for 11–40 minutes. The upper limit was not tested; the manual says 5–90 minutes.
+
+## 19:10: the radio is not on the bus either
+
+The radio, like the LED colour and brightness and the Bluetooth music, does not appear in any frame.
+
+## After the decoding: build in, don't cut
+
+With the protocol understood, the next decision was how to use it. Instead of cutting cables or replacing the panel, the plan became an **inline pass-through board**: a small board that sits in the Control cable, listens to both lines, and can send commands to the box, while a relay keeps the original panel connected straight through whenever the board is unpowered or not in control. That idea became the three hardware variants in [hardware/](../hardware/): the M5Stack Dial adapter, the inline dongle and the ESP32-S3 controller. None of them has been built or tested yet.
+
+## What is and isn't on the bus
+
+| On the bus | Not seen on the bus |
+|---|---|
+| On/off | LED colour and brightness (remote control) |
+| Setpoint, 25–65 °C | Radio |
+| Timer in minutes | Bluetooth music |
+| Lamp | |
+| Heating state (probably, green bit `0x20`) | |
+| Measured temperature (probably, green byte 3) | |
+
+## Frame reference
+
+**White line, panel → box.** Idle, sauna off: `41 0F 00 08 00 58`
+
+| Byte | Meaning | Status |
 |---|---|---|
-| 1 | Mirrors white byte 3, plus `0x20` while the heating elements are on | Confirmed in the test: `A7` = on + lamp + heating, `87` = on + lamp, not heating (setpoint below actual), `80` = on, lamp off |
-| 2 | Unknown | Constant `0x00` |
-| 3 | Probably the measured temperature in °C | Guess: it went `0x1D` → `0x1C` (29 → 28 °C) as the cabin cooled |
-| 4 | Unknown | Constant `0x00` |
-| 5 | Unknown | Changed `0x55` → `0x54` during the test. Could be another temperature or sensor, a voltage or a counter |
+| 1 | Setpoint °C | Confirmed, 25–65 °C |
+| 2 | Timer, minutes | Confirmed 11–40 min |
+| 3 | `0x80` = on; low bits = lamp | On/off and lamp confirmed; on/off vs level for the lamp unknown |
+| 4 | Unknown | Constant `0x08` |
+| 5 | Unknown | Constant `0x00` |
 | 6 | Checksum | Confirmed |
 
-From the green-line log:
+**Green line, box → panel.** Idle: `00 00 1D 00 55 72`
 
-```
-19:04:11 a7 00 1c 00 54 17   on, lamp on, heating
-19:04:17 87 00 1c 00 54 f7   on, lamp on, not heating
-19:04:56 80 00 1c 00 54 f0   on, lamp off
-19:05:02 87 00 1c 00 54 f7   on, lamp on
-```
+| Byte | Meaning | Status |
+|---|---|---|
+| 1 | Mirrors white byte 3, plus `0x20` while heating | Heating bit is probable |
+| 2 | Unknown | Constant `0x00` |
+| 3 | Probably measured temperature °C | Guess |
+| 4 | Unknown | Constant `0x00` |
+| 5 | Unknown | Changed `0x55` → `0x54` during the test |
+| 6 | Checksum | Confirmed |
 
-`python3 tools/decode.py vita captures/2026-11-24/live-w.log` prints these frames with the fields decoded. `tools/test_decode.py` checks the decoder against the real logs.
+`python3 tools/decode.py vita captures/2026-11-24/live-w.log` prints the frames with the fields decoded, and `tools/test_decode.py` checks the decoder against the real logs. Full details: [PROTOCOL.md](../PROTOCOL.md).
 
-## 6. What is and isn't on the bus
-
-**On the bus:** on/off, setpoint 25–65 °C, timer in minutes, lamp on/off, the heating state, and probably the measured temperature.
-
-**Not on the bus:** LED colour and brightness (set with the remote control), radio and Bluetooth music don't appear in any frame. The guess is that they are controlled separately, through an IR/RF receiver and an audio module. That is why the controller board adds its own RGB strip output, IR receiver and audio amplifier instead of trying to drive the original light ([hardware guide](hardware.md)).
-
-## 7. Still open
+## Open questions
 
 - White bytes 4 and 5, and green bytes 2, 4 and 5.
 - Whether the lamp bits mean on/off or a level.
 - The timer's upper limit, and what happens when the timer runs out.
 - What the box does if the white line goes silent (failsafe?).
 - Where the error codes Er1–Er4 show up.
-- Sending commands (injection) has not been started on the real sauna. See [`docs/04-injektion.md`](04-injektion.md).
+- The connector series, pitch and gender.
+- Sending commands has not been tried on the real sauna. See [`docs/04-injektion.md`](04-injektion.md).

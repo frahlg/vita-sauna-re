@@ -31,11 +31,17 @@ With the mains unplugged, measure resistance between the brown wire (logic GND) 
 
 ## 3. Tap the cable without cutting it
 
+![Control cable connectors](photos/control-cable-connectors-temp-and-control.jpg)
+*The Control cable and its white connector, next to the Temp sensor cable.*
+
 Put a breakout between the box connector and the panel cable plug, so the panel stays connected and all four wires are brought out on a branch. The repo plans this as a T/Y cable made from matching 4-pin pigtails (female + male + branch), soldered and covered with heat-shrink ([docs/05-hardvara.md](05-hardvara.md)). The later dongle design uses the same idea: unplug the joint and put short pigtails between each cable end and the board.
 
 Keep the wire colours the same in all branches, or label them.
 
 ## 4. Listen
+
+![Raspberry Pi tap](photos/raspberry-pi-tap-on-heater-control-box.jpg)
+*The Raspberry Pi 4 used as a listen-only sniffer, on top of the heater control box.*
 
 Two options are in the repo.
 
@@ -73,12 +79,13 @@ Details and open questions are in [PROTOCOL.md](../PROTOCOL.md) and [reverse-eng
 
 ## 6. Control with ESPHome
 
-Two custom boards were designed for control. Both sit inline in the Control cable:
+Three custom boards were designed for control. All sit inline in the Control cable; see the [variant comparison](../hardware/README.md):
 
 - **Controller board** (ESP32-S3): [`hardware/controller/`](../hardware/controller/), firmware [`firmware/sauna-controller.yaml`](../firmware/sauna-controller.yaml).
 - **Dongle** (ESP32-C3): [`hardware/dongle/`](../hardware/dongle/), firmware [`firmware/sauna-dongle.yaml`](../firmware/sauna-dongle.yaml).
+- **M5Stack Dial adapter**: [`hardware/adapter/`](../hardware/adapter/). The Dial sits in the cable; there is no Dial firmware in this repo.
 
-See the [hardware guide](hardware.md) for both.
+See the [hardware guide](hardware.md) for details.
 
 How the controller firmware behaves, according to its source:
 

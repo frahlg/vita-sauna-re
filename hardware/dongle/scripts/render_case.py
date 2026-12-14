@@ -3,7 +3,7 @@
 Run (system python, has trimesh + pyrender):
   kicad-cli pcb export glb --subst-models --include-pads \
       --include-silkscreen --include-soldermask -o /tmp/dongle-case/board.glb vita-sauna-dongle.kicad_pcb
-  /home/box/cqvenv/bin/python scripts/make_case.py      # writes case/*.stl and /tmp/dongle-case/lid-in-place.stl
+  python scripts/make_case.py      # writes case/*.stl and /tmp/dongle-case/lid-in-place.stl
   python3 scripts/render_case.py [/tmp/dongle-case/board.glb] [outdir]
 """
 import json, math, os, sys

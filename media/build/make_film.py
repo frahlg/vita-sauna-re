@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-WORK = os.environ.get("SAUNA_WORK", "/workspace/sauna/video/work")
+WORK = os.environ.get("SAUNA_WORK", os.path.join(os.path.normpath(os.path.join(HERE, "..", "..")), "media", "work"))
 W, H, FPS = 1920, 1080, 25
 film, OUT = sys.argv[1], sys.argv[2]
 PREVIEW = "--preview" in sys.argv

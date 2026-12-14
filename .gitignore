@@ -11,3 +11,6 @@ captures/*.csv
 *-backups/
 *.kicad_prl
 fp-info-cache
+
+# video build work dir
+media/work/

@@ -1,14 +1,14 @@
 # Hardware: boards and cases
 
-Three boards were designed for the Vita 1 control cable. All are KiCad projects made for JLCPCB assembly, with ngspice simulation and netlist checks. **None has been built, ordered or tested on a sauna.** The cases are meant to be printed on your own FDM printer, and none has been test-printed.
+Three boards were designed for the Vita 1 control cable. The overview and comparison are in [hardware/README.md](../hardware/README.md). All are KiCad projects made for JLCPCB assembly, with ngspice simulation and netlist checks. **None has been built, ordered or tested on a sauna.** The cases are meant to be printed on your own FDM printer, and none has been test-printed.
 
 | Board | MCU | Role | Status |
 |---|---|---|---|
-| [Controller](../hardware/controller/) | ESP32-S3 | Inline controller with bypass relay, RGB strip, audio, IR receiver | Current design |
-| [Dongle](../hardware/dongle/) | ESP32-C3 | Small inline pass-through dongle with bypass relay | Current design, smaller option |
-| [Adapter](../hardware/adapter/) | M5Stack Dial | Adapter for an M5Stack Dial between panel and box | Superseded by the controller, kept for history |
+| [Controller](../hardware/controller/) | ESP32-S3 | Inline controller with bypass relay, RGB strip, audio, IR receiver | Variant C |
+| [Dongle](../hardware/dongle/) | ESP32-C3 | Small inline pass-through dongle with bypass relay | Variant B |
+| [Adapter](../hardware/adapter/) | M5Stack Dial | Adapter for an M5Stack Dial between panel and box | Variant A |
 
-Both current boards follow the same idea:
+The dongle and the controller follow the same idea:
 
 - They sit **inline** in the 4-wire Control cable. 12 V, GND and the green status line pass straight through, and the ESP only listens to the green line.
 - The **white command line** is broken by a relay (K1, Omron G6K-2F-Y, changeover). At rest, meaning unpowered, in reset or crashed, the relay's normally-closed contact connects the panel straight to the box. The ESP's transmitter reaches the box only through the normally-open contact, and only when the relay is energised.
@@ -63,12 +63,12 @@ Details are in [hardware/dongle/README.md](../hardware/dongle/README.md). In sho
 
 The case measures 54.6 × 38.4 × 19.2 mm, or 66.6 mm long with the pin covers ([hardware/dongle/case/](../hardware/dongle/case/)). It has not been test-printed.
 
-## Adapter for M5Stack Dial (superseded)
+## Adapter for M5Stack Dial (variant A)
 
 ![M5Stack Dial adapter board](../hardware/adapter/renders/board-iso-front.png)
-*Earlier adapter board for an M5Stack Dial, underside view with the screw terminals. Render.*
+*Adapter board for an M5Stack Dial, underside view with the screw terminals. Render.*
 
-This 70 × 50 mm board put an M5Stack Dial between the panel and the box ([hardware/adapter/](../hardware/adapter/)). It was replaced by the controller board, which has the ESP32-S3 directly on it. The Dial is now intended as a wireless remote through Home Assistant.
+This 70 × 50 mm board puts an M5Stack Dial between the panel and the box ([hardware/adapter/](../hardware/adapter/)). Unlike the dongle and the controller, it has no bypass relay: the white command line is broken and routed through the Dial. Pick it if you have a Dial and want its screen and knob as the control in the cable. See [hardware/adapter/README.md](../hardware/adapter/README.md).
 
 ## Ordering
 

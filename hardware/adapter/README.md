@@ -1,6 +1,35 @@
-> **Inaktuell (2026-11-25):** ersatt av `hardware/controller` (ESP32-S3 direkt på kortet). Sparas som historik.
+# Variant A: M5Stack Dial adapter
 
-# Vita 1 / M5Stack Dial UART-adapter
+![Dial adapter board](renders/board-iso-front.png)
+*The M5Stack Dial adapter board, underside view with the screw terminals. Render.*
+
+**What it is.** A small 2-layer board (70 × 50 mm) that puts an [M5Stack Dial v1.1](https://docs.m5stack.com/en/core/Dial_v1.1) inline in the Vita 1 "Control" cable, between the panel and the heater control box. The white command line is broken and routed through the Dial; the green status line passes straight through and the Dial only listens to it. The Dial is powered from the cable's 12 V through the board.
+
+**When to pick it.** If you have an M5Stack Dial and want its round screen and knob as the control in the cable. It is one of the three hardware variants in this repo; see the [comparison](../README.md).
+
+**Status.** Designed, ERC and DRC clean. **Not built, not ordered and not tested on a sauna.** The Dial firmware is not in this repo. Things left open in the design include the TX line state when the Dial is off or booting, and a possible bypass (see "Vad som inte är verifierat" below).
+
+**Files.**
+
+| Path | Contents |
+|---|---|
+| `vita-sauna-adapter.kicad_pro/.kicad_sch/.kicad_pcb` | KiCad 9 project |
+| `scripts/` | Generators for schematic, PCB, 3D models and case, and JLCPCB export |
+| `jlcpcb/` | Gerber zip, BOM and CPL for JLCPCB |
+| `BOM.md`, `ORDER.md` | BOM and ordering proposal (nothing ordered) |
+| `case/` | Two-part FDM case, STL and STEP, [case/README.md](case/README.md) |
+| `renders/` | Renders of board, schematic and case |
+| `reports/`, `reviews/` | ERC/DRC reports and review notes |
+
+**Ordering and case.** Upload `jlcpcb/gerber-vita-sauna-adapter.zip`, `jlcpcb/BOM-vita-sauna-adapter.csv` and `jlcpcb/CPL-vita-sauna-adapter.csv` to JLCPCB; details in [ORDER.md](ORDER.md). Print the case yourself from [case/](case/).
+
+**Firmware.** No firmware for the Dial is included in this repo. The receive-only sniffers in [firmware/](../../firmware/) can be used to watch the bus.
+
+---
+
+## Design notes (Swedish)
+
+### Vita 1 / M5Stack Dial UART-adapter
 
 Litet 2-lagerskort som sätter en [M5Stack Dial v1.1](https://docs.m5stack.com/en/core/Dial_v1.1) mellan bastuns panel och aggregat. Vit linje (kommando, 5 V UART 9600 8N1) bryts och går via Dialen. Grön linje (status) går rakt igenom; Dialen lyssnar bara.
 

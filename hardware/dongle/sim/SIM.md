@@ -1,6 +1,6 @@
 # SIM – vita-sauna-dongle, steg 10 (ngspice 44)
 
-Genererad av `python3 sim/run_sim.py` (kör från `hardware/dongle/`). Rådata: `sim/out/`, resultat: `sim/results.json`, plottar: `sim/plots/` (kopior: `/workspace/sauna/sim/dongle-*.png`). **Ingenting är provat på hårdvara.** Allt som inte är ett databladsvärde är märkt ANTAGET.
+Genererad av `python3 sim/run_sim.py` (kör från `hardware/dongle/`). Rådata: `sim/out/`, resultat: `sim/results.json`, plottar: `sim/plots/`. **Ingenting är provat på hårdvara.** Allt som inte är ett databladsvärde är märkt ANTAGET.
 
 ## Sammanfattning
 

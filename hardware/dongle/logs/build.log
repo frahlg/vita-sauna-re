@@ -17,12 +17,12 @@ removed 2 dangling stitching vias
 ESD stub D3 -> J1.3: 1.47 mm edge-to-edge (3.12 mm centre), GND via 0.79 mm, circuit taps at kontaktdon
 ESD stub D4 -> J1.4: 1.47 mm edge-to-edge (3.12 mm centre), GND via 0.95 mm, circuit taps at kontaktdon
 ESD stub D5 -> J2.3: 1.47 mm edge-to-edge (3.12 mm centre), GND via 0.70 mm, circuit taps at diod
-saved /home/box/work/vita-sauna-re/hardware/dongle/vita-sauna-dongle.kicad_pcb
+saved hardware/dongle/vita-sauna-dongle.kicad_pcb
 DRC 0
 PASS
-+ kicad-cli pcb export gerbers --output /home/box/work/vita-sauna-re/hardware/dongle/jlcpcb/gerber/ --layers F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts --subtract-soldermask --no-netlist /home/box/work/vita-sauna-re/hardware/dongle/vita-sauna-dongle.kicad_pcb
-+ kicad-cli pcb export drill --output /home/box/work/vita-sauna-re/hardware/dongle/jlcpcb/gerber/ --format excellon --excellon-units mm --excellon-zeros-format decimal --excellon-separate-th /home/box/work/vita-sauna-re/hardware/dongle/vita-sauna-dongle.kicad_pcb
-/home/box/work/vita-sauna-re/hardware/dongle/jlcpcb/gerber-vita-sauna-dongle.zip
++ kicad-cli pcb export gerbers --output hardware/dongle/jlcpcb/gerber/ --layers F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts --subtract-soldermask --no-netlist hardware/dongle/vita-sauna-dongle.kicad_pcb
++ kicad-cli pcb export drill --output hardware/dongle/jlcpcb/gerber/ --format excellon --excellon-units mm --excellon-zeros-format decimal --excellon-separate-th hardware/dongle/vita-sauna-dongle.kicad_pcb
+hardware/dongle/jlcpcb/gerber-vita-sauna-dongle.zip
 CONN=VH396
 placed parts per board: 53
 SMT pads per board: 195
@@ -30,7 +30,7 @@ THT pads per board: 12
 
 **Komponentsumma, 5 kort: 42.60 USD**
 PASS
-/home/box/cqvenv/lib/python3.13/site-packages/cadquery/utils.py:82: FutureWarning: save will be removed in the next release.
+<cqvenv>/lib/python3.13/site-packages/cadquery/utils.py:82: FutureWarning: save will be removed in the next release.
   warn(f"{f.__name__} will be removed in the next release.", FutureWarning)
 outer [54.63, 38.4, 19.15] with hoods [66.63, 38.4, 19.15]
 collisions {} housing dummies {}

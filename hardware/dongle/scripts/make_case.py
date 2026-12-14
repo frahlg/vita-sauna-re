@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """FDM two-part enclosure for vita-sauna-dongle (board size read from the PCB, 50 x 34 mm in steg 11).
-CadQuery, run with: /home/box/cqvenv/bin/python scripts/make_case.py
+CadQuery, run with a Python that has CadQuery: python scripts/make_case.py
 
 Design (all dimensions mm):
   * bottom: floor + 2 mm walls, open top. Board rests on 2 screw standoffs (H1, H2) + 5 support pins.

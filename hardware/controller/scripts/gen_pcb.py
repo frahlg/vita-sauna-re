@@ -11,7 +11,7 @@ from design import PARTS, PROJ
 
 ROOT = Path(__file__).resolve().parents[1]
 FP_DIR = Path("/usr/share/kicad/footprints")
-FREEROUTING = Path("/home/box/tools/freerouting/freerouting-1.9.0.jar")
+FREEROUTING = Path(os.environ.get("FREEROUTING_JAR", "freerouting-1.9.0.jar"))  # set FREEROUTING_JAR to the Freerouting jar
 W, H = 86.0, 62.0
 HOLES = {"H1": (3.5, 3.5), "H2": (82.5, 3.5), "H3": (3.5, 58.5), "H4": (82.5, 58.5)}
 

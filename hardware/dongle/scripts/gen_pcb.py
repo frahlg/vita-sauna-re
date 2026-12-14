@@ -30,7 +30,7 @@ from design import PARTS, PROJ, CONN, CONNECTOR
 
 ROOT = Path(__file__).resolve().parents[1]
 FP_DIR = Path("/usr/share/kicad/footprints")
-FREEROUTING = Path("/home/box/tools/freerouting/freerouting-1.9.0.jar")
+FREEROUTING = Path(os.environ.get("FREEROUTING_JAR", "freerouting-1.9.0.jar"))  # set FREEROUTING_JAR to the Freerouting jar
 C = CONNECTOR
 if not C.get("setback"):
     raise SystemExit("CONN=%s has no PCB placement data (schematic/ERC only). Use CONN=VH396." % CONN)

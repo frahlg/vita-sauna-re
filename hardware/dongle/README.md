@@ -1,4 +1,36 @@
-# vita-sauna-dongle
+# Variant B: inline cable dongle
+
+![Dongle board](renders/board-iso-front.png)
+*The ESP32-C3 dongle, 50 × 34 mm, with a pin header at each end. Render.*
+
+**What it is.** A small ESP32-C3 board that plugs inline into the joint of the Vita 1 "Control" cable, between the panel cable and the heater control box, using short pigtails. It listens to both UART lines and can send commands to the box. A bypass relay keeps the panel connected straight through when the dongle is unpowered, in reset or not in control.
+
+**When to pick it.** If you want the smallest board and a tool-free installation in the existing cable joint. The connector type of that joint has not been measured; the board defaults to JST VH 3.96 mm headers, which is an assumption (see [CONNECTORS.md](CONNECTORS.md)).
+
+**Status.** Designed, simulated, ERC and DRC clean. **Not built, not ordered and not tested on a sauna.**
+
+**Files.**
+
+| Path | Contents |
+|---|---|
+| `vita-sauna-dongle.kicad_pro/.kicad_sch/.kicad_pcb` | KiCad project |
+| `BRIEF.md`, `DESIGN.md`, `CONNECTORS.md` | Brief, design decisions, cable joint and connectors |
+| `scripts/`, `build.sh` | Generators, checks and the full build chain |
+| `sim/` | ngspice simulations, [sim/SIM.md](sim/SIM.md), plots |
+| `jlcpcb/` | Gerber zip, BOM and CPL |
+| `BOM.md`, `ORDER.md` | BOM and ordering proposal (nothing ordered) |
+| `case/` | Two-part FDM case, [case/README.md](case/README.md) |
+| `renders/`, `reviews/`, `logs/` | Renders, review notes and check logs |
+
+**Ordering and case.** Upload the files in [jlcpcb/](jlcpcb/) to JLCPCB; see [ORDER.md](ORDER.md). Print the case yourself from [case/](case/).
+
+**Firmware.** [firmware/sauna-dongle.yaml](../../firmware/sauna-dongle.yaml), an ESPHome draft that compiles but has not been tested on hardware.
+
+---
+
+## Design notes (Swedish)
+
+### vita-sauna-dongle
 
 En liten ESP32-C3-dongel (50 × 34 mm) som kopplas in i kabelskarven mellan panelen och aggregatet på Vita 1-bastun.
 Med den kan Home Assistant (ESPHome) läsa båda UART-linjerna och, när du slår på det, skicka egna ramar till aggregatet.
@@ -127,7 +159,7 @@ python3 scripts/export_jlcpcb.py
 python3 scripts/make_bom.py                                                      # live JLC-pris
 python3 scripts/verify_parts.py                                                  # live lager/MPN
 kicad-cli pcb export step --subst-models --include-pads -f -o 3d/vita-sauna-dongle.step vita-sauna-dongle.kicad_pcb
-/home/box/cqvenv/bin/python scripts/make_case.py
+python scripts/make_case.py   # a Python with CadQuery
 kicad-cli pcb export glb --subst-models --include-pads --include-silkscreen --include-soldermask \
     -f -o /tmp/dongle-case/board.glb vita-sauna-dongle.kicad_pcb
 python3 scripts/render_case.py /tmp/dongle-case/board.glb

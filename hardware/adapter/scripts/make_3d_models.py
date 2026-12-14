@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """FDM/KiCad 3D models for the adapter: JST PH SM4-TB and DORABO DB128L."""
+import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, "/tmp/cqvenv/lib/python3.13/site-packages")
+CQ_SITE = os.environ.get("CQ_SITE_PACKAGES")  # optional: site-packages of a CadQuery venv
+if CQ_SITE:
+    sys.path.insert(0, CQ_SITE)
 import cadquery as cq
 
-OUT = Path("/home/box/work/vita-sauna-re/hardware/adapter/3d")
+OUT = Path(__file__).resolve().parents[1] / "3d"
 OUT.mkdir(parents=True, exist_ok=True)
 
 

@@ -3,7 +3,7 @@
 GPIO5/GPIO6 internal pull-up off as the main case, 24 V steady/100 A surge = documented limitation).
 
 Run from hardware/dongle:   python3 sim/run_sim.py
-Writes: sim/out/*.cir|.dat|.log, sim/plots/*.png (+ copies /workspace/sauna/sim/dongle-*.png),
+Writes: sim/out/*.cir|.dat|.log, sim/plots/*.png,
         sim/results.json, sim/SIM.md.
 
 Every component value used in a netlist is read from scripts/design.py AND compared with a
@@ -17,6 +17,7 @@ import importlib.util
 import json
 import math
 import re
+import os
 import shutil
 import subprocess
 import sys
@@ -33,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = HERE / "out"; OUT.mkdir(exist_ok=True)
 PLOTS = HERE / "plots"; PLOTS.mkdir(exist_ok=True)
-EXT_PLOTS = Path("/workspace/sauna/sim")
+EXT_PLOTS = Path(os.environ["SAUNA_EXTRA_PLOTS"]) if os.environ.get("SAUNA_EXTRA_PLOTS") else None  # optional extra copy of plots
 BAUD = 9600
 TBIT = 1.0 / BAUD
 
@@ -1499,7 +1500,7 @@ def write_simmd():
     L = []
     L.append("# SIM – vita-sauna-dongle, steg 10 (ngspice 44)\n")
     L.append("Genererad av `python3 sim/run_sim.py` (kör från `hardware/dongle/`). Rådata: `sim/out/`, resultat: `sim/results.json`, plottar: `sim/plots/` "
-             "(kopior: `/workspace/sauna/sim/dongle-*.png`). **Ingenting är provat på hårdvara.** Allt som inte är ett databladsvärde är märkt ANTAGET.\n")
+             "**Ingenting är provat på hårdvara.** Allt som inte är ett databladsvärde är märkt ANTAGET.\n")
     L.append("## Sammanfattning\n")
     L.append("- Kontroller med gräns: **%d**: %d godkända, **%d FALLERADE**, **%d %s** (skulle vara fallerade mot gränsen, men är en känd och dokumenterad begränsning). "
              "Dessutom %d INFO-rader (värden utan gräns, jämförelser, pull-up på)." % (n_chk, n_chk - n_fail - n_lim, n_fail, n_lim, LIMITATION, len(ch) - n_chk))
@@ -1810,7 +1811,7 @@ if __name__ == "__main__":
     RESULTS["plots"] = PLOT_LIST
     (HERE / "results.json").write_text(json.dumps(RESULTS, indent=1, ensure_ascii=False, default=float))
     write_simmd()
-    if EXT_PLOTS.is_dir():
+    if EXT_PLOTS is not None and EXT_PLOTS.is_dir():
         for p in PLOT_LIST:
             shutil.copy(PLOTS / p, EXT_PLOTS / ("dongle-" + p))
     print("\n%d kontroller, %d FALLERADE, %d DOKUMENTERAD BEGRÄNSNING, %d INFO" % (RESULTS["n_checks"], RESULTS["n_fail"], RESULTS["n_limitation"], RESULTS["n_info"]))

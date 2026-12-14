@@ -1,6 +1,40 @@
-# vita-sauna-controller – ESP32-S3 direkt på kortet
+# Variant C: ESP32-S3 controller
 
-Ersätter `hardware/adapter` (M5Stack Dial-adaptern, inaktuell). Dialen är inte längre en del av hårdvaran. Styrningen går via Home Assistant: telefon, väggplatta eller en Dial som trådlös fjärr.
+![Controller board](renders/board-iso-front.png)
+*The ESP32-S3 controller board. J1 PANEL (left) goes to the panel, J2 (right) to the heater control box. Render.*
+
+**What it is.** An inline board with an ESP32-S3-WROOM-1 that sits in the Vita 1 "Control" cable between the panel and the heater control box. It listens to both UART lines and can send commands to the box on the white line. A bypass relay connects the panel straight through whenever the board is unpowered, in reset or not in control. It adds an RGB strip output, an audio amplifier, an IR receiver and a Grove connector.
+
+**When to pick it.** If you want the fullest board, with lighting, sound or IR on the same board, controlled from Home Assistant.
+
+**Status.** Designed, simulated, ERC and DRC clean. **Not built, not ordered and not tested on a sauna.**
+
+**Files.**
+
+| Path | Contents |
+|---|---|
+| `vita-sauna-controller.kicad_pro/.kicad_sch/.kicad_pcb` | KiCad project |
+| `scripts/` | Generators, netlist check, JLCPCB export, BOM and case |
+| `sim/` | ngspice simulations, [sim/SIM.md](sim/SIM.md), plots |
+| `jlcpcb/` | Gerber zip, BOM and CPL |
+| `BOM.md`, `ORDER.md` | BOM and ordering proposal (nothing ordered) |
+| `case/` | Two-part FDM case, [case/README.md](case/README.md) |
+| `renders/` | Renders of board and case |
+| `reviews/` | Review notes |
+
+**Ordering and case.** Upload the files in [jlcpcb/](jlcpcb/) to JLCPCB; see [ORDER.md](ORDER.md). Print the case yourself from [case/](case/).
+
+**Firmware.** [firmware/sauna-controller.yaml](../../firmware/sauna-controller.yaml), an ESPHome draft that compiles but has not been tested on hardware.
+
+Assembly video: [English](../../media/video/assembly-en.mp4), [Swedish](../../media/video/montering.mp4).
+
+---
+
+## Design notes (Swedish)
+
+### vita-sauna-controller – ESP32-S3 direkt på kortet
+
+En av tre hårdvaruvarianter, se [jämförelsen](../README.md). Dial-adaptern ([hardware/adapter](../adapter/)) är ett annat alternativ. Styrningen går via Home Assistant: telefon, väggplatta eller en Dial som trådlös fjärr.
 
 **Status: ritat, simulerat, DRC/ERC rent. Inte tillverkat och inte provat på bastun. Ingenting beställt.**
 
@@ -116,7 +150,7 @@ Bygg om allt:
 ```
 python3 scripts/gen_sch.py && python3 scripts/gen_pcb.py && python3 scripts/check_netlist.py
 python3 sim/run_sim.py && python3 scripts/export_jlcpcb.py && python3 scripts/make_bom.py
-/home/box/cqvenv/bin/python scripts/make_case.py
+python scripts/make_case.py   # a Python with CadQuery
 ```
 
 ## Inte verifierat

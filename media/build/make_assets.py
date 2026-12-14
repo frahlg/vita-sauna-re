@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 ADP = os.path.normpath(os.path.join(HERE, "..", "..", "hardware", "controller"))
 PCB = os.path.join(ADP, "vita-sauna-controller.kicad_pcb")
-WORK = os.environ.get("SAUNA_WORK", "/workspace/sauna/video/work")
+WORK = os.environ.get("SAUNA_WORK", os.path.join(os.path.normpath(os.path.join(HERE, "..", "..")), "media", "work"))
 FAST = "--fast" in sys.argv
 env = dict(os.environ, KICAD9_3DMODEL_DIR="/usr/share/kicad/3dmodels")
 
