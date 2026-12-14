@@ -1,48 +1,63 @@
-# vita-sauna-re
+# Vita 1 sauna: reverse engineering and ESPHome control
 
-Reverse engineering av styrningen i en **Vita 1 IR-bastu** (Sparmax SKU 380025, vänstervänd) så att den kan styras
-från Home Assistant / ESP32 / Sourceful Zap, **parallellt med originalpanelen**. Privat repo.
+This repo documents how the control link in a **Vita 1 infrared sauna** (sold by Sparmax, SKU 380025, left-hand version) was reverse-engineered, and the hardware designed to control it from **Home Assistant via ESPHome** while the original panel keeps working.
 
-## Verifierat (källor)
-- Infraröd kabin: 6 kolfiberpaneler, 1300 W totalt + 350 W värmelampa, max 1650 W, 230 V / 10 A, jordad stickkontakt 3,5 m.
-  Källa: Sparmax produktsida https://www.sparmax.se/bastu/infrarod-bastu/vita-1-sauna-vanster-1-person
-- Manualen (`docs/refs/C6_manual.pdf`): styrbox på takplattan med huvudintag, värmarutgångar HT1–HT8, 12 V- och 24 V-utgång,
-  NTC-givaringång, panelkontakt, återställbar 20 A-säkring. Panel: TEMP ±, TIME ± (5–90 min), ljus, musik, USB. Felkoder Er1–Er4.
-  Manualen anger **inget** om kontaktens stiftning eller protokoll.
-- Från Fredriks foton (beskrivning, bilderna ligger inte i repot): box märkt Ser No 119832, klistermärke A2YFX50711243,
-  HEATER OUTPUT-uttag, 2-polig "Temp"-kontakt (NTC), vit flerpolig JST-kontakt (gul/grön/vit-ledare, troligen panelkabeln),
-  röd slinga epoxylimmad på träbblock i taket (troligen termisk säkring/gränsbrytare – **gissning**).
+> **Safety: read this first.** The sauna is a 230 V appliance. Everything here only touches the low-voltage control cable between the panel and the control box. The original control box keeps switching the 230 V heaters and keeps its own timer and temperature regulation. The thermal cut-off and the resettable 20 A fuse stay in place, untouched, and the original 65 °C limit and timer limit are never bypassed. Unplug the mains before you change any wiring. **You do this at your own risk.**
+>
+> **Status:** the protocol was decoded from a real, listen-only capture on the sauna. The circuit boards, firmware and cases are designed, simulated and checked in KiCad, but **none of them has been built or tested on a sauna yet**. Nothing has been ordered.
 
-## Gissningar (ej verifierade)
-- Panel↔box är en seriell länk. Liknande generiska boxar (JCKZ-03) använder 12 V + två 5 V-UART, 9600 baud, ASCII:
-  https://community.home-assistant.io/t/integrating-supersauna-infraplus-sauna-or-other-jckz-03-controlled-sauna/1020432
-  Din box kan skilja sig helt. Detta ska mätas, inte antas.
-- Costco-bastun (annat kort) styrs via UART-kommandon till ett relä­kort: https://www.awholenother.com/2026/02/12/remote-esphome-sauna-controller-update.html
+![Controller board](hardware/controller/renders/board-iso-front.png)
+*The ESP32-S3 controller board. It sits inline between the panel (J1, left) and the heater control box (J2, right). Render; not built yet.*
 
-## Säkerhetsprinciper (gäller i alla faser)
-1. **Originalboxen behåller 230 V, värmarreläer, timer och temperaturreglering.** Vi ersätter inget i högspänningsdelen.
-2. **Termisk säkring / gränsbrytare (den röda slingan) och den återställbara 20 A-säkringen stannar kvar orörda** i alla designer.
-   Temperaturtaket (65 °C) och timergränsen (90 min) i originalet ska inte kringgås. Att höja dem är inte ett mål här.
-3. ESP32 kopplas **bara på lågspänningsbussen** mellan panel och box. Aldrig mot nätspänning. Dra ur nätkabeln vid all fysisk kopplingsändring.
-4. Nivåer: mät först. Anta aldrig 3,3 V. ESP32-GPIO tål 3,3 V – använd spänningsdelare/nivåskiftare/optokopplare.
-5. Gemensam GND mot boxens logik-GND, men mät att den inte ligger på nätpotential (se `docs/01-matning.md`, steg 0).
-6. Strömförsörja ESP32 från bussen bara om matningen är verifierad och räcker; annars USB.
-7. Första fasen är **bara lyssna** (RX, inga TX-pinnar). Sändning kommer först när protokollet är känt.
-8. Software ersätter aldrig skydd: lokal start, dörrkontakt, maxtid och oberoende temperaturstopp ligger utanför Home Assistant.
+## What was found
 
-## Faser
-| Fas | Mål | Dokument |
+The panel and the control box talk over the 4-wire "Control" cable:
+
+| Wire | Function | Status |
 |---|---|---|
-| 1 | Mäta: identifiera varje ledare på panelkontakten | `docs/01-matning.md` |
-| 2 | Passiv avlyssning med logikanalysator | `docs/02-logikanalysator.md` |
-| 3 | Avkoda: ramar, baud, checksumma | `tools/decode.py`, `PROTOCOL.md` |
-| 3b | ESP32-sniffer (RX-only) | `docs/03-esp32-sniffer.md`, `docs/05-hardvara.md`, `firmware/` |
-| 4 | Injicera kommandon parallellt med originalpanelen | `docs/04-injektion.md` |
-| 5 | Egen panel / Home Assistant-integration | (senare) |
+| Brown | GND | Measured with a multimeter |
+| Yellow | +12 V | Measured with a multimeter |
+| White | 5 V UART, panel → box (commands) | Level measured; direction is a strong guess |
+| Green | 5 V UART, box → panel (status) | Level measured; direction is a strong guess |
 
-## Innehåll
-- `docs/` – steg-för-steg-instruktioner (svenska). `docs/refs/` – manual och sammanfattningar av gamla ChatGPT-trådar.
-- `firmware/sniffer.yaml`, `firmware/sniffer-waveshare-s3.yaml`, `firmware/baud-scan.md` – ESPHome-sniffer utan TX.
-- `tools/decode.py` (inkl. `vita`-avkodning av fälten), `tools/test_decode.py` – avkodningsverktyg + test (`python3 tools/test_decode.py`). `tools/saunalog.py` – läs-only-loggern som kördes på RPi4.
-- `PROTOCOL.md` – mall att fylla i. `captures/` – lägg dina inspelningar här (`.sr`/`.csv` ignoreras av git, ändra `.gitignore` om du vill checka in).
-- `hardware/adapter/` – KiCad-adapterkort (M5Stack Dial mellan panel och aggregat), JLCPCB-gerber/BOM/CPL och kopplings-README. Ingenting är beställt.
+- **9600 baud, 8N1**, not inverted. Both lines send **6-byte frames** over and over, repeating the same frame until something changes.
+- There is no start or end byte. Frames are found by the checksum: `byte6 = (byte1 + byte2 + byte3 + byte4 + byte5) & 0xFF`. It held for every logged frame.
+- The white line carries the setpoint (25–65 °C), the timer in minutes, on/off and the lamp.
+- The green line carries the status (on, lamp, heating) and what is probably the measured temperature.
+- LED colour and brightness, radio and Bluetooth music do **not** appear on the bus.
+
+Full details: [PROTOCOL.md](PROTOCOL.md).
+
+## Guides
+
+| Guide | Contents |
+|---|---|
+| [How the protocol was reverse-engineered](docs/reverse-engineering.md) | Step by step: identifying the cable, measuring the wires, sniffing on a Raspberry Pi, decoding the frames field by field, and what is and isn't on the bus |
+| [Sniff, wire and control a Vita 1 with ESPHome](docs/guide-sniff-and-control.md) | For owners of this sauna model: how to tap the cable without cutting it, listen safely, decode, and use the ESPHome configs |
+| [Hardware: boards and cases](docs/hardware.md) | The controller board, the dongle, the earlier M5Stack Dial adapter, and their 3D-printed cases |
+
+## Repository layout
+
+- [`PROTOCOL.md`](PROTOCOL.md): the decoded protocol, byte by byte, with what is confirmed and what is a guess.
+- [`docs/`](docs/): the original step-by-step notes (in Swedish) for measuring, logic-analyser capture, the ESP32 sniffer, injection and the shopping list. [`docs/refs/`](docs/refs/) holds the C6 control manual and notes.
+- [`captures/2026-11-24/`](captures/2026-11-24/): the listen-only logs from the Raspberry Pi session that cracked the protocol.
+- [`tools/`](tools/): `decode.py` (frame splitting, diff, checksum guessing, `vita` field decoding), `test_decode.py`, and `saunalog.py`, the read-only logger used on the Pi.
+- [`firmware/`](firmware/): ESPHome configs. `sniffer.yaml` and `sniffer-waveshare-s3.yaml` are receive-only sniffers. `sauna-controller.yaml` and `sauna-dongle.yaml` are drafts for the custom boards. `secrets.yaml.example` holds placeholders only.
+- [`hardware/controller/`](hardware/controller/): ESP32-S3 controller board with a bypass relay, RGB strip output, audio amplifier and IR receiver (KiCad, simulation, JLCPCB files, case).
+- [`hardware/dongle/`](hardware/dongle/): small ESP32-C3 pass-through dongle (KiCad, simulation, JLCPCB files, case).
+- [`hardware/adapter/`](hardware/adapter/): earlier adapter board for an M5Stack Dial, superseded by the controller.
+- [`media/`](media/): assembly and promo videos (Swedish and English) for the controller board.
+
+## Safety principles used throughout
+
+1. The original box keeps the 230 V switching, heater relays, timer and temperature regulation. Nothing in the high-voltage part is replaced.
+2. The thermal cut-off and the resettable 20 A fuse stay untouched. Raising the 65 °C cap or the timer limit is not a goal.
+3. The ESP32 connects only to the low-voltage bus between panel and box, never to mains. Unplug the mains for any wiring change.
+4. Measure logic levels first and never assume 3.3 V. The UART lines here are 5 V, so they go through dividers.
+5. Check that the box's logic GND is isolated from mains and protective earth before sharing ground.
+6. Start by listening only (RX, no TX). Transmit only once the protocol is known.
+7. Software never replaces a safety device.
+
+## License
+
+No license has been chosen yet.

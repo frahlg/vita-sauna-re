@@ -225,7 +225,7 @@ def write_schematic():
     sch = ('(kicad_sch\n\t(version 20250114)\n\t(generator "eeschema")\n\t(generator_version "9.0")\n'
            '\t(uuid "%s")\n\t(paper "A3")\n'
            '\t(title_block (title "Vita 1 bastu-dongel (ESP32-C3)") (date "2026-11-25") (rev "1") '
-           '(company "frahlg/vita-sauna-re") (comment 1 "Privat. Bestall ingenting automatiskt."))\n'
+           '(company "frahlg/vita-sauna-re") (comment 1 "Bestall ingenting automatiskt."))\n'
            '\t(lib_symbols\n%s\n\t)\n%s\n'
            '\t(sheet_instances (path "/" (page "1")))\n\t(embedded_fonts no)\n)\n') % (ROOT_UUID, indented, "\n".join(body))
     (ROOT / ("%s.kicad_sch" % PROJ)).write_text(sch)

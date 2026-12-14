@@ -10,9 +10,9 @@ Mål: veta vilken ledare i panelkabeln som är GND, matning och data, och vilka 
 - Tryck inte på den återställbara säkringen eller ändra HEATER OUTPUT-kablarna.
 
 ## Steg 1 – Dokumentera (foto-checklista)
-Ta skarpa foton (macro, bra ljus) och lägg i `docs/photos/` (valfritt, privat repo):
+Ta skarpa foton (macro, bra ljus) och lägg i `docs/photos/` (valfritt):
 - [ ] Hela boxen ovanifrån, alla kontakter märkta.
-- [ ] Typskylt/etiketter (Ser No 119832, A2YFX50711243, sidoetikett med PCB-kod, 20 A).
+- [ ] Typskylt/etiketter (sidoetikett med PCB-kod, 20 A).
 - [ ] Panelkontakten på boxen (vit JST): antal stift, ledarfärger, ev. tryckta stiftnamn.
 - [ ] Panelens baksida: kortets märkning, MCU, kontaktens markering för stift 1.
 - [ ] Panelkabeln i hela sin längd (längd, eventuell skärm).

@@ -276,7 +276,7 @@ def write_schematic():
         "\t\t(date \"2026-11-25\")\n"
         "\t\t(rev \"1\")\n"
         "\t\t(company \"frahlg/vita-sauna-re\")\n"
-        "\t\t(comment 1 \"Privat. Bestall ingenting automatiskt.\")\n"
+        "\t\t(comment 1 \"Bestall ingenting automatiskt.\")\n"
         "\t)\n"
         "\t(lib_symbols\n%s\n\t)\n"
         "%s\n"

@@ -7,7 +7,6 @@ Källa: live-sniff med RPi4 tisdag 2026-11-24 18:58–19:10 (svensk tid), logger
 ## Hårdvara
 | Fält | Värde | Källa/verifierat? |
 |---|---|---|
-| Box | Ser No 119832, klistermärke A2YFX50711243 | foto (beskrivning) |
 | PCB-kod på sidoetikett | OKÄNT (läsning "PCB04A S810? SJK 20A" ej säker) | foto |
 | Panelkontakt | vit JST, antal stift: ? pitch: ? | |
 | Panelkabel ("Control", 4-pol, troligen XH 2,5) | brun=GND, gul=+12 V, grön=5 V UART idle hög, vit=5 V UART idle hög | uppmätt av Fredrik 2026-11-23 |

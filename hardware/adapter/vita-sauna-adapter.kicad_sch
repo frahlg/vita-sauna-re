@@ -9,7 +9,7 @@
 		(date "2026-11-25")
 		(rev "1")
 		(company "frahlg/vita-sauna-re")
-		(comment 1 "Privat. Bestall ingenting automatiskt.")
+		(comment 1 "Bestall ingenting automatiskt.")
 	)
 	(lib_symbols
 		(symbol "Device:R"

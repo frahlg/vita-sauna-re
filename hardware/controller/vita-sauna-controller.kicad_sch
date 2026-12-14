@@ -4,7 +4,7 @@
 	(generator_version "9.0")
 	(uuid "d1ceac89-e493-4e4d-bb46-381140d74c03")
 	(paper "A2")
-	(title_block (title "Vita 1 bastustyrning (ESP32-S3)") (date "2026-11-25") (rev "2") (company "frahlg/vita-sauna-re") (comment 1 "Privat. Bestall ingenting automatiskt."))
+	(title_block (title "Vita 1 bastustyrning (ESP32-S3)") (date "2026-11-25") (rev "2") (company "frahlg/vita-sauna-re") (comment 1 "Bestall ingenting automatiskt."))
 	(lib_symbols
 		(symbol "Device:R"
 				(pin_numbers
