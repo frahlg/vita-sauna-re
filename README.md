@@ -60,4 +60,4 @@ Full details: [PROTOCOL.md](PROTOCOL.md).
 
 ## License
 
-No license has been chosen yet. All rights reserved until one is added.
+MIT. See [LICENSE](LICENSE). This covers the code, docs and hardware files. Building and using it is at your own risk.
