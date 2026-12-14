@@ -55,6 +55,6 @@ set filetype=ascii
 set wr_singlescale
 set wr_vecnames
 tran 2e-06 0.2
-wrdata /home/box/work/vita-sauna-re/hardware/controller/sim/out/idle_failsafe.dat v(vit_panel) v(vit_agg) v(tx3) v(tx5) v(tx_oe_n) v(relay_fb) v(nc_ctl) v(no_ctl) v(icoil) v(relay_en)
+wrdata out/idle_failsafe.dat v(vit_panel) v(vit_agg) v(tx3) v(tx5) v(tx_oe_n) v(relay_fb) v(nc_ctl) v(no_ctl) v(icoil) v(relay_en)
 .endc
 .end

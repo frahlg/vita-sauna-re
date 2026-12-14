@@ -23,6 +23,6 @@ set filetype=ascii
 set wr_singlescale
 set wr_vecnames
 tran 2e-07 0.00675
-wrdata /home/box/work/vita-sauna-re/hardware/controller/sim/out/tx_9600.dat v(tx3) v(tx5) v(vit_agg)
+wrdata out/tx_9600.dat v(tx3) v(tx5) v(vit_agg)
 .endc
 .end

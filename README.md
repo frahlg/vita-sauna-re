@@ -60,4 +60,4 @@ Full details: [PROTOCOL.md](PROTOCOL.md).
 
 ## License
 
-No license has been chosen yet.
+No license has been chosen yet. All rights reserved until one is added.

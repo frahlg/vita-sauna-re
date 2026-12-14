@@ -26,6 +26,6 @@ set filetype=ascii
 set wr_singlescale
 set wr_vecnames
 tran 2e-08 0.0025
-wrdata /home/box/work/vita-sauna-re/hardware/controller/sim/out/rgb_channel.dat v(drain) v(g) i(V12)
+wrdata out/rgb_channel.dat v(drain) v(g) i(V12)
 .endc
 .end

@@ -39,6 +39,6 @@ set filetype=ascii
 set wr_singlescale
 set wr_vecnames
 tran 2e-06 0.06
-wrdata /home/box/work/vita-sauna-re/hardware/controller/sim/out/power_12v_24v.dat v(src) v(vin) v(p5) v(p3) i(Vs)
+wrdata out/power_12v_24v.dat v(src) v(vin) v(p5) v(p3) i(Vs)
 .endc
 .end

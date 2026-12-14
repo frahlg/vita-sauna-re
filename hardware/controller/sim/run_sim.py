@@ -70,9 +70,9 @@ def ngspice(name, netlist, vectors, tstep, tstop):
     cir = HERE / ("%s.cir" % name)
     dat = OUT / ("%s.dat" % name)
     ctrl = ("\n.control\nset filetype=ascii\nset wr_singlescale\nset wr_vecnames\n"
-            "tran %g %g\nwrdata %s %s\n.endc\n.end\n") % (tstep, tstop, dat, " ".join(vectors))
+            "tran %g %g\nwrdata %s %s\n.endc\n.end\n") % (tstep, tstop, "out/" + dat.name, " ".join(vectors))
     cir.write_text(netlist + ctrl)
-    r = subprocess.run(["ngspice", "-b", str(cir)], capture_output=True, text=True)
+    r = subprocess.run(["ngspice", "-b", cir.name], capture_output=True, text=True, cwd=HERE)
     (OUT / ("%s.log" % name)).write_text(r.stdout + r.stderr)
     if not dat.exists():
         raise SystemExit("ngspice failed for %s, see out/%s.log" % (name, name))

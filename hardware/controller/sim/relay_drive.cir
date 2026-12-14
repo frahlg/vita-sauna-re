@@ -15,6 +15,6 @@ set filetype=ascii
 set wr_singlescale
 set wr_vecnames
 tran 1e-06 0.04
-wrdata /home/box/work/vita-sauna-re/hardware/controller/sim/out/relay_drive.dat v(coil) v(g) i(Vcc5)
+wrdata out/relay_drive.dat v(coil) v(g) i(Vcc5)
 .endc
 .end
